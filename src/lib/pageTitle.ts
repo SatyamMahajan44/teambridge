@@ -1,0 +1,36 @@
+const SITE_NAME = 'TeamBridge'
+
+/** First matching prefix wins, so more specific paths come first. */
+const TITLES: readonly (readonly [RegExp, string])[] = [
+  [/^\/$/, 'Find FTC teams to learn with'],
+  [/^\/register\/?$/, 'Register your team'],
+  [/^\/signin\/?$/, 'Sign in'],
+  [/^\/teams\/[^/]+/, 'Team profile'],
+  [/^\/teams\/?$/, 'Discover teams'],
+  [/^\/messages/, 'Messages'],
+  [/^\/collaborate\/reviews/, 'Design reviews'],
+  [/^\/collaborate\/circles/, 'Build Circles'],
+  [/^\/collaborate\/follow-ups/, 'Follow-ups'],
+  [/^\/collaborate/, 'Collaborate'],
+  [/^\/learn\/journey/, 'Team journey'],
+  [/^\/learn\/topics/, 'Workshop topics'],
+  [/^\/learn/, 'Learn'],
+  [/^\/help\/[^/]+/, 'Help request'],
+  [/^\/help\/?$/, 'Help Board'],
+  [/^\/workshops/, 'Workshops'],
+  [/^\/events\//, 'Workshop'],
+  [/^\/dashboard/, 'Dashboard'],
+  [/^\/digest/, 'Digest'],
+  [/^\/preferences/, 'Preferences'],
+  [/^\/settings/, 'Team settings'],
+  [/^\/organizer/, 'Organizer'],
+  [/^\/privacy/, 'Privacy Policy'],
+  [/^\/code-of-conduct/, 'Code of Conduct'],
+  [/^\/safety/, 'Safety & reporting'],
+]
+
+/** Document title for a route. Unknown routes get the "Page not found" title used by the 404 page. */
+export function titleFor(pathname: string): string {
+  const match = TITLES.find(([pattern]) => pattern.test(pathname))
+  return `${match ? match[1] : 'Page not found'} · ${SITE_NAME}`
+}

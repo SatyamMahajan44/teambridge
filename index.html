@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the theme before first paint (no light flash). Mirrors src/lib/theme.ts.
+      (function () {
+        var p = 'system'
+        try { p = localStorage.getItem('tb-theme') || 'system' } catch (e) {}
+        var dark = p === 'dark' || (p !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
+    <meta name="description" content="TeamBridge (working name): a community-built place for FIRST Tech Challenge teams to find each other for mentorship, technical help and collaboration. Not affiliated with FIRST." />
+    <meta name="theme-color" content="#1c1f26" />
+    <!-- Social previews. og:url and og:image need the final public domain (absolute URLs): add them at deploy time. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TeamBridge" />
+    <meta property="og:title" content="TeamBridge: FTC teams helping FTC teams" />
+    <meta property="og:description" content="Community-built place for FIRST Tech Challenge teams to find mentors, get technical help and collaborate. Not affiliated with or endorsed by FIRST." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="TeamBridge: FTC teams helping FTC teams" />
+    <meta name="twitter:description" content="Community-built place for FIRST Tech Challenge teams to find mentors, get technical help and collaborate. Not affiliated with FIRST." />
+    <title>TeamBridge · Find FTC teams to learn with</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

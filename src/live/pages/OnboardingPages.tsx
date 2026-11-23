@@ -1,0 +1,119 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import * as z from 'zod'
+import { Button, ButtonLink } from '../../components/ui/Button'
+import { ChipGroup } from '../../components/ui/Chips'
+import { Checkbox, TextField } from '../../components/ui/Field'
+import { Card, Notice, PageHeader } from '../../components/ui/Layout'
+import { useToast } from '../../components/ui/Toast'
+import { SITE } from '../../config/site'
+import { validate } from '../../lib/validation'
+import type { FieldErrors } from '../../lib/validation'
+import { useLiveSession } from '../LiveProvider'
+import { supabase } from '../supabase'
+
+const profileSchema = z.object({
+  displayName: z.string().trim().min(2, 'Enter your name as teams should see it.').max(60, 'Use at most 60 characters.'),
+  roleKind: z.enum(['coach', 'mentor']),
+  adult: z.literal(true, { error: 'TeamBridge accounts are for adults (18 or older).' }),
+  ypp: z.literal(true, { error: 'Confirm that you are screened and follow youth protection rules.' }),
+  policies: z.literal(true, { error: 'Accept the Code of Conduct and Privacy Policy to continue.' }),
+})
+
+const ROLES = [
+  { id: 'coach', label: 'Coach or adult team lead', hint: 'You lead or co-lead an FTC team.' },
+  { id: 'mentor', label: 'Adult mentor', hint: 'You support a team with technical or outreach skills.' },
+] as const
+
+export function ProfileSetupPage() {
+  const live = useLiveSession()
+  const notify = useToast()
+  const [form, setForm] = useState({ displayName: '', roleKind: 'coach' as 'coach' | 'mentor', adult: false, ypp: false, policies: false })
+  const [errors, setErrors] = useState<FieldErrors>({})
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const r = validate(profileSchema, form)
+    if (!r.ok) return setErrors(r.errors)
+    setBusy(true)
+    const { data } = await supabase().auth.getUser()
+    const { error } = await supabase().from('profiles').insert({
+      id: data.user?.id, display_name: form.displayName.trim(), role_kind: form.roleKind, adult_attested: true, ypp_attested: true, policies_version: SITE.policyVersion,
+    })
+    setBusy(false)
+    if (error) return notify('Profile not saved', 'Please check the form and try again.')
+    await live?.reload()
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader eyebrow="Step 1 of 2" title="About you" description="Teams see your name and role only inside conversations with your team. Your email is never shown." />
+      <Card className="mt-6 p-6">
+        <form onSubmit={submit} className="space-y-5" noValidate>
+          <TextField label="Your name" autoComplete="name" value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} error={errors.displayName} hint="For example “Coach Sara” or “Sara M.”" />
+          <ChipGroup label="Your role" options={ROLES} value={[form.roleKind]} single onChange={([v]) => setForm({ ...form, roleKind: v as 'coach' | 'mentor' })} />
+          <Checkbox checked={form.adult} onChange={(v) => setForm({ ...form, adult: v })} error={errors.adult} label="I am 18 or older." />
+          <Checkbox
+            checked={form.ypp}
+            onChange={(v) => setForm({ ...form, ypp: v })}
+            error={errors.ypp}
+            label="I am screened under FIRST’s Youth Protection Program (or my program’s and organisation’s equivalent) and I follow its rules when working with students."
+            description="This includes no private one-to-one contact with students and at least two adults on calls with students."
+          />
+          <Checkbox
+            checked={form.policies}
+            onChange={(v) => setForm({ ...form, policies: v })}
+            error={errors.policies}
+            label={<>I accept the <Link to="/code-of-conduct" target="_blank" className="font-medium text-accent underline">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium text-accent underline">Privacy Policy</Link>.</>}
+          />
+          <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Continue'}</Button>
+        </form>
+      </Card>
+      <p className="mt-4 text-[13px] text-muted">{SITE.disclaimer}</p>
+    </div>
+  )
+}
+
+export function TeamSetupPage() {
+  const live = useLiveSession()
+  const notify = useToast()
+  const [code, setCode] = useState('')
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  const join = async (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = code.trim()
+    if (!/^[a-f0-9]{8,32}$/i.test(trimmed)) return setError('Enter the invite code your team owner or coach shared with you.')
+    setBusy(true)
+    const { error: rpcError } = await supabase().rpc('join_team', { invite_code: trimmed.toLowerCase() })
+    setBusy(false)
+    if (rpcError) return setError('This invite code is not valid or has expired. Ask for a new one.')
+    notify('Joined your team', 'You can now see and take part in its conversations.')
+    await live?.reload()
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <PageHeader eyebrow="Step 2 of 2" title="Your team" description="Register your team, or join one that is already on TeamBridge." />
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <Card className="p-6">
+          <h2 className="text-lg font-semibold">Register a new team</h2>
+          <p className="mt-1 text-sm text-ink-soft">For coaches. A moderator checks new teams before they appear in the directory or can contact other teams.</p>
+          <ButtonLink to="/register" className="mt-4">Register your team</ButtonLink>
+        </Card>
+        <Card className="p-6">
+          <h2 className="text-lg font-semibold">Join with an invite code</h2>
+          <p className="mt-1 text-sm text-ink-soft">Your team’s owner or coach can create a code under Team settings.</p>
+          <form onSubmit={join} className="mt-4 space-y-3" noValidate>
+            <TextField label="Invite code" value={code} onChange={(e) => setCode(e.target.value)} error={error} autoComplete="off" />
+            <Button type="submit" variant="secondary" disabled={busy}>{busy ? 'Joining…' : 'Join team'}</Button>
+          </form>
+        </Card>
+      </div>
+      <div className="mt-4"><Notice icon="info">Signed in as {live?.email}. <button type="button" className="font-medium text-accent underline" onClick={() => void live?.signOut()}>Sign out</button></Notice></div>
+    </div>
+  )
+}

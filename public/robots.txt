@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /$
+Allow: /safety
+Allow: /privacy
+Allow: /code-of-conduct
+Disallow: /
