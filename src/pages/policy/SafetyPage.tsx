@@ -33,7 +33,7 @@ export function SafetyPage() {
       </Section>
 
       <Section id="rules" title="The rules everyone agrees to">
-        <p>Read the <Link to="/code-of-conduct" className="font-medium text-accent hover:underline">Code of Conduct</Link> and the <Link to="/privacy" className="font-medium text-accent hover:underline">Privacy Policy</Link>.</p>
+        <p>Read the <Link to="/code-of-conduct" className="font-medium link">Code of Conduct</Link> and the <Link to="/privacy" className="font-medium link">Privacy Policy</Link>.</p>
       </Section>
     </PolicyShell>
   )

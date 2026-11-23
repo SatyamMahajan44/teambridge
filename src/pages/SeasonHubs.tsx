@@ -19,7 +19,7 @@ const COLLABORATE: readonly HubItem[] = [
   { title: 'Design Reviews', body: 'Get structured feedback on an approach, then share what you tested.', href: '/collaborate/reviews', icon: 'edit' },
   { title: 'Build Circles', body: 'Work with a small group of teams across recurring meetings and shared actions.', href: '/collaborate/circles', icon: 'users' },
   { title: 'Help Board', body: 'Ask a specific question or help another team troubleshoot.', href: '/help', icon: 'message' },
-  { title: 'We tried your idea', body: 'See what teams adapted, tested and learned.', href: '/collaborate/follow-ups', icon: 'sparkle' },
+  { title: 'We tried your idea', body: 'See what teams adapted, tested and learned.', href: '/collaborate/follow-ups', icon: 'refresh' },
 ]
 
 const LEARN: readonly HubItem[] = [
@@ -57,7 +57,7 @@ export function CollaboratePage() {
           ...circles.map((c) => ({ to: circleHref(c.id), title: c.name, kind: 'Build Circle' })),
           ...topics.map((t) => ({ to: topicHref(t.id), title: t.title, kind: 'Workshop request' })),
         ].map((r) => <li key={r.to}><Link to={r.to} className="group flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-card px-4 py-3 transition-colors hover:border-accent-line hover:bg-accent-soft/40">
-          <span className="font-semibold text-ink group-hover:text-accent-strong">{r.title}</span>
+          <span className="font-medium text-ink group-hover:text-accent-strong">{r.title}</span>
           <span className="inline-flex items-center gap-1.5 text-sm text-muted">{r.kind}<Icon name="arrowRight" className="size-3.5" /></span>
         </Link></li>)}</ul>)}
     </section>

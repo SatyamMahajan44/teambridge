@@ -43,8 +43,8 @@ function defaultSupport(me: Team, them: Team): SupportType {
 
 function SharedSummary({ me }: { readonly me: Team }) {
   return (
-    <div className="rounded-xl border border-line bg-paper p-4 text-[13.5px]">
-      <p className="mb-2 flex items-center gap-1.5 font-semibold text-ink"><Icon name="info" className="size-4" /> What the other team will see</p>
+    <div className="rounded-xl border border-line bg-paper p-4 text-sm">
+      <p className="mb-2 flex items-center gap-1.5 font-medium text-ink"><Icon name="info" className="size-4" /> What the other team will see</p>
       <ul className="grid gap-1 text-ink-soft sm:grid-cols-2">
         <li>Team name: {me.name}</li>
         <li>Team number: {me.number || 'Not listed'}</li>
@@ -126,7 +126,7 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
     return (
       <div className="py-4 text-center">
         <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-ok-soft text-ok"><Icon name="check" className="size-6" /></span>
-        <p className="font-display text-xl font-semibold">{copy('Request saved in your demo dashboard', 'Request sent')}</p>
+        <p className="font-display text-xl font-medium">{copy('Request saved in your demo dashboard', 'Request sent')}</p>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
           It now appears under <strong className="text-ink">Requests</strong> as pending, with a conversation request alongside. It expires in 14 days if unanswered. {IS_LIVE ? `${them.name} can accept or decline it. Every adult on both teams can see the conversation.` : <>This is a prototype: no message was sent to {them.name} or anyone else. Switch accounts to answer it as them.</>}
         </p>
@@ -143,7 +143,7 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
       <div className="flex items-center gap-3 rounded-xl border border-line p-3">
         <TeamMonogram name={them.name} className="size-10 text-sm" />
         <div className="min-w-0 text-sm">
-          <p className="font-semibold text-ink">{them.name} <span className="font-normal text-muted">· {them.kind === 'demo' ? 'Demo team' : them.kind === 'founding' ? 'Founding team' : 'Verified team'}</span></p>
+          <p className="font-medium text-ink">{them.name} <span className="font-normal text-muted">· {them.kind === 'demo' ? 'Demo team' : them.kind === 'founding' ? 'Founding team' : 'Verified team'}</span></p>
           <p className="text-muted">{locationLabel(them)} · {them.languages.join(', ')} · {diff === 0 ? 'same time zone' : `${formatHours(diff)} from you`}</p>
         </div>
       </div>
@@ -160,23 +160,23 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
       {!check.ok && (
         <Notice icon="info" tone="accent">
           {check.reason}{' '}
-          {oneTime.ok && form.supportType !== 'one-time' && <button type="button" className="font-semibold underline" onClick={() => set('supportType', 'one-time')}>Ask for one-time help instead</button>}
+          {oneTime.ok && form.supportType !== 'one-time' && <button type="button" className="font-medium underline" onClick={() => set('supportType', 'one-time')}>Ask for one-time help instead</button>}
         </Notice>
       )}
 
       <TextArea label="Specific goal or problem" placeholder="e.g. Our autonomous routine drifts after the first turn. We'd like someone to review our approach." value={form.goal} onChange={(e) => set('goal', e.target.value)} error={errors.goal} hint="Specific requests get better answers. What would success look like?" data-autofocus />
 
       <fieldset className="rounded-xl border border-line bg-paper p-4">
-        <legend className="px-1 text-sm font-medium text-ink">Propose a time <span className="text-[12px] font-normal text-muted">Optional</span></legend>
+        <legend className="px-1 text-sm font-medium text-ink">Propose a time <span className="text-xs font-normal text-muted">Optional</span></legend>
         <p className="mb-3 text-[13px] text-muted">Ask for a specific time. {them.name} answers yes or no, and can suggest another time. It is only confirmed if they say yes.</p>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" aria-pressed={when === null} onClick={() => { setWhen(null); setTimeError(undefined) }} className={`rounded-full border px-3 py-1 text-[13px] ${when === null ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-card text-ink-soft hover:border-ink/50'}`}>No specific time yet</button>
+          <button type="button" aria-pressed={when === null} onClick={() => { setWhen(null); setTimeError(undefined) }} className={`rounded-lg border px-3 py-1 text-[13px] ${when === null ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-card text-ink-soft hover:border-ink/50'}`}>No specific time yet</button>
           {slots.map((sl) => {
             const start = new Date(sl.start)
             const date = dateInputValue(start, me.timeZone)
             const time = timeInputValue(start, me.timeZone)
             const on = when?.date === date && when.time === time
-            return <button key={sl.start} type="button" aria-pressed={on} onClick={() => { setWhen({ date, time, durationMinutes: 60 }); setTimeError(undefined) }} className={`rounded-full border px-3 py-1 text-[13px] ${on ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-card text-ink-soft hover:border-ink/50'}`}>{formatInZone(start.toISOString(), me.timeZone)}</button>
+            return <button key={sl.start} type="button" aria-pressed={on} onClick={() => { setWhen({ date, time, durationMinutes: 60 }); setTimeError(undefined) }} className={`rounded-lg border px-3 py-1 text-[13px] ${on ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-card text-ink-soft hover:border-ink/50'}`}>{formatInZone(start.toISOString(), me.timeZone)}</button>
           })}
           <button type="button" aria-pressed={Boolean(when) && !slots.some((sl) => when && when.date === dateInputValue(new Date(sl.start), me.timeZone) && when.time === timeInputValue(new Date(sl.start), me.timeZone))} onClick={() => setWhen(when ?? { date: addDaysToDate(dateInputValue(new Date(), me.timeZone), 3), time: '16:00', durationMinutes: 60 })} className="rounded-full border border-line-strong bg-card px-3 py-1 text-[13px] text-ink-soft hover:border-ink/50">Pick my own time</button>
         </div>
@@ -205,7 +205,7 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
       <SharedSummary me={me} />
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
-        <Link to={`/messages/new/${them.id}`} onClick={onClose} className="mr-auto text-sm font-medium text-accent hover:underline">Just send a message instead</Link>
+        <Link to={`/messages/new/${them.id}`} onClick={onClose} className="mr-auto text-sm font-medium link">Just send a message instead</Link>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button type="submit" disabled={!check.ok}>{copy('Send demo request', 'Send request')}</Button>
       </div>

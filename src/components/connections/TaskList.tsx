@@ -48,14 +48,14 @@ export function TaskList({ connection, partner }: { readonly connection: Connect
       {t.ownerTeamId && <Tag tone="neutral">{nameOf(t.ownerTeamId)}</Tag>}
       {t.due && <Tag tone="outline"><Icon name="calendar" className="size-3" /> {t.due}</Tag>}
       {t.state === 'suggested' && t.createdByTeamId !== me.id && <Button size="sm" variant="secondary" onClick={() => dispatch({ type: 'setTaskState', connectionId: connection.id, taskId: t.id, state: 'agreed' })}>Agree</Button>}
-      {t.state === 'suggested' && t.createdByTeamId === me.id && <span className="text-[12px] text-muted">awaiting {partner.name}</span>}
+      {t.state === 'suggested' && t.createdByTeamId === me.id && <span className="text-xs text-muted">awaiting {partner.name}</span>}
       {t.createdByTeamId === me.id && <button type="button" onClick={() => dispatch({ type: 'removeTask', connectionId: connection.id, taskId: t.id })} className="text-muted hover:text-danger" aria-label={`Remove: ${t.text}`}><Icon name="x" className="size-4" /></button>}
     </li>
   )
 
   return (
     <div>
-      <p className="mb-2 text-[12px] font-semibold tracking-wide text-muted uppercase">Next actions</p>
+      <p className="mb-2 text-xs font-medium text-muted">Next actions</p>
       {agreed.length > 0 && (<><p className="mb-1 text-[13px] font-medium text-ink">Agreed</p><ul className="mb-3 space-y-1.5">{agreed.map((t) => <Row key={t.id} t={t} />)}</ul></>)}
       {suggested.length > 0 && (<><p className="mb-1 text-[13px] font-medium text-ink">Suggestions <span className="font-normal text-muted">(not agreed yet)</span></p><ul className="mb-3 space-y-1.5">{suggested.map((t) => <Row key={t.id} t={t} />)}</ul></>)}
       {visible.length === 0 && <p className="mb-3 text-sm text-muted">No actions yet.</p>}
@@ -70,7 +70,7 @@ export function TaskList({ connection, partner }: { readonly connection: Connect
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} className="size-4 accent-[var(--color-accent)]" /> Private to us</label>
           <Button type="submit" size="sm" variant="secondary" className="ml-auto" disabled={text.trim().length < 3}>Add</Button>
         </div>
-        <p className="text-[12px] text-muted">{isPrivate ? 'Only your team can see this action.' : `Shared actions are suggestions until ${partner.name} agrees.`}</p>
+        <p className="text-xs text-muted">{isPrivate ? 'Only your team can see this action.' : `Shared actions are suggestions until ${partner.name} agrees.`}</p>
       </form>
     </div>
   )

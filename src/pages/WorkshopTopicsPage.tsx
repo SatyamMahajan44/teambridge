@@ -101,7 +101,7 @@ function TopicDetail({ topic }: { topic: TopicRequest }) {
   const hosts = topic.interest.filter((i) => i.host)
   return <div className="mx-auto max-w-5xl space-y-5">
     <BackLink to={ROOT}>Workshop topic requests</BackLink>
-    <PageHeader eyebrow="Workshop topic request" title={topic.title} description={<>Requested by <Link to={`/teams/${topic.teamId}`} className="font-medium text-accent hover:underline">{findTeam(state, topic.teamId)?.name ?? 'Team'}</Link></>}
+    <PageHeader eyebrow="Workshop topic request" title={topic.title} description={<>Requested by <Link to={`/teams/${topic.teamId}`} className="font-medium link">{findTeam(state, topic.teamId)?.name ?? 'Team'}</Link></>}
       actions={!state.organizerActive && <Button onClick={() => setProposing(true)}>Propose a workshop</Button>} />
     <Panel title="What teams would learn">
       <dl className="grid gap-4 sm:grid-cols-2">
@@ -127,7 +127,7 @@ function TopicDetail({ topic }: { topic: TopicRequest }) {
       {!scheduled.length && !pending.length && <p className="text-sm text-muted">No workshop has been proposed yet.</p>}
       {pending.length > 0 && <p className="text-sm text-muted">{pending.length} {pending.length === 1 ? 'proposal is' : 'proposals are'} in the organizer review process.</p>}
       <ul className="space-y-2">{[...scheduled, ...pending.filter((e) => e.hostTeamId === me.id || state.organizerActive)].map((event) =>
-        <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3" key={event.id}><div><p className="font-semibold">{event.topic}</p><p className="text-sm text-muted">{formatInZone(event.startsAt, me.timeZone)} your time</p></div><ButtonLink size="sm" variant="secondary" to={`/events/${event.id}`}>{event.status === 'approved' ? 'Open workshop' : 'Open proposal'}</ButtonLink></li>)}</ul>
+        <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3" key={event.id}><div><p className="font-medium">{event.topic}</p><p className="text-sm text-muted">{formatInZone(event.startsAt, me.timeZone)} your time</p></div><ButtonLink size="sm" variant="secondary" to={`/events/${event.id}`}>{event.status === 'approved' ? 'Open workshop' : 'Open proposal'}</ButtonLink></li>)}</ul>
     </Panel>
     <NewEventModal open={proposing} topic={topic} onClose={() => setProposing(false)} />
   </div>

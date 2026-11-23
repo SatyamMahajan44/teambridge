@@ -26,7 +26,7 @@ export function ProfilePreview({ team, showPrivate = false }: { readonly team: T
         <TeamMonogram name={team.name || 'New team'} className="size-11 text-sm" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display text-xl font-semibold">{team.name || 'Your team name'}</p>
+            <p className="font-display text-xl font-medium">{team.name || 'Your team name'}</p>
             <DemoLabel kind={team.kind} />
           </div>
           <p className="text-sm text-muted">

@@ -29,12 +29,12 @@ export function CapacityText({ event, bar = false }: { readonly event: Community
   const filled = Math.min(100, Math.max(0, Math.round(((event.capacity - left) / event.capacity) * 100)))
   const meter = bar && (
     <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-sand" aria-hidden="true">
-      <span className={`block h-full rounded-full transition-[width] duration-500 ${full ? 'bg-danger' : filled >= 80 ? 'bg-warn' : 'bg-ok'}`} style={{ width: `${filled}%` }} />
+      <span className={`block h-full rounded-full ${full ? 'bg-danger' : filled >= 80 ? 'bg-warn' : 'bg-ok'}`} style={{ width: `${filled}%` }} />
     </span>
   )
   return (
     <span className="block text-sm text-muted">
-      <span className={`font-semibold ${full ? 'text-danger' : 'text-ink'}`}>{full ? 'Full' : left}</span>{full ? ' · waitlist open' : ` of ${event.capacity} ${event.capacityUnit === 'people' ? 'places (people)' : 'places (teams)'} left`}
+      <span className={`font-medium ${full ? 'text-danger' : 'text-ink'}`}>{full ? 'Full' : left}</span>{full ? ' · waitlist open' : ` of ${event.capacity} ${event.capacityUnit === 'people' ? 'places (people)' : 'places (teams)'} left`}
       <span className="sr-only"> counted in {unit}</span>
       {meter}
     </span>
@@ -62,9 +62,9 @@ export function EventCard({ event }: { readonly event: CommunityEvent }) {
   return (
     <article className={`relative flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-card transition-shadow hover:shadow-lift sm:flex-row ${cancelled ? 'border-line opacity-80' : 'border-line'}`}>
       <div className="flex shrink-0 flex-row items-center gap-3 sm:w-20 sm:flex-col sm:gap-0 sm:rounded-xl sm:bg-paper sm:py-3">
-        <span className="text-[12px] font-semibold tracking-wide text-accent uppercase">{date.month}</span>
-        <span className="font-display text-3xl leading-none font-bold">{date.day}</span>
-        <span className="text-[12px] text-muted">{date.weekday}</span>
+        <span className="text-xs font-medium text-muted">{date.month}</span>
+        <span className="font-display text-3xl leading-none font-semibold">{date.day}</span>
+        <span className="text-xs text-muted">{date.weekday}</span>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap gap-1.5">
@@ -77,7 +77,7 @@ export function EventCard({ event }: { readonly event: CommunityEvent }) {
           <Tag tone="outline"><Icon name="clock" className="size-3" /> {durationLabel(event.durationMinutes)}</Tag>
           {reg && <Tag tone={reg.status === 'going' ? 'ok' : 'warn'}>{reg.status === 'going' ? 'You are registered' : 'You are on the waitlist'}</Tag>}
         </div>
-        <h3 className="mt-2.5 text-lg font-semibold">
+        <h3 className="mt-2.5 text-lg font-medium">
           <Link to={`/events/${event.id}`} className="after:absolute after:inset-0 after:rounded-2xl hover:text-accent">{event.topic}</Link>
         </h3>
         <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{event.description}</p>
@@ -104,7 +104,7 @@ export function EventRow({ event }: { readonly event: CommunityEvent }) {
   const hosting = event.hostTeamId === me.id
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-3">
-      <Icon name="calendar" className="size-5 text-accent" />
+      <Icon name="calendar" className="size-5 text-muted" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">
           <Link to={`/events/${event.id}`} className="hover:text-accent">{event.topic}</Link>
@@ -118,7 +118,7 @@ export function EventRow({ event }: { readonly event: CommunityEvent }) {
           {!isUpcomingEvent(event) && <Tag>Past</Tag>}
         </div>
       </div>
-      <Link to={`/events/${event.id}`} className="text-sm font-medium text-accent hover:underline">Open</Link>
+      <Link to={`/events/${event.id}`} className="text-sm font-medium link">Open</Link>
     </li>
   )
 }

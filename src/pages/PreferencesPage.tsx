@@ -26,7 +26,7 @@ function Today() {
     <div className="max-w-3xl space-y-5">
       <Notice icon="info">Today’s search is temporary. It starts from your team defaults, can be changed or widened freely, lives in this browser tab only, and never changes what is saved unless you choose <strong>Save as defaults</strong> on Find Teams.</Notice>
       <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
-        <p className="font-semibold">Current search</p>
+        <p className="font-medium">Current search</p>
         {unchanged ? (
           <p className="mt-1 text-sm text-muted">You are searching with exactly your saved defaults.</p>
         ) : (
@@ -38,7 +38,7 @@ function Today() {
           </>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <ButtonLink to="/teams"><Icon name="search" /> Open Find Teams</ButtonLink>
+          <ButtonLink to="/teams"><Icon name="search" /> Find teams</ButtonLink>
           <Button variant="secondary" onClick={reset} disabled={unchanged}>Reset filters</Button>
         </div>
       </div>

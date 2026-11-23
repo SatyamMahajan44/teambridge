@@ -23,7 +23,7 @@ function Block({ title, count, children, action }: { readonly title: string; rea
   return (
     <section className="mb-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-xl font-semibold">{title}{count !== undefined && <span className="rounded-full bg-sand px-2 py-0.5 text-[13px] font-semibold text-ink-soft">{count}</span>}</h2>
+        <h2 className="flex items-center gap-2 text-xl font-medium">{title}{count !== undefined && <span className="text-base font-normal text-muted tabular-nums">{count}</span>}</h2>
         {action}
       </div>
       {children}
@@ -58,7 +58,7 @@ export function ConnectionsTab({ onAction }: { readonly onAction: OnAction }) {
 
 export function MessagesTab() {
   return (
-    <Block title="Conversations" action={<ButtonLink to="/messages" size="sm" variant="secondary">Open Messages</ButtonLink>}>
+    <Block title="Conversations" action={<ButtonLink to="/messages" size="sm" variant="secondary">Open messages</ButtonLink>}>
       <div className="max-w-xl"><ConversationList /></div>
     </Block>
   )
@@ -94,13 +94,13 @@ export function SavedTab() {
     <div className="space-y-10">
       {teams.length > 0 && (
         <Block title="Saved teams" count={teams.length}>
-          <ul className="flex flex-wrap gap-2">{teams.map((t) => <li key={t.id}><Link to={`/teams/${t.id}`} className="flex items-center gap-2 rounded-xl border border-line bg-card py-1.5 pr-3 pl-1.5 text-sm hover:border-line-strong"><TeamMonogram name={t.name} className="size-7 text-[10px]" /> <span className="font-medium">{t.name}</span> <span className="text-muted">{locationLabel(t)}</span></Link></li>)}</ul>
+          <ul className="flex flex-wrap gap-2">{teams.map((t) => <li key={t.id}><Link to={`/teams/${t.id}`} className="flex items-center gap-2 rounded-xl border border-line bg-card py-1.5 pr-3 pl-1.5 text-sm hover:border-line-strong"><TeamMonogram name={t.name} className="size-7 text-[11px]" /> <span className="font-medium">{t.name}</span> <span className="text-muted">{locationLabel(t)}</span></Link></li>)}</ul>
         </Block>
       )}
       {requests.length > 0 && <Block title="Saved help requests" count={requests.length}><div className="grid gap-3 xl:grid-cols-2">{requests.map((r) => <HelpRequestCard key={r.id} request={r} compact />)}</div></Block>}
       {events.length > 0 && <Block title="Saved events" count={events.length}><ul className="space-y-3">{events.map((e) => <EventRow key={e.id} event={e} />)}</ul></Block>}
       {reviews.length > 0 && <Block title="Saved design reviews" count={reviews.length}><ul className="space-y-2">
-        {reviews.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm"><Link className="font-semibold text-accent hover:underline" to={reviewHref(r.id)}>{r.title}</Link><span className="text-muted">{REVIEW_STATUS[r.status]} · {r.visibility}</span></li>)}
+        {reviews.map((r) => <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm"><Link className="font-medium link" to={reviewHref(r.id)}>{r.title}</Link><span className="text-muted">{REVIEW_STATUS[r.status]} · {r.visibility}</span></li>)}
       </ul></Block>}
       <Block title="My help requests" count={mine.length} action={<ButtonLink to="/help?new=1" size="sm" variant="secondary"><Icon name="plus" /> Post a request</ButtonLink>}>
         {mine.length === 0 ? <p className="text-sm text-muted">You have not posted any requests.</p> : <div className="grid gap-4 xl:grid-cols-2">{mine.map((r) => <HelpRequestCard key={r.id} request={r} />)}</div>}

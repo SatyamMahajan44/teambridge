@@ -30,7 +30,7 @@ function Stepper({ current }: { readonly current: number }) {
       {STEPS.map((s, i) => (
         <li key={s.title} aria-current={i === current ? 'step' : undefined}>
           <div className={`h-1.5 rounded-full transition-colors ${i <= current ? 'bg-accent' : 'bg-line'}`} />
-          <p className={`mt-2 hidden text-[13px] sm:block ${i === current ? 'font-semibold text-ink' : 'text-muted'}`}>
+          <p className={`mt-2 hidden text-[13px] sm:block ${i === current ? 'font-medium text-ink' : 'text-muted'}`}>
             {i + 1}. {s.title}
           </p>
         </li>
@@ -58,7 +58,7 @@ function Completed({ team }: { readonly team: Team }) {
       </Notice>
       <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="mb-3 text-lg font-semibold">Profile preview</h2>
+          <h2 className="mb-3 text-lg font-medium">Profile preview</h2>
           <ProfilePreview team={team} showPrivate />
         </aside>
         <Recommendations />
@@ -134,7 +134,7 @@ export function RegisterPage() {
               next()
             }}
           >
-            <h2 className="mb-5 text-xl font-semibold">
+            <h2 className="mb-5 text-xl font-medium">
               <span className="text-muted">Step {step + 1} of {STEPS.length} · </span>
               {STEPS[step].title}
             </h2>
@@ -158,12 +158,12 @@ export function RegisterPage() {
             </div>
           </form>
           <p className="mt-4 text-[13px] text-muted">
-            {IS_LIVE ? <>A moderator checks every new team before it is listed.</> : <>Demo only: nothing is submitted. Already set up? <Link to="/teams" className="font-medium text-accent">Skip to Find Teams</Link>.</>}
+            {IS_LIVE ? <>A moderator checks every new team before it is listed.</> : <>Demo only: nothing is submitted. Already set up? <Link to="/teams" className="font-medium link">Skip to Find teams</Link>.</>}
           </p>
         </div>
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-sm font-semibold text-muted">Live preview</p>
+            <p className="mb-3 text-sm font-medium text-muted">Live preview</p>
             <ProfilePreview team={preview} showPrivate={step === 4} />
           </div>
         </aside>

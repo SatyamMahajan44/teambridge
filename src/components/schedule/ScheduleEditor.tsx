@@ -49,7 +49,7 @@ export function ScheduleEditor({ schedule, timeZone, onChange, error, hideHeadin
             <input aria-label="Start time" type="time" value={w.start} onChange={(e) => patchWindow(w.id, { start: e.target.value })} className={fieldClass} />
             <span aria-hidden="true" className="text-muted">to</span>
             <input aria-label="End time" type="time" value={w.end} onChange={(e) => patchWindow(w.id, { end: e.target.value })} className={fieldClass} />
-            {crossesMidnight(w) && <span className="text-[12px] text-muted">ends next day</span>}
+            {crossesMidnight(w) && <span className="text-xs text-muted">ends next day</span>}
             <button type="button" onClick={() => setWindows(schedule.windows.filter((x) => x.id !== w.id))} className="ml-auto grid size-9 place-items-center rounded-lg text-muted hover:bg-sand hover:text-danger" aria-label={`Remove ${w.day} window`}>
               <Icon name="trash" className="size-4" />
             </button>

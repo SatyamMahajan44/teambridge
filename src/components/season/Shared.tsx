@@ -17,7 +17,7 @@ export function BackLink({ to, children }: { to: string; children: ReactNode }) 
 
 export function Panel({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return <Card as="section" className="min-w-0 space-y-4 p-4 sm:p-6">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">{title}</h2>{actions}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-medium">{title}</h2>{actions}</div>
     {children}
   </Card>
 }
@@ -33,16 +33,16 @@ interface SummaryCardProps {
 
 /** Whole-card link: one large target, with the action text as a visual affordance. */
 export function SummaryCard({ title, children, href, action, icon, meta }: SummaryCardProps) {
-  return <article className="group relative flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-line hover:shadow-lift focus-within:border-accent-line sm:p-6">
+  return <article className="group relative flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift focus-within:border-line-strong sm:p-6">
     {(icon || meta) && <div className="mb-4 flex items-center justify-between gap-3">
-      {icon && <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent"><Icon name={icon} className="size-5" /></span>}
-      {meta && <span className="rounded-full bg-sand px-2.5 py-0.5 text-[12.5px] font-medium text-ink-soft tabular-nums">{meta}</span>}
+      {icon && <span className="grid size-10 place-items-center rounded-xl bg-sand text-ink-soft transition-colors group-hover:text-ink"><Icon name={icon} className="size-5" /></span>}
+      {meta && <span className="text-[13px] text-muted tabular-nums">{meta}</span>}
     </div>}
-    <h2 className="text-lg font-semibold text-ink">
+    <h2 className="text-lg font-medium text-ink">
       <Link to={href} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">{title}</Link>
     </h2>
-    <div className="mt-1.5 flex-1 space-y-2 text-[14.5px] leading-relaxed text-muted">{children}</div>
-    {action && <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-accent" aria-hidden="true">
+    <div className="mt-1.5 flex-1 space-y-2 text-sm leading-relaxed text-muted">{children}</div>
+    {action && <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-ink-soft group-hover:text-ink" aria-hidden="true">
       {action}<Icon name="arrowRight" className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
     </span>}
   </article>
@@ -57,12 +57,12 @@ export function Disclosure({ title, children }: { title: string; children: React
 
 export function ExternalLink({ url, children }: { url: string; children?: ReactNode }) {
   if (!isHttpUrl(url)) return null
-  return <a href={url.trim()} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-medium text-accent underline underline-offset-2">{children ?? url}</a>
+  return <a href={url.trim()} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-medium link">{children ?? url}</a>
 }
 
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
   if (!children) return null
-  return <div className="min-w-0"><dt className="text-sm font-semibold">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">{children}</dd></div>
+  return <div className="min-w-0"><dt className="text-sm font-medium">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">{children}</dd></div>
 }
 
 export function LocalAttachments({ value, onChange }: { value: readonly Attachment[]; onChange: (files: readonly Attachment[]) => void }) {

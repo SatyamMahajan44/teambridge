@@ -32,7 +32,7 @@ export function CircleWorkspace({ circle }: { circle: BuildCircle }) {
     <Notice icon="lock">Group discussion, agenda, and working notes are visible to current member teams in this browser demo.</Notice>
     <div className="grid gap-5 lg:grid-cols-2">
       <Panel title="Team roster">
-        <ul className="space-y-2">{circle.members.map((id) => <li key={id}><Link className="font-medium text-accent hover:underline" to={`/teams/${id}`}>{findTeam(state, id)?.name}</Link>{circle.facilitator === id && <span className="text-sm text-muted"> · facilitator</span>}</li>)}</ul>
+        <ul className="space-y-2">{circle.members.map((id) => <li key={id}><Link className="font-medium link" to={`/teams/${id}`}>{findTeam(state, id)?.name}</Link>{circle.facilitator === id && <span className="text-sm text-muted"> · facilitator</span>}</li>)}</ul>
         {!circle.archived && <Button size="sm" variant="secondary" aria-pressed={circle.publicMembers.includes(me.id)} onClick={() => {
           dispatch({ type: 'circlePublic', id: circle.id, at: timestamp() })
           notify(circle.publicMembers.includes(me.id) ? 'Circle participation hidden from your profile' : 'Circle participation shown on your profile')
@@ -73,8 +73,8 @@ export function CircleWorkspace({ circle }: { circle: BuildCircle }) {
         return <li className="space-y-1 rounded-xl border border-line bg-paper p-3" key={entry.id}>
           <p className="text-sm"><strong>{ENTRIES[entry.kind]}</strong> · {findTeam(state, entry.teamId)?.name} · {formatInZone(entry.at, me.timeZone)}</p>
           <RichText body={entry.body} />
-          {review && <Link className="text-sm text-accent underline" to={reviewHref(review.id)}>{review.title}</Link>}
-          {help && <Link className="text-sm text-accent underline" to={`/help/${help.id}`}>{help.title}</Link>}
+          {review && <Link className="text-sm link" to={reviewHref(review.id)}>{review.title}</Link>}
+          {help && <Link className="text-sm link" to={`/help/${help.id}`}>{help.title}</Link>}
           {entry.kind === 'resource' && entry.link && <ExternalLink url={entry.link} />}
           {entry.kind === 'action' && <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
             <span>{entry.done ? 'Completed' : 'Open'} · {findTeam(state, entry.ownerId ?? entry.teamId)?.name}</span>

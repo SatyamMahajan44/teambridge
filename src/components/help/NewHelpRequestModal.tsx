@@ -118,7 +118,7 @@ function RequestForm({ me, defaultCategory, defaultDescription, onClose }: { rea
       {rules && (
         <Notice icon="info" tone="accent">
           Replies here are community opinions, <strong>not official rulings</strong>. For anything that affects inspection or scoring, check the official source for the right season, or ask on the official Q&A.
-          <span className="mt-1 flex flex-wrap gap-x-4">{OFFICIAL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{s.label}</a>)}</span>
+          <span className="mt-1 flex flex-wrap gap-x-4">{OFFICIAL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">{s.label}</a>)}</span>
         </Notice>
       )}
       <TextArea label="Background: what are you trying to do?" rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} error={errors.description} placeholder="Give enough context for someone who has never seen your robot or team." />

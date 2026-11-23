@@ -56,7 +56,7 @@ export function LiveMembers() {
         </div>
       )}
       <Modal open={invite !== null} onClose={() => setInvite(null)} title="Invite code" description={`Share this code with the ${invite?.role ?? 'person'} you want to add. It works once and expires in 7 days.`} footer={<Button onClick={() => setInvite(null)}>Done</Button>}>
-        <p className="rounded-lg bg-sand px-4 py-3 text-center font-mono text-xl tracking-wider select-all">{invite?.code}</p>
+        <p className="rounded-lg bg-sand px-4 py-3 text-center font-mono text-xl select-all">{invite?.code}</p>
         <p className="mt-3 text-sm text-muted">They sign in at TeamBridge, then choose “Join with an invite code”.</p>
       </Modal>
     </div>
@@ -82,12 +82,12 @@ export function AccountPanel() {
   return (
     <div className="max-w-3xl space-y-4">
       <Card className="p-5">
-        <h2 className="text-lg font-semibold">Your account</h2>
+        <h2 className="text-lg font-medium">Your account</h2>
         <p className="mt-1 text-sm text-ink-soft">{state.viewer?.displayName} · {live?.email} · {state.viewer?.roleKind === 'mentor' ? 'Adult mentor' : 'Coach'}</p>
         <Button variant="secondary" className="mt-3" onClick={() => void live?.signOut()}>Sign out</Button>
       </Card>
       <Card className="p-5">
-        <h2 className="text-lg font-semibold">Delete your account</h2>
+        <h2 className="text-lg font-medium">Delete your account</h2>
         <p className="mt-1 text-sm text-ink-soft">Removes your account and profile. A team where you are the only member is closed and hidden. Messages you sent stay in their conversations without your name, and any safety reports are kept for moderators, so the record stays accurate.</p>
         <Button variant="danger" className="mt-3" onClick={() => setConfirming(true)}>Delete my account</Button>
       </Card>

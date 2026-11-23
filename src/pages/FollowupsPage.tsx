@@ -35,7 +35,7 @@ function SourceLink({ source }: { source: FollowupSource }) {
   const review = sourceReview(state, source)
   const title = source.kind === 'resource' ? source.title : source.kind === 'feedback' ? `Feedback on ${review?.title}` : review?.title
   const href = source.kind === 'resource' ? `/teams/${source.teamId}#resource-${encodeURIComponent(source.title)}` : `${reviewHref(review?.id ?? source.id)}${source.kind === 'feedback' ? `#${source.id}` : ''}`
-  return <Link className="font-medium text-accent hover:underline" to={href}>{title ?? 'Original source'}</Link>
+  return <Link className="font-medium link" to={href}>{title ?? 'Original source'}</Link>
 }
 
 export function FollowupDetailPage() {

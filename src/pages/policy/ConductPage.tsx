@@ -41,7 +41,7 @@ export function ConductPage() {
 
       <Section id="enforcement" title="If the rules are broken">
         <p>Moderators may remove content, pause messaging, suspend or remove a team, and contact the team’s coach. Where a young person may be at risk, we may also share information with the relevant authorities or with FIRST Youth Protection.</p>
-        <p>Something wrong? <Link to="/safety" className="font-medium text-accent hover:underline">Report it here</Link>.</p>
+        <p>Something wrong? <Link to="/safety" className="font-medium link">Report it here</Link>.</p>
       </Section>
 
       <p className="text-[13px] text-muted">{SITE.trademark}</p>

@@ -39,15 +39,15 @@ export function CircleMeetings({ circle }: { circle: BuildCircle }) {
       const voting = upcoming && !circle.archived && ['proposed', 'confirmed'].includes(slot.status)
       const replacing = circle.slots.find((s) => s.id === slot.replaces)
       return <li className="space-y-2 rounded-xl border border-line bg-paper p-4" key={slot.id}>
-        <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{formatInZone(slot.startsAt, me.timeZone)} · {slot.durationMinutes} min</p><Tag>{slot.status === 'superseded' ? 'Replaced' : slot.status}</Tag></div>
+        <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{formatInZone(slot.startsAt, me.timeZone)} · {slot.durationMinutes} min</p><Tag>{slot.status === 'superseded' ? 'Replaced' : slot.status}</Tag></div>
         {slot.facilitatorId && <p className="text-sm text-muted">Session facilitator · {findTeam(state, slot.facilitatorId)?.name ?? 'Team'}</p>}
         {replacing && slot.status === 'proposed' && <p className="text-sm text-muted">Proposed replacement for {formatInZone(replacing.startsAt, me.timeZone)}. The original time stays confirmed until this one is selected.</p>}
         <p className="text-sm text-muted">{attendance.available.length} of {circle.members.length} teams fit their listed availability. {attendance.yes.length} said they can attend.</p>
         <dl className="grid gap-1 text-sm sm:grid-cols-2">
-          <div><dt className="inline font-semibold">Can attend · </dt><dd className="inline">{showNames(attendance.yes)}</dd></div>
-          <div><dt className="inline font-semibold">Unavailable · </dt><dd className="inline">{showNames(attendance.no)}</dd></div>
-          <div><dt className="inline font-semibold">Awaiting response · </dt><dd className="inline">{showNames(attendance.pending)}</dd></div>
-          <div><dt className="inline font-semibold">Listed overlap · </dt><dd className="inline">{showNames(attendance.available)}</dd></div>
+          <div><dt className="inline font-medium">Can attend · </dt><dd className="inline">{showNames(attendance.yes)}</dd></div>
+          <div><dt className="inline font-medium">Unavailable · </dt><dd className="inline">{showNames(attendance.no)}</dd></div>
+          <div><dt className="inline font-medium">Awaiting response · </dt><dd className="inline">{showNames(attendance.pending)}</dd></div>
+          <div><dt className="inline font-medium">Listed overlap · </dt><dd className="inline">{showNames(attendance.available)}</dd></div>
         </dl>
         <div className="flex flex-wrap gap-2 pt-1">
           {voting && <>{(['yes', 'no'] as const).map((response) => <Button size="sm" key={response} variant={slot.responses[me.id] === response ? 'primary' : 'secondary'} aria-pressed={slot.responses[me.id] === response} onClick={() => dispatch({ type: 'circleVote', id: circle.id, slot: slot.id, response, at: timestamp() })}>{response === 'yes' ? 'I can attend' : 'I’m unavailable'}</Button>)}</>}
@@ -100,7 +100,7 @@ function SlotForm({ circle, replaces, onClose }: { circle: BuildCircle; replaces
     onClose()
   }} className="space-y-4">
     <div>
-      <p className="mb-2 text-sm font-semibold">Suggested from listed schedules</p>
+      <p className="mb-2 text-sm font-medium">Suggested from listed schedules</p>
       {slots.length ? <div className="flex flex-col items-start gap-2">{slots.map((s) => <Button key={s.startsAt} size="sm" variant="secondary" className="h-auto min-h-8 whitespace-normal text-left" onClick={() => {
         const start = new Date(s.startsAt)
         setDate(dateInputValue(start, me.timeZone))

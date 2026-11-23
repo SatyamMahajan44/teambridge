@@ -61,8 +61,8 @@ export function DashboardPage() {
       <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center">
         <TeamMonogram name={me.name} className="size-14 rounded-2xl text-lg" />
         <div className="flex-1">
-          <p className="text-[13px] font-semibold tracking-wide text-accent uppercase">{copy('My dashboard · demo account', 'My dashboard')}</p>
-          <h1 className="text-3xl font-semibold">{me.name}</h1>
+          <p className="text-sm text-muted">{copy('My dashboard · demo account', 'My dashboard')}</p>
+          <h1 className="text-3xl font-medium">{me.name}</h1>
           <p className="text-sm text-muted">{locationLabel(me)}{copy(' · Switch demo accounts from the menu at the top right.', '')}</p>
         </div>
         <div className="flex flex-wrap gap-2"><ButtonLink to="/preferences" variant="secondary"><Icon name="settings" /> Preferences</ButtonLink><ButtonLink to="/teams" variant="secondary"><Icon name="search" /> Find teams</ButtonLink></div>

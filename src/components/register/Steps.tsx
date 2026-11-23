@@ -38,7 +38,7 @@ function TimeZoneField({ draft, update, errors }: StepProps) {
         <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
           <span className="text-muted">Suggested{draft.country ? ` for ${countryName(draft.country)}` : ' from your browser'}:</span>
           {suggestions.map((z) => (
-            <button key={z} type="button" onClick={() => choose(z)} className="rounded-full border border-line-strong px-2.5 py-0.5 text-ink-soft hover:border-ink/50 hover:text-ink">
+            <button key={z} type="button" onClick={() => choose(z)} className="rounded-lg border border-line-strong px-2.5 py-0.5 text-ink-soft hover:border-ink/50 hover:text-ink">
               {zoneName(z)}
             </button>
           ))}
@@ -91,7 +91,7 @@ export function StepSetup({ draft, update, errors }: StepProps) {
       </div>
       {draft.tools.length > 0 && (
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-ink">Versions <span className="text-[12px] font-normal text-muted">Optional</span></legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink">Versions <span className="text-xs font-normal text-muted">Optional</span></legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {draft.tools.map((tool) => (
               <TextField key={tool} label={tool} value={draft.libraryVersions[tool] ?? ''} onChange={(e) => setVersion(tool, e.target.value)} placeholder="Version, e.g. 1.0.0" />
@@ -137,7 +137,7 @@ export function StepLooking({ draft, update }: StepProps) {
   const region = draft.country ? subregionOf(draft.country) : undefined
   return (
     <div className="space-y-6">
-      <Notice icon="info">These answers preset your <strong>Find Teams</strong> filters, so your first search is already tuned to you. You can change or remove any filter later, search beyond them for a day, or edit them under Preferences.</Notice>
+      <Notice icon="info">These answers preset your <strong>Find teams</strong> filters, so your first search is already tuned to you. You can change or remove any filter later, search beyond them for a day, or edit them under Preferences.</Notice>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink">Where should we look for teams?</legend>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -147,7 +147,7 @@ export function StepLooking({ draft, update }: StepProps) {
             return (
               <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => update({ lookingFor: { ...l, scope: s.id } })} className={`rounded-xl border p-3 text-left text-sm transition-colors ${on ? 'border-inverse bg-inverse text-on-inverse' : 'border-line-strong bg-card hover:border-ink/50'}`}>
                 <span className="block font-medium">{label}</span>
-                <span className={`mt-0.5 block text-[12.5px] ${on ? 'text-on-inverse/70' : 'text-muted'}`}>{s.hint}</span>
+                <span className={`mt-0.5 block text-[13px] ${on ? 'text-on-inverse/70' : 'text-muted'}`}>{s.hint}</span>
               </button>
             )
           })}
@@ -178,7 +178,7 @@ export function StepContact({ draft, update, errors }: StepProps) {
         checked={draft.policiesAccepted}
         onChange={(v) => update({ policiesAccepted: v })}
         error={errors.policiesAccepted}
-        label={<>Our coach or adult team lead has read and accepts the <Link to="/code-of-conduct" target="_blank" className="font-medium text-accent underline">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium text-accent underline">Privacy Policy</Link> for our team.</>}
+        label={<>Our coach or adult team lead has read and accepts the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link> for our team.</>}
         description="This includes keeping adult–student contact in team channels with another adult able to see it."
       />
       <Notice icon="lock">TeamBridge does not ask for home addresses, birth dates, private phone numbers, or student names. In this prototype, nothing you enter leaves your browser.</Notice>

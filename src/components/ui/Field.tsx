@@ -23,7 +23,7 @@ function FieldWrapper({ label, hint, error, optional, children }: WrapperProps) 
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1.5 flex items-baseline gap-2 text-sm font-medium text-ink">
         {label}
-        {optional && <span className="text-[12px] font-normal text-muted">Optional</span>}
+        {optional && <span className="text-xs font-normal text-muted">Optional</span>}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && !error && (

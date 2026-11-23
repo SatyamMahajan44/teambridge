@@ -70,12 +70,12 @@ function EventsReview() {
             return (
               <li key={e.id}><Card className="p-5">
                 <div className="flex flex-wrap items-center gap-2"><Tag tone={e.kind === 'external' ? 'outline' : 'accent'}>{e.kind === 'external' ? 'External listing' : 'Workshop proposal'}</Tag><EventTag status={e.status} />{dups.length > 0 && <Tag tone="warn"><Icon name="flag" className="size-3" /> Likely duplicate</Tag>}</div>
-                <h3 className="mt-2 text-lg font-semibold"><Link to={`/events/${e.id}`} className="hover:text-accent">{e.topic}</Link></h3>
+                <h3 className="mt-2 text-lg font-medium"><Link to={`/events/${e.id}`} className="hover:text-accent">{e.topic}</Link></h3>
                 <p className="mt-1 text-sm text-ink-soft">{e.description}</p>
                 <p className="mt-2 text-[13px] text-muted">{e.kind === 'external' ? <>Original organizer: {e.external?.organizer}. Submitted by {host ? findTeam(state, host)?.name : 'a team'}.</> : <>Proposed by {host ? findTeam(state, host)?.name : 'a team'}.</>} Submitted {relativeTime(e.createdAt)}.</p>
                 <div className="mt-2"><ZonedTimes startsAt={e.startsAt} minutes={e.durationMinutes} viewerZone={e.timeZone} viewerLabel="Event time" /></div>
                 {e.kind === 'hosted' && <p className="mt-2 text-sm text-ink-soft">Prerequisites: {e.prerequisites || <em className="text-danger">missing</em>} · Equipment: {e.equipment || <em className="text-danger">missing</em>} · Capacity: {e.capacity > 0 ? `${e.capacity} (${e.capacityUnit})` : <em className="text-danger">not set</em>}</p>}
-                {dups.length > 0 && <Notice icon="info" tone="accent"><strong>Possible duplicate of</strong> {dups.map((d) => <span key={d.event.id}><Link to={`/events/${d.event.id}`} className="font-semibold underline">{d.event.topic}</Link> ({d.reason.toLowerCase()})</span>)}</Notice>}
+                {dups.length > 0 && <Notice icon="info" tone="accent"><strong>Possible duplicate of</strong> {dups.map((d) => <span key={d.event.id}><Link to={`/events/${d.event.id}`} className="font-medium underline">{d.event.topic}</Link> ({d.reason.toLowerCase()})</span>)}</Notice>}
                 {e.reviewNotes.length > 0 && <p className="mt-2 text-[13px] text-muted">Latest note: {e.reviewNotes.at(-1)?.note ?? '—'}</p>}
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <Button size="sm" onClick={() => setReview({ event: e, action: 'approve' })} disabled={e.status === 'changes-requested'}><Icon name="check" /> Approve</Button>
@@ -88,7 +88,7 @@ function EventsReview() {
           })}
         </ul>
       )}
-      {recent.length > 0 && <div className="mt-8"><h3 className="mb-2 text-[15px] font-semibold">Recently reviewed</h3><ul className="space-y-2">{recent.map((e) => <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm"><span className="min-w-0 flex-1 font-medium">{e.topic}</span><EventTag status={e.status} /></li>)}</ul></div>}
+      {recent.length > 0 && <div className="mt-8"><h3 className="mb-2 text-[15px] font-medium">Recently reviewed</h3><ul className="space-y-2">{recent.map((e) => <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm"><span className="min-w-0 flex-1 font-medium">{e.topic}</span><EventTag status={e.status} /></li>)}</ul></div>}
       <ReviewModal review={review} onClose={() => setReview(null)} />
     </>
   )
@@ -118,10 +118,10 @@ function ReportCard({ r }: { readonly r: Report }) {
       {r.targetKind === 'message' && (
         reported ? (
           <blockquote className="mt-2 rounded-lg border-l-4 border-warn bg-warn-soft px-3 py-2 text-sm text-ink">
-            <span className="mb-1 block text-[12px] font-semibold text-muted">Reported message (only this message is shown to moderators)</span>
+            <span className="mb-1 block text-xs font-medium text-muted">Reported message (only this message is shown to moderators)</span>
             <span className="whitespace-pre-wrap break-words">{reported.body}</span>
           </blockquote>
-        ) : <p className="mt-1 text-[12.5px] text-muted">The reported message is no longer available.</p>
+        ) : <p className="mt-1 text-[13px] text-muted">The reported message is no longer available.</p>
       )}
       {r.status === 'open' ? (
         <div className="mt-3 space-y-2 border-t border-line pt-3">
@@ -140,10 +140,10 @@ function Moderation() {
   return (
     <div className="space-y-8">
       <div>
-        <h3 className="mb-3 text-[15px] font-semibold">Open reports ({open.length})</h3>
+        <h3 className="mb-3 text-[15px] font-medium">Open reports ({open.length})</h3>
         {open.length === 0 ? <EmptyState icon="shield" title="No open reports" body="Reports from teams about profiles, requests, messages and events appear here." /> : <ul className="space-y-4">{open.map((r) => <ReportCard key={r.id} r={r} />)}</ul>}
       </div>
-      {closed.length > 0 && <div><h3 className="mb-3 text-[15px] font-semibold">Reviewed ({closed.length})</h3><ul className="space-y-3">{closed.map((r) => <ReportCard key={r.id} r={r} />)}</ul></div>}
+      {closed.length > 0 && <div><h3 className="mb-3 text-[15px] font-medium">Reviewed ({closed.length})</h3><ul className="space-y-3">{closed.map((r) => <ReportCard key={r.id} r={r} />)}</ul></div>}
     </div>
   )
 }

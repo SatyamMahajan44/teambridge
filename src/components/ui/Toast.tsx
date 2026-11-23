@@ -41,7 +41,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
               <Icon name="check" className="size-3.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{t.title}</p>
+              <p className="text-sm font-medium">{t.title}</p>
               {t.body && <p className="mt-0.5 text-[13px] text-white/75">{t.body}</p>}
             </div>
             <button type="button" onClick={() => dismiss(t.id)} className="rounded p-0.5 text-white/60 hover:text-white" aria-label="Dismiss notification">

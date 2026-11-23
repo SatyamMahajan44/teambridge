@@ -48,12 +48,12 @@ function Members() {
     <div className="max-w-3xl space-y-6">
       <Notice icon="shield" tone="accent"><strong>Prototype demonstration, not production security.</strong> These controls show how a team workspace could hand over between students and coaches. There is no authentication, no real invitation and no enforcement. A real pilot would give each person an individual account that belongs to a team workspace.</Notice>
       <Card className="p-5">
-        <h2 className="mb-3 text-lg font-semibold">Workspace members</h2>
+        <h2 className="mb-3 text-lg font-medium">Workspace members</h2>
         <ul className="divide-y divide-line">
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
               <span className="grid size-9 place-items-center rounded-lg bg-sand text-ink-soft"><Icon name="user" className="size-4.5" /></span>
-              <div className="min-w-0 flex-1"><p className="font-medium">{m.displayName}</p><p className="text-[12.5px] text-muted">Added {relativeTime(m.addedAt)}</p></div>
+              <div className="min-w-0 flex-1"><p className="font-medium">{m.displayName}</p><p className="text-[13px] text-muted">Added {relativeTime(m.addedAt)}</p></div>
               {m.status === 'invited' && <Tag tone="warn">Invited (demo)</Tag>}
               {m.role === 'owner' ? <Tag tone="accent">Team owner</Tag> : (
                 <>
@@ -69,16 +69,16 @@ function Members() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[12.5px] text-muted">Roles: {MEMBER_ROLES.map((r) => `${r.label} (${r.hint?.toLowerCase().replace(/\.$/, '')})`).join('; ')}.</p>
+        <p className="mt-2 text-[13px] text-muted">Roles: {MEMBER_ROLES.map((r) => `${r.label} (${r.hint?.toLowerCase().replace(/\.$/, '')})`).join('; ')}.</p>
       </Card>
       <Card className="p-5">
-        <h2 className="mb-3 text-lg font-semibold">Invite a fictional member</h2>
+        <h2 className="mb-3 text-lg font-medium">Invite a fictional member</h2>
         <div className="grid gap-4 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
           <TextField label="Name or label" value={form.displayName} onChange={(e) => { setForm({ ...form, displayName: e.target.value }); setErrors({}) }} error={errors.displayName} placeholder="e.g. New student A" hint="Use a role label or nickname, not a real student name." />
           <SelectField label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as typeof form.role })}>{MEMBER_ROLES.filter((r) => r.id !== 'owner').map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</SelectField>
           <Button onClick={invite} className="mb-0.5"><Icon name="plus" /> Invite</Button>
         </div>
-        <p className="mt-2 text-[12.5px] text-muted">No email address is collected. Nothing is sent.</p>
+        <p className="mt-2 text-[13px] text-muted">No email address is collected. Nothing is sent.</p>
       </Card>
       <Modal open={Boolean(target)} onClose={() => setTransferTo(null)} title="Transfer ownership?" description={`${target?.displayName ?? ''} becomes the team owner. ${owner?.displayName ?? 'The current owner'} becomes a coach.`} footer={<><Button variant="secondary" onClick={() => setTransferTo(null)}>Cancel</Button><Button onClick={() => { if (target) dispatch({ type: 'transferOwnership', teamId: me.id, toMemberId: target.id }); setTransferTo(null); notify('Ownership transferred (demo)') }}>Transfer ownership</Button></>}>
         <p className="text-sm text-ink-soft">Use this at the end of a season, or when the lead student graduates. In a real pilot the new owner would confirm from their own account.</p>
@@ -95,7 +95,7 @@ function Availability() {
   return (
     <div className="max-w-3xl space-y-6">
       <Card className="p-5">
-        <h2 className="mb-1 text-lg font-semibold">Mentoring capacity</h2>
+        <h2 className="mb-1 text-lg font-medium">Mentoring capacity</h2>
         <p className="mb-4 text-sm text-muted">Ongoing mentorship and one-time help are separate. A team that cannot take a season-long mentee may still answer a question.</p>
         <div className="space-y-5">
           <ChipGroup label="Ongoing mentoring spots" options={CAPACITY_OPTIONS} value={[String(me.capacity)]} single size="sm" onChange={([v]) => set({ capacity: Number(v) }, 'Capacity updated')} />
@@ -105,10 +105,10 @@ function Availability() {
         </div>
       </Card>
       <Card className="p-5">
-        <h2 className="mb-3 text-lg font-semibold">Freshness</h2>
+        <h2 className="mb-3 text-lg font-medium">Freshness</h2>
         <dl className="space-y-1.5 text-sm"><div className="flex justify-between gap-3"><dt className="text-muted">Availability last confirmed</dt><dd className="font-medium">{stamp(me.availabilityConfirmedAt)}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted">Capacity last updated</dt><dd className="font-medium">{stamp(me.capacityUpdatedAt)}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted">Last active</dt><dd className="font-medium">{stamp(me.lastActiveAt)}</dd></div></dl>
         <div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => { dispatch({ type: 'confirmAvailability', teamId: me.id, at: new Date().toISOString() }); notify('Availability confirmed', 'Other teams now see it as freshly confirmed.') }}><Icon name="check" /> Confirm availability is still correct</Button><ButtonLink to="/preferences?tab=team#help" variant="secondary">Edit availability windows</ButtonLink></div>
-        <p className="mt-2 text-[12.5px] text-muted">Other teams see when you last confirmed. Stale availability is flagged on your profile, never hidden.</p>
+        <p className="mt-2 text-[13px] text-muted">Other teams see when you last confirmed. Stale availability is flagged on your profile, never hidden.</p>
       </Card>
     </div>
   )
@@ -127,11 +127,11 @@ function Review() {
   return (
     <div className="max-w-3xl space-y-6">
       <Card className="p-5">
-        <h2 className="mb-1 text-lg font-semibold">Annual profile and availability review</h2>
+        <h2 className="mb-1 text-lg font-medium">Annual profile and availability review</h2>
         <p className="mb-4 text-sm text-muted">Do this at the start of each season, or when leadership changes, so recommendations stay accurate. The workspace has {members.filter((m) => m.status === 'active').length} active {members.filter((m) => m.status === 'active').length === 1 ? 'member' : 'members'}.</p>
-        <ol className="space-y-2">{steps.map((s, i) => <li key={s.label} className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm"><span className="grid size-6 place-items-center rounded-full bg-sand text-[12px] font-semibold">{i + 1}</span><span className="flex-1">{s.label}</span><Link to={s.to} className="font-medium text-accent hover:underline">Open</Link></li>)}</ol>
+        <ol className="space-y-2">{steps.map((s, i) => <li key={s.label} className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm"><span className="grid size-6 place-items-center rounded-full bg-sand text-xs font-medium">{i + 1}</span><span className="flex-1">{s.label}</span><Link to={s.to} className="font-medium link">Open</Link></li>)}</ol>
         <Button className="mt-5" onClick={() => { dispatch({ type: 'completeAnnualReview', teamId: me.id, at: new Date().toISOString() }); notify('Annual review completed', 'Availability and capacity are now marked as freshly confirmed.') }}><Icon name="check" /> Complete the review</Button>
-        <p className="mt-2 text-[12.5px] text-muted">Last confirmed {me.availabilityConfirmedAt ? relativeTime(me.availabilityConfirmedAt) : 'never'}.</p>
+        <p className="mt-2 text-[13px] text-muted">Last confirmed {me.availabilityConfirmedAt ? relativeTime(me.availabilityConfirmedAt) : 'never'}.</p>
       </Card>
       <Notice icon="info">Team owner handover: transfer ownership under Members. Roles in this prototype: {MEMBER_ROLES.map((r) => labelOf(MEMBER_ROLES, r.id)).join(', ')}.</Notice>
     </div>
@@ -150,7 +150,7 @@ function Privacy() {
       <Notice icon="lock">TeamBridge never publishes personal student contacts, precise home locations or private conversations by default. {copy('This prototype stores everything in your browser only.', 'Moderators see a message only if someone reports it.')}</Notice>
       {VISIBILITY.map((v) => (
         <Card key={v.level} className="p-5">
-          <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold">{v.level} <Tag tone={v.tone}>{v.level === 'Public' ? 'Anyone' : v.level === 'Team only' ? 'Your team' : 'Two teams'}</Tag></h2>
+          <h2 className="mb-2 flex items-center gap-2 text-lg font-medium">{v.level} <Tag tone={v.tone}>{v.level === 'Public' ? 'Anyone' : v.level === 'Team only' ? 'Your team' : 'Two teams'}</Tag></h2>
           <ul className="list-inside list-disc space-y-1 text-sm text-ink-soft">{v.items.map((i) => <li key={i}>{i}</li>)}</ul>
           <p className="mt-2 text-[13px] text-muted">{v.note}</p>
         </Card>

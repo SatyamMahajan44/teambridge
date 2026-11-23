@@ -36,3 +36,6 @@ coverage
 .env
 .env.*
 !.env.example
+
+# taste-skill photo search cache
+.taste-skill/

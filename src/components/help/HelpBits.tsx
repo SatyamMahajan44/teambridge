@@ -45,7 +45,7 @@ export function HelpRequestCard({ request, compact = false }: { readonly request
         </div>
         {!compact && <SaveRequestButton requestId={request.id} />}
       </div>
-      <h3 className="mt-3 text-[17px] leading-snug font-semibold">
+      <h3 className="mt-3 text-lg leading-snug font-medium">
         <Link to={`/help/${request.id}`} className="after:absolute after:inset-0 after:rounded-2xl group-hover:text-accent">
           {request.title}
         </Link>

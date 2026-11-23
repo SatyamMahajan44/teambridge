@@ -33,12 +33,12 @@ function MeetingRow({ m, connection, partner, onModal }: { readonly m: Meeting; 
     <li className={`rounded-xl border p-3.5 ${m.status === 'confirmed' ? 'border-ok/30 bg-ok-soft/40' : m.status === 'proposed' ? 'border-warn/30 bg-warn-soft/40' : 'border-line bg-paper'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MeetingTag status={m.status} />
-        <span className="text-[12px] text-muted">{mineProposal ? 'Proposed by you' : `Proposed by ${partner.name}`}</span>
+        <span className="text-xs text-muted">{mineProposal ? 'Proposed by you' : `Proposed by ${partner.name}`}</span>
       </div>
       <div className="mt-2"><ZonedTimes startsAt={m.startsAt} minutes={m.durationMinutes} viewerZone={me.timeZone} otherZone={partner.timeZone} otherLabel={partner.name} /></div>
       {m.note && <p className="mt-1.5 text-sm text-ink-soft">{m.note}</p>}
-      {m.link && isHttpUrl(m.link) && <a href={m.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"><Icon name="link" className="size-3.5" /> Meeting link <Icon name="external" className="size-3" /></a>}
-      {replaced && m.status === 'proposed' && <p className="mt-1.5 text-[12.5px] text-muted">Would replace the confirmed meeting that is still in place.</p>}
+      {m.link && isHttpUrl(m.link) && <a href={m.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-1.5 inline-flex items-center gap-1 text-sm font-medium link"><Icon name="link" className="size-3.5" /> Meeting link <Icon name="external" className="size-3" /></a>}
+      {replaced && m.status === 'proposed' && <p className="mt-1.5 text-[13px] text-muted">Would replace the confirmed meeting that is still in place.</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {m.status === 'proposed' && !mineProposal && (
@@ -77,7 +77,7 @@ export function MeetingPanel({ connection, partner }: { readonly connection: Pic
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Meetings</p>
+        <p className="text-xs font-medium text-muted">Meetings</p>
         {canPropose && <Button size="sm" variant="secondary" onClick={() => setModal({ mode: 'propose' })}><Icon name="calendar" /> Propose a meeting</Button>}
       </div>
       {live.length === 0 ? <p className="text-sm text-muted">No meeting proposed or confirmed. {canPropose ? 'Propose a time to get started.' : ''}</p> : <ul className="space-y-2.5">{live.map((m) => <MeetingRow key={m.id} m={m} connection={connection} partner={partner} onModal={(mode, base) => setModal({ mode, base })} />)}</ul>}

@@ -55,7 +55,7 @@ export function ProfileEditor() {
       <div className="min-w-0 space-y-6">
         {SECTIONS.map((s, i) => (
           <section key={s.id} id={s.id} className="scroll-mt-24 rounded-2xl border border-line bg-card p-5 shadow-card sm:p-6" aria-labelledby={`${s.id}-h`}>
-            <h2 id={`${s.id}-h`} className="mb-5 text-lg font-semibold">{s.title}</h2>
+            <h2 id={`${s.id}-h`} className="mb-5 text-lg font-medium">{s.title}</h2>
             {i === 0 && <StepBasics draft={draft} update={update} errors={errors} />}
             {i === 1 && <StepSetup draft={draft} update={update} errors={errors} />}
             {i === 2 && <StepHelp draft={draft} update={update} errors={errors} />}
@@ -71,7 +71,7 @@ export function ProfileEditor() {
       </div>
       <aside className="hidden lg:block">
         <div className="sticky top-24">
-          <p className="mb-3 text-sm font-semibold text-muted">How others see you</p>
+          <p className="mb-3 text-sm font-medium text-muted">How others see you</p>
           <ProfilePreview team={draftToTeam(draft, me)} showPrivate />
         </div>
       </aside>

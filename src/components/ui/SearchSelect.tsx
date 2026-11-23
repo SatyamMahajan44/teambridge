@@ -118,10 +118,10 @@ export function SearchSelect({ label, options, value, onChange, placeholder = 'T
                 choose(o)
               }}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm ${i === active ? 'bg-sand' : ''} ${o.id === value ? 'font-semibold' : ''}`}
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm ${i === active ? 'bg-sand' : ''} ${o.id === value ? 'font-medium' : ''}`}
             >
               <span>{o.label}</span>
-              {o.hint && <span className="shrink-0 text-[12px] text-muted">{o.hint}</span>}
+              {o.hint && <span className="shrink-0 text-xs text-muted">{o.hint}</span>}
             </li>
           ))}
         </ul>

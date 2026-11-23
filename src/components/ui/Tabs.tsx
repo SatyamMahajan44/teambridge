@@ -59,7 +59,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, idPrefix 
             >
               {t.label}
               {t.count !== undefined && t.count > 0 && (
-                <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold ${t.attention ? 'bg-accent text-on-accent' : selected ? 'bg-on-inverse/20 text-on-inverse' : 'bg-sand text-ink-soft'}`}>{t.count}</span>
+                <span className={`text-[13px] font-normal tabular-nums ${selected ? 'text-on-inverse/70' : t.attention ? 'text-accent-strong' : 'text-muted'}`}>{t.count}</span>
               )}
             </button>
           )

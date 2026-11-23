@@ -2,7 +2,7 @@ import { SITE } from '../../config/site'
 import { IS_LIVE } from '../../live/mode'
 import { OperatorContact, PolicyShell, Section } from './PolicyShell'
 
-const Decision = ({ children }: { readonly children: string }) => <span className="rounded bg-danger/10 px-1.5 py-0.5 text-[14px] font-medium text-danger">Decision needed: {children}</span>
+const Decision = ({ children }: { readonly children: string }) => <span className="rounded bg-danger/10 px-1.5 py-0.5 text-sm font-medium text-danger">Decision needed: {children}</span>
 
 export function PrivacyPage() {
   return (

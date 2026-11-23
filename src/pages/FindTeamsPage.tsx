@@ -108,13 +108,13 @@ export function FindTeamsPage() {
 
       <div className="mt-6 rounded-2xl border border-line bg-card p-4 shadow-card" aria-labelledby="active-filters-h">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="active-filters-h" className="flex items-center gap-2 text-[15px] font-semibold">
-            <Icon name="filter" className="size-4" /> Active filters {chips.length > 0 && <span className="rounded-full bg-sand px-2 text-[12px]">{chips.length}</span>}
+          <h2 id="active-filters-h" className="flex items-center gap-2 text-[15px] font-medium">
+            <Icon name="filter" className="size-4" /> Active filters {chips.length > 0 && <span className="text-[13px] font-normal text-muted tabular-nums">{chips.length}</span>}
           </h2>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={doReset} disabled={matchesDefaults}><Icon name="refresh" /> Reset Filters</Button>
-            <Button variant="secondary" size="sm" onClick={() => setSearch({ ...search, filters: exploreBeyond(filters, defaults), beyond: true })} disabled={search.beyond || (filters.skills.length === 0 && filters.languages.length === 0 && filters.modes.length === 0)}><Icon name="compass" /> Explore Beyond My Preferences</Button>
-            <Button size="sm" onClick={() => setSaving(true)} disabled={change.summary.length === 0}><Icon name="check" /> Save as Defaults</Button>
+            <Button variant="secondary" size="sm" onClick={doReset} disabled={matchesDefaults}><Icon name="refresh" /> Reset filters</Button>
+            <Button variant="secondary" size="sm" onClick={() => setSearch({ ...search, filters: exploreBeyond(filters, defaults), beyond: true })} disabled={search.beyond || (filters.skills.length === 0 && filters.languages.length === 0 && filters.modes.length === 0)}><Icon name="compass" /> Explore beyond my preferences</Button>
+            <Button size="sm" onClick={() => setSaving(true)} disabled={change.summary.length === 0}><Icon name="check" /> Save as defaults</Button>
           </div>
         </div>
         {chips.length === 0 ? (
@@ -123,7 +123,7 @@ export function FindTeamsPage() {
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {chips.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => { setFilters(removeChip(filters, c.id)); if (c.id.startsWith('skill:')) clearNeedParam() }} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] ${c.origin === 'default' ? 'border-line-strong bg-card text-ink-soft' : 'border-accent-line bg-accent-soft text-accent-strong'}`} aria-label={`Remove filter: ${c.label}`}>
+                <button type="button" onClick={() => { setFilters(removeChip(filters, c.id)); if (c.id.startsWith('skill:')) clearNeedParam() }} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] ${c.origin === 'default' ? 'border-line-strong bg-card text-ink-soft' : 'border-ink/30 bg-sand text-ink'}`} aria-label={`Remove filter: ${c.label}`}>
                   {c.label}
                   <span className="text-[11px] opacity-70">{c.origin === 'default' ? 'from defaults' : 'today only'}</span>
                   <Icon name="x" className="size-3" />
@@ -132,7 +132,7 @@ export function FindTeamsPage() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-[12.5px] text-muted">Changes here are for today only. <a href="/preferences?tab=team" className="font-medium text-accent hover:underline">Edit saved defaults</a></p>
+        <p className="mt-3 text-[13px] text-muted">Changes here are for today only. <a href="/preferences?tab=team" className="font-medium link">Edit saved defaults</a></p>
       </div>
 
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -165,7 +165,7 @@ export function FindTeamsPage() {
             <Button variant="secondary" className="lg:hidden" aria-expanded={showFilters} aria-controls="team-filters" onClick={() => setShowFilters((v) => !v)}>
               <Icon name="search" /> Filters{filterCount > 0 ? ` (${filterCount})` : ''}
             </Button>
-            <p className="hidden font-semibold lg:block">Refine</p>
+            <p className="hidden font-medium lg:block">Refine</p>
           </div>
           <div id="team-filters" className={`${showFilters ? 'mt-4 block' : 'hidden'} rounded-2xl border border-line bg-card p-4 lg:mt-0 lg:block lg:border-0 lg:bg-transparent lg:p-0`}>
             <FilterPanel filters={filters} onChange={setFilters} languages={languages} />
@@ -215,7 +215,7 @@ export function FindTeamsPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setSaving(false)}>Keep as today’s search</Button>
-            <Button onClick={() => { dispatch({ type: 'updateTeam', team: { ...me, ...change.patch } }); setSaving(false); notify('Team defaults updated', change.summary.join(' · ')) }}>Save as Defaults</Button>
+            <Button onClick={() => { dispatch({ type: 'updateTeam', team: { ...me, ...change.patch } }); setSaving(false); notify('Team defaults updated', change.summary.join(' · ')) }}>Save as defaults</Button>
           </>
         }
       >

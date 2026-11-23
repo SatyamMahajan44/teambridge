@@ -34,15 +34,15 @@ export function LiveAccountMenu() {
     <div ref={rootRef} className="relative">
       <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={`Account: ${viewer?.displayName ?? live.email ?? 'signed in'}`} onClick={() => setOpen((v) => !v)} className="flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-card px-1.5 pr-2 hover:border-ink/50">
         <TeamMonogram name={active?.name ?? viewer?.displayName ?? '?'} className="size-7 text-[11px]" />
-        <span className="hidden max-w-36 truncate text-[13px] font-semibold sm:block">{state.organizerActive ? 'Moderation' : active?.name ?? viewer?.displayName}</span>
+        <span className="hidden max-w-36 truncate text-[13px] font-medium sm:block">{state.organizerActive ? 'Moderation' : active?.name ?? viewer?.displayName}</span>
         <Icon name="chevron" className="size-4 text-muted" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-40 mt-2 w-72 rounded-xl border border-line bg-card p-1.5 shadow-lift">
-          <p className="px-2.5 pt-1.5 pb-1 text-[12px] text-muted">Signed in as {viewer?.displayName} · {live.email}</p>
+          <p className="px-2.5 pt-1.5 pb-1 text-xs text-muted">Signed in as {viewer?.displayName} · {live.email}</p>
           {state.accountIds.map((id) => (
             <button key={id} type="button" role="menuitemradio" aria-checked={id === state.activeTeamId && !state.organizerActive} className={item} onClick={() => { dispatch({ type: 'switchAccount', teamId: id }); setOpen(false) }}>
-              <TeamMonogram name={findTeam(state, id)?.name ?? id} className="size-6 text-[10px]" />
+              <TeamMonogram name={findTeam(state, id)?.name ?? id} className="size-6 text-[11px]" />
               <span className="min-w-0 flex-1 truncate">{findTeam(state, id)?.name ?? id}</span>
               {id === state.activeTeamId && !state.organizerActive && <Icon name="check" className="size-4 text-accent" />}
             </button>

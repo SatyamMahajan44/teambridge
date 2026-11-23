@@ -20,8 +20,8 @@ export function CodeBlock({ language, code }: { readonly language: string; reado
   }
   return (
     <figure className="my-2 overflow-hidden rounded-xl border border-white/10 bg-chrome text-white">
-      <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-1.5 text-[12px]">
-        <span className="font-mono tracking-wide text-white/70 uppercase">{language}</span>
+      <figcaption className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-1.5 text-xs">
+        <span className="font-mono text-white/70">{language}</span>
         <button type="button" onClick={copy} className="flex items-center gap-1.5 rounded px-1.5 py-0.5 text-white/80 hover:bg-white/10 hover:text-white" aria-label={`Copy ${language} code`}>
           <Icon name={copied ? 'check' : 'copy'} className="size-3.5" />
           {copied ? 'Copied' : 'Copy'}

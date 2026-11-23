@@ -11,7 +11,7 @@ import { TeamCard } from './TeamCard'
 function Group({ title, subtitle, matches, empty, onRequest }: { readonly title: string; readonly subtitle: string; readonly matches: readonly MatchResult[]; readonly empty: string; readonly onRequest: (id: string) => void }) {
   return (
     <section>
-      <h3 className="text-xl font-semibold">{title}</h3>
+      <h3 className="text-xl font-medium">{title}</h3>
       <p className="mt-0.5 mb-4 text-sm text-muted">{subtitle}</p>
       {matches.length === 0 ? (
         <EmptyState icon="globe" title="No matches in this group yet" body={empty} />
@@ -41,7 +41,7 @@ export function Recommendations() {
       />
       <Group
         title="International matches"
-        subtitle="Teams in other regions who can help remotely."
+        subtitle="Teams in other regions who can help remotely"
         matches={recs.international}
         empty="Try adding more areas where you need help."
         onRequest={setRequestFor}

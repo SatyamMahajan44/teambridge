@@ -91,7 +91,7 @@ function ReviewerPicker({ review }: { review: DesignReview }) {
     {review.invited.length > 0 && <p className="text-sm text-muted">Invited teams · {review.invited.map((i) => `${findTeam(state, i.teamId)?.name} (${i.mode === 'live' ? 'live' : 'asynchronous'})`).join(', ')}</p>}
     {review.offers.length > 0 && <p className="text-sm text-muted">Offered feedback · {review.offers.map((id) => findTeam(state, id)?.name).join(', ')}</p>}
     <ul className="space-y-2">{matches.map((match) => <li key={match.team.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sand p-3">
-      <div><Link to={`/teams/${match.team.id}`} className="font-semibold text-accent hover:underline">{match.team.name}</Link><p className="text-sm text-muted">
+      <div><Link to={`/teams/${match.team.id}`} className="font-medium link">{match.team.name}</Link><p className="text-sm text-muted">
         {match.reasons.find((r) => r.kind === 'help')?.text} · {match.sharedLanguages.join(', ') || 'No preferred language listed'} · {match.overlap.hasOverlap ? 'Listed live overlap' : 'Try asynchronous feedback'}
       </p></div>
       <Button size="sm" variant="secondary" onClick={() => setTarget(match.team.id)}>Select {match.team.name}</Button>
@@ -126,7 +126,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
 
   return <div className="mx-auto max-w-5xl space-y-5">
     <BackLink to={ROOT}>All design reviews</BackLink>
-    <PageHeader eyebrow={REVIEW_CATEGORIES[review.category]} title={review.title} description={<>Requested by <Link className="font-medium text-accent hover:underline" to={`/teams/${review.teamId}`}>{team?.name ?? 'Team'}</Link> · {review.language}</>}
+    <PageHeader eyebrow={REVIEW_CATEGORIES[review.category]} title={review.title} description={<>Requested by <Link className="font-medium link" to={`/teams/${review.teamId}`}>{team?.name ?? 'Team'}</Link> · {review.language}</>}
       actions={!state.organizerActive && <>{owner && review.status !== 'archived' && <ButtonLink variant="secondary" to={`${reviewHref(review.id)}/edit`}>Edit review</ButtonLink>}
         <Button variant="secondary" aria-pressed={review.saved.includes(me.id)} onClick={() => dispatch({ type: 'reviewToggle', id: review.id, key: 'saved' })}>{review.saved.includes(me.id) ? 'Saved' : 'Save review'}</Button>
         {!owner && <Button variant="secondary" aria-pressed={review.followers.includes(me.id)} onClick={() => dispatch({ type: 'reviewToggle', id: review.id, key: 'followers' })}>{review.followers.includes(me.id) ? 'Following updates' : 'Follow updates'}</Button>}
@@ -169,7 +169,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
         const parent = review.feedback.find((x) => x.id === p.replyTo)
         return <li key={p.id} id={p.id} className="scroll-mt-24 space-y-2 rounded-xl border border-line bg-paper p-4">
           <p className="text-sm"><strong>{findTeam(state, p.teamId)?.name}</strong> · <span className="text-muted">{p.kind === 'question' ? 'Question' : p.kind === 'feedback' ? 'Feedback' : 'Reply'} · {formatInZone(p.at, me.timeZone)}</span></p>
-          {parent && <a className="text-sm text-accent hover:underline" href={`#${parent.id}`}>In reply to {findTeam(state, parent.teamId)?.name}</a>}
+          {parent && <a className="text-sm link" href={`#${parent.id}`}>In reply to {findTeam(state, parent.teamId)?.name}</a>}
           {p.body && <RichText body={p.body} />}
           {p.structure && <dl className="space-y-2">{Object.entries(FEEDBACK_FIELDS).map(([k, label]) => <Fact key={k} label={label}>{p.structure?.[k as FeedbackField]}</Fact>)}</dl>}
           <div className="flex flex-wrap gap-2">
@@ -188,7 +188,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
       </dl></div>)}
     </Panel>
     {review.visibility === 'public' && review.status !== 'draft' && <Panel title="We tried your idea" actions={!state.organizerActive && <ButtonLink size="sm" variant="secondary" to={`/collaborate/follow-ups/new?review=${review.id}`}>Share a follow-up</ButtonLink>}>
-      {followups.length ? <ul className="space-y-2">{followups.map((f) => <li key={f.id}><Link to={followupHref(f.id)} className="font-medium text-accent hover:underline">{f.adapted} · {findTeam(state, f.teamId)?.name}</Link></li>)}</ul> : <p className="text-sm text-muted">No published adaptations yet.</p>}
+      {followups.length ? <ul className="space-y-2">{followups.map((f) => <li key={f.id}><Link to={followupHref(f.id)} className="font-medium link">{f.adapted} · {findTeam(state, f.teamId)?.name}</Link></li>)}</ul> : <p className="text-sm text-muted">No published adaptations yet.</p>}
     </Panel>}
     <Modal open={Boolean(post)} onClose={() => setPost(null)} title={post && post !== 'new' ? 'Reply to this response' : owner ? 'Ask a follow-up' : 'Respond to the design review'} size="lg">
       {post && <ReviewPostForm review={review} replyTo={post === 'new' ? undefined : post} onDone={() => setPost(null)} />}

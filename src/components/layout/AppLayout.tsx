@@ -86,18 +86,18 @@ function Header() {
   useEffect(() => setMenuOpen(false), [location.pathname])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[14.5px] font-medium transition-colors ${isActive ? 'text-ink bg-sand' : 'text-ink-soft hover:text-ink hover:bg-sand/60'}`
+    `relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'text-ink bg-sand' : 'text-ink-soft hover:text-ink hover:bg-sand/60'}`
 
   const links = (slots?.nav ?? NAV).map((n) => (
     <NavLink key={n.to} to={n.to} end={'end' in n && Boolean(n.end)} className={navClass}>
       {n.label}
       {n.to === '/dashboard' && incoming > 0 && (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent" aria-label={`${incoming} incoming requests`}>
+        <span className="min-w-4 text-[13px] font-medium text-accent-strong tabular-nums" aria-label={`${incoming} incoming requests`}>
           {incoming}
         </span>
       )}
       {n.to === '/messages' && unread > 0 && (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent" aria-label={`${unread} unread messages`}>
+        <span className="min-w-4 text-[13px] font-medium text-accent-strong tabular-nums" aria-label={`${unread} unread messages`}>
           {unread}
         </span>
       )}
@@ -110,8 +110,8 @@ function Header() {
         <Link to="/" className="flex items-center gap-2.5 rounded-lg pr-2" aria-label="TeamBridge home">
           <img src={logoUrl} alt="" className="size-8 rounded-lg ring-1 ring-line" />
           <span className="leading-none">
-            <span className="block font-display text-lg font-bold tracking-tight">TeamBridge</span>
-            <span className="block text-[10.5px] text-muted">{slots ? 'beta' : 'working name'}</span>
+            <span className="block font-display text-lg font-semibold tracking-tight">TeamBridge</span>
+            <span className="block text-[11px] text-muted">{slots ? 'beta' : 'working name'}</span>
           </span>
         </Link>
         <nav aria-label="Main" className="ml-2 hidden items-center gap-0 xl:ml-4 xl:gap-0.5 lg:flex">
@@ -120,7 +120,7 @@ function Header() {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           {slots ? slots.account : <AccountSwitcher compact />}
-          {(slots?.showRegister ?? true) && <ButtonLink to="/register" size="md" className="max-sm:hidden">Register Your Team</ButtonLink>}
+          {(slots?.showRegister ?? true) && <ButtonLink to="/register" size="md" className="max-sm:hidden">Register your team</ButtonLink>}
           <button
             type="button"
             className="grid size-10 place-items-center rounded-lg border border-line-strong bg-card lg:hidden"
@@ -136,10 +136,20 @@ function Header() {
       {menuOpen && (
         <nav id="mobile-nav" aria-label="Main mobile" className="animate-fade-in border-t border-line bg-paper px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-0.5">{links}</div>
-          {(slots?.showRegister ?? true) && <ButtonLink to="/register" className="mt-3 w-full sm:hidden">Register Your Team</ButtonLink>}
+          {(slots?.showRegister ?? true) && <ButtonLink to="/register" className="mt-3 w-full sm:hidden">Register your team</ButtonLink>}
         </nav>
       )}
     </header>
+  )
+}
+
+/** Stand-in photographs on the home and landing pages; replace with the founding team's own. */
+function PhotoCredits() {
+  return (
+    <p className="pt-2 text-xs">
+      Photos: <a className="link text-muted" href="https://commons.wikimedia.org/wiki/File:VEX_Robotics_Competition_Robot_with_Cap.jpg" rel="noreferrer" target="_blank">Noah Wulf</a> and{' '}
+      <a className="link text-muted" href="https://commons.wikimedia.org/wiki/File:Vex_Robotics_Construction.jpg" rel="noreferrer" target="_blank">NaturalSoundsYEAH!</a>, CC BY-SA 4.0, via Wikimedia Commons
+    </p>
   )
 }
 
@@ -149,13 +159,14 @@ function Footer() {
     <footer className="mt-20 border-t border-line bg-sand/50">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-10 pb-24 text-sm text-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <div className="space-y-2">
-          <p className="font-display text-base font-semibold text-ink">Founded by UFORCE, Dubai. Built for teams everywhere.</p>
+          <p className="font-display text-base font-medium text-ink">Founded by UFORCE, Dubai. Built for teams everywhere.</p>
           <p className="font-medium text-ink-soft">{SITE.disclaimer}</p>
-          <p className="text-[12.5px]">{SITE.trademark}</p>
+          <p className="text-[13px]">{SITE.trademark}</p>
           <p>“TeamBridge” is a working name, not a registered brand.</p>
           <nav aria-label="Policies and safety" className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-            {POLICY_LINKS.map((l) => <Link key={l.to} to={l.to} className="font-medium text-ink hover:text-accent hover:underline">{l.label}</Link>)}
+            {POLICY_LINKS.map((l) => <Link key={l.to} to={l.to} className="font-medium link">{l.label}</Link>)}
           </nav>
+          <PhotoCredits />
         </div>
         {slots ? slots.footerNote : (
           <div className="space-y-2">

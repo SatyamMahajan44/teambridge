@@ -76,7 +76,7 @@ function MeetingForm({ connection, partner, mode, base, onClose }: Props) {
             {slots.map((s) => {
               const start = new Date(s.start)
               return (
-                <button key={s.start} type="button" onClick={() => { setForm((f) => ({ ...f, date: dateInputValue(start, me.timeZone), time: timeInputValue(start, me.timeZone) })); setErrors({}) }} className="rounded-full border border-line-strong px-2.5 py-0.5 text-[13px] text-ink-soft hover:border-ink/50 hover:text-ink">
+                <button key={s.start} type="button" onClick={() => { setForm((f) => ({ ...f, date: dateInputValue(start, me.timeZone), time: timeInputValue(start, me.timeZone) })); setErrors({}) }} className="rounded-lg border border-line-strong px-2.5 py-0.5 text-[13px] text-ink-soft hover:border-ink/50 hover:text-ink">
                   {formatInZone(start.toISOString(), me.timeZone)}
                 </button>
               )
@@ -96,7 +96,7 @@ function MeetingForm({ connection, partner, mode, base, onClose }: Props) {
 
       {future && (
         <div className="rounded-xl border border-line bg-paper p-3.5">
-          <p className="mb-1.5 text-[13px] font-semibold text-muted">Both teams’ local times</p>
+          <p className="mb-1.5 text-[13px] font-medium text-muted">Both teams’ local times</p>
           <ZonedTimes startsAt={startsAt} minutes={form.durationMinutes} viewerZone={me.timeZone} otherZone={partner.timeZone} otherLabel={partner.name} />
           {(!mineFits || !theirsFit) && (
             <p className="mt-2 text-[13px] text-warn">

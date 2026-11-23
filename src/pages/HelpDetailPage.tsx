@@ -24,7 +24,7 @@ import { canRequest, discoverableTeams, findTeam } from '../state/selectors'
 import type { HelpRequest, HelpResponse, SupportType } from '../types'
 
 function Field({ label, children }: { readonly label: string; readonly children: React.ReactNode }) {
-  return <section><h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">{label}</h2>{children}</section>
+  return <section><h2 className="mb-1.5 text-[13px] font-medium text-muted">{label}</h2>{children}</section>
 }
 
 function ResolveModal({ request, responses, open, onClose }: { readonly request: HelpRequest; readonly responses: readonly HelpResponse[]; readonly open: boolean; readonly onClose: () => void }) {
@@ -75,7 +75,7 @@ function OwnerPanel({ request, responses }: { readonly request: HelpRequest; rea
   const setStatus = (status: HelpRequest['status'], message: string) => { dispatch({ type: 'setHelpStatus', id: request.id, status }); notify(message) }
   return (
     <Card className="space-y-4 p-5">
-      <p className="font-semibold">This is your request</p>
+      <p className="font-medium">This is your request</p>
       <div className="flex flex-wrap gap-2">
         {(request.status === 'open' || request.status === 'in-progress') && <Button onClick={() => setResolving(true)}><Icon name="check" /> Mark resolved</Button>}
         {request.status === 'open' && <Button variant="secondary" onClick={() => setStatus('in-progress', 'Marked as in progress')}>Mark in progress</Button>}
@@ -87,8 +87,8 @@ function OwnerPanel({ request, responses }: { readonly request: HelpRequest; rea
       )}
       {helpers.length > 0 && (
         <div className="border-t border-line pt-4">
-          <p className="mb-2 text-[13px] font-semibold text-muted">Teams that list this skill</p>
-          <ul className="space-y-1.5">{helpers.map((t) => <li key={t.id}><Link to={`/teams/${t.id}`} className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-sm hover:bg-sand"><TeamMonogram name={t.name} className="size-6 text-[10px]" /><span className="font-medium">{t.name}</span><span className="text-muted">· {locationLabel(t)}</span></Link></li>)}</ul>
+          <p className="mb-2 text-[13px] font-medium text-muted">Teams that list this skill</p>
+          <ul className="space-y-1.5">{helpers.map((t) => <li key={t.id}><Link to={`/teams/${t.id}`} className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-sm hover:bg-sand"><TeamMonogram name={t.name} className="size-6 text-[11px]" /><span className="font-medium">{t.name}</span><span className="text-muted">· {locationLabel(t)}</span></Link></li>)}</ul>
         </div>
       )}
       <ResolveModal key={request.id + responses.length} request={request} responses={responses} open={resolving} onClose={() => setResolving(false)} />
@@ -130,7 +130,7 @@ function ReplyPanel({ request }: { readonly request: HelpRequest }) {
   return (
     <Card className="p-5">
       <form onSubmit={submit} noValidate className="space-y-4">
-        <p className="font-semibold">Reply as {me.name}</p>
+        <p className="font-medium">Reply as {me.name}</p>
         <ChipGroup label="Type of reply" options={[{ id: 'reply', label: 'Helpful reply' }, { id: 'question', label: 'Clarifying question' }]} value={[kind]} single size="sm" onChange={([v]) => setKind(v)} />
         <TextArea label={kind === 'question' ? 'Your question' : 'Your reply'} rows={5} value={message} onChange={(e) => { setMessage(e.target.value); setError(undefined) }} error={error} placeholder={kind === 'question' ? 'What would you need to know to help?' : 'What have you seen work? Use ``` to share code.'} hint="Public. Community advice, not an official ruling." />
         {kind === 'reply' && (
@@ -170,7 +170,7 @@ export function HelpDetailPage() {
             {request.season && <Tag tone="outline">Season {request.season}</Tag>}
             <span className="ml-auto"><SaveRequestButton requestId={request.id} /></span>
           </div>
-          <h1 className="mt-3 text-3xl font-semibold">{request.title}</h1>
+          <h1 className="mt-3 text-3xl font-medium">{request.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             {team && <Link to={`/teams/${team.id}`} className="font-medium text-ink-soft hover:text-accent">{team.name}</Link>}
             {team?.kind === 'demo' && <span>(demo team)</span>}
@@ -187,15 +187,15 @@ export function HelpDetailPage() {
           {rules && (
             <div className="mt-5"><Notice icon="info" tone="accent">
               <strong>Community advice, not an official ruling.</strong> This question is about the {request.season ?? 'unspecified'} season. Replies are other teams’ opinions. Check the official source for that season before relying on any answer.
-              <span className="mt-1 flex flex-wrap gap-x-4">{OFFICIAL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{s.label}</a>)}</span>
+              <span className="mt-1 flex flex-wrap gap-x-4">{OFFICIAL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">{s.label}</a>)}</span>
             </Notice></div>
           )}
 
           {request.status === 'resolved' && request.resolutionSummary && (
             <section className="mt-6 rounded-2xl border border-ok/30 bg-ok-soft/50 p-5" aria-labelledby="resolution-h">
-              <h2 id="resolution-h" className="flex items-center gap-2 font-semibold text-ok"><Icon name="check" className="size-5" /> Resolved: summary</h2>
+              <h2 id="resolution-h" className="flex items-center gap-2 font-medium text-ok"><Icon name="check" className="size-5" /> Resolved: summary</h2>
               <RichText body={request.resolutionSummary} className="mt-2 text-ink" />
-              <p className="mt-2 text-[12.5px] text-muted">{request.solutionPublished ? 'Published as a reusable solution with the requester’s permission. Community advice, not an official ruling.' : 'Not published as a reusable solution. Only visible on this request.'}</p>
+              <p className="mt-2 text-[13px] text-muted">{request.solutionPublished ? 'Published as a reusable solution with the requester’s permission. Community advice, not an official ruling.' : 'Not published as a reusable solution. Only visible on this request.'}</p>
             </section>
           )}
 
@@ -215,12 +215,12 @@ export function HelpDetailPage() {
                   {request.libraries && <div><dt className="text-muted">Libraries</dt><dd className="font-medium">{request.libraries}</dd></div>}
                 </dl>
               </Field>
-            ) : request.context ? <Field label="Technical context"><p className="font-mono text-[13.5px] text-ink-soft">{request.context}</p></Field> : null}
+            ) : request.context ? <Field label="Technical context"><p className="font-mono text-sm text-ink-soft">{request.context}</p></Field> : null}
             {request.availabilityNote && <Field label="Availability for a call"><p className="text-ink-soft">{request.availabilityNote}</p></Field>}
           </div>
 
           <section className="mt-8" aria-labelledby="responses-heading">
-            <h2 id="responses-heading" className="text-lg font-semibold">Replies and questions from teams</h2>
+            <h2 id="responses-heading" className="text-lg font-medium">Replies and questions from teams</h2>
             {responses.length === 0 ? (
               <div className="mt-3"><EmptyState icon="message" title="No replies yet" body={mine ? 'Teams that list this skill are shown on the right.' : 'Be the first to help: use the reply form on this page.'} /></div>
             ) : (
@@ -232,14 +232,14 @@ export function HelpDetailPage() {
                     <li key={r.id} className={`flex gap-3 rounded-xl border p-4 ${isSolution ? 'border-ok/40 bg-ok-soft/40' : 'border-line bg-card'}`}>
                       <TeamMonogram name={by?.name ?? '?'} className="size-8 text-[11px]" />
                       <div className="min-w-0 flex-1">
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><span className="font-semibold">{by?.name}</span><span className="text-muted">· {relativeTime(r.createdAt)}{by?.id === me.id ? ' · you' : ''}</span>
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><span className="font-medium">{by?.name}</span><span className="text-muted">· {relativeTime(r.createdAt)}{by?.id === me.id ? ' · you' : ''}</span>
                           {r.kind === 'question' && <Tag tone="warn">Clarifying question</Tag>}
                           {isSolution && <Tag tone="ok"><Icon name="check" className="size-3" /> Selected solution</Tag>}
                           {r.helpful && !isSolution && <Tag tone="ok">Marked helpful</Tag>}
                         </p>
                         <RichText body={r.message} className="mt-1 text-ink-soft" />
                         {mine && r.kind === 'reply' && r.teamId !== me.id && request.status !== 'closed' && (
-                          <button type="button" onClick={() => dispatch({ type: 'markHelpful', responseId: r.id })} className="mt-1.5 text-[13px] font-medium text-accent hover:underline">{r.helpful ? 'Remove helpful mark' : 'Mark as helpful'}</button>
+                          <button type="button" onClick={() => dispatch({ type: 'markHelpful', responseId: r.id })} className="mt-1.5 text-[13px] font-medium link">{r.helpful ? 'Remove helpful mark' : 'Mark as helpful'}</button>
                         )}
                       </div>
                     </li>

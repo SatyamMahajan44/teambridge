@@ -34,7 +34,7 @@ function HostPanel({ event }: { readonly event: CommunityEvent }) {
   const note = event.reviewNotes.at(-1)
   return (
     <Card className="space-y-3 p-5">
-      <p className="font-semibold">You are the host</p>
+      <p className="font-medium">You are the host</p>
       <p className="flex items-center gap-2 text-sm"><EventTag status={event.status} /></p>
       {note?.note && <p className="rounded-lg bg-paper p-2.5 text-sm text-ink-soft"><span className="font-medium">Organizer note:</span> {note.note}</p>}
       {event.status === 'approved' && <p className="text-sm text-muted">{going.length} {going.length === 1 ? 'team' : 'teams'} registered in this browser · {waiting.length} on the waitlist.</p>}
@@ -74,7 +74,7 @@ function Attendance({ event }: { readonly event: CommunityEvent }) {
   if (reg) {
     return (
       <Card className="space-y-3 p-5">
-        <p className="flex items-center gap-2 font-semibold"><Icon name="check" className="size-5 text-ok" />{reg.status === 'going' ? 'You are registered' : `You are on the waitlist${position > 0 ? ` (position ${position})` : ''}`}</p>
+        <p className="flex items-center gap-2 font-medium"><Icon name="check" className="size-5 text-ok" />{reg.status === 'going' ? 'You are registered' : `You are on the waitlist${position > 0 ? ` (position ${position})` : ''}`}</p>
         {reg.participants && <p className="text-sm text-muted">Expected participants: {reg.participants}</p>}
         <Button variant="secondary" onClick={() => { dispatch({ type: 'cancelRegistration', eventId: event.id, teamId: me.id, at: new Date().toISOString() }); notify(reg.status === 'going' ? 'Registration cancelled' : 'Left the waitlist') }}>{reg.status === 'going' ? 'Cancel registration' : 'Leave waitlist'}</Button>
       </Card>
@@ -82,7 +82,7 @@ function Attendance({ event }: { readonly event: CommunityEvent }) {
   }
   return (
     <Card className="space-y-3 p-5">
-      <p className="font-semibold">{full ? 'Join the waitlist' : 'Register your team'}</p>
+      <p className="font-medium">{full ? 'Join the waitlist' : 'Register your team'}</p>
       <CapacityText event={event} />
       <TextField label={people ? 'People joining from your team' : 'Expected participants'} optional={!people} type="number" min={1} max={50} value={participants} onChange={(e) => { setParticipants(e.target.value); setError(undefined) }} error={error} hint={people ? 'This event counts places per person.' : 'Optional. Places are counted per team, so this is only for the host’s planning.'} />
       <Button onClick={register} className="w-full">{full ? 'Join waitlist' : 'RSVP'}</Button>
@@ -128,20 +128,20 @@ export function EventDetailPage() {
             <Tag tone="outline">{event.format === 'online' ? 'Online' : 'In person'}</Tag>
             <Tag tone="outline"><Icon name="clock" className="size-3" /> {durationLabel(event.durationMinutes)}</Tag>
           </div>
-          <h1 className="mt-3 text-3xl font-semibold">{event.topic}</h1>
+          <h1 className="mt-3 text-3xl font-medium">{event.topic}</h1>
 
           {cancelled && <div className="mt-4"><Notice icon="info" tone="accent"><strong>Cancelled.</strong> {event.changes.at(-1)?.note ?? 'The host cancelled this event.'}</Notice></div>}
 
           <div className="mt-5 rounded-2xl border border-line bg-card p-5 shadow-card">
-            <p className="mb-3 text-[12px] font-semibold tracking-wide text-muted uppercase">When</p>
+            <p className="mb-3 text-xs font-medium text-muted">When</p>
             <div className="flex items-start gap-3.5">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Icon name="calendar" className="size-5" /></span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sand text-ink-soft"><Icon name="calendar" className="size-5" /></span>
               <ZonedTimes startsAt={event.startsAt} minutes={event.durationMinutes} viewerZone={me.timeZone} otherZone={event.timeZone} otherLabel="Host time" size="lg" />
             </div>
             {event.locationNote && <p className="mt-2 text-sm text-ink-soft"><Icon name="pin" className="mr-1 inline size-4 align-[-3px]" />{event.locationNote}</p>}
             {event.changes.length > 0 && (
               <div className="mt-4 border-t border-line pt-3">
-                <p className="mb-1.5 text-[12px] font-semibold tracking-wide text-muted uppercase">Schedule changes</p>
+                <p className="mb-1.5 text-xs font-medium text-muted">Schedule changes</p>
                 <ul className="space-y-1 text-sm text-ink-soft">
                   {event.changes.map((c) => <li key={c.id}><strong className="font-medium capitalize">{c.type}</strong> {relativeTime(c.at)}{c.previousStartsAt ? ` · was ${formatInZone(c.previousStartsAt, me.timeZone)}` : ''}{c.note ? ` · ${c.note}` : ''}</li>)}
                 </ul>
@@ -149,21 +149,21 @@ export function EventDetailPage() {
             )}
           </div>
 
-          <section className="mt-6"><h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">About</h2><p className="max-w-2xl leading-relaxed text-ink-soft">{event.description}</p></section>
+          <section className="mt-6"><h2 className="mb-1.5 text-[13px] font-medium text-muted">About</h2><p className="max-w-2xl leading-relaxed text-ink-soft">{event.description}</p></section>
 
           {event.topicRequestId && <div className="mb-4"><ButtonLink to={topicHref(event.topicRequestId)} variant="secondary" size="sm">Open original topic request</ButtonLink></div>}
           {event.kind === 'hosted' && (
             <>
               <section className="mt-6 grid gap-5 sm:grid-cols-2">
-                <div><h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">Prerequisites</h2><p className="text-ink-soft">{event.prerequisites || '—'}</p></div>
-                <div><h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">Equipment and preparation</h2><p className="text-ink-soft">{event.equipment || '—'}</p></div>
+                <div><h2 className="mb-1.5 text-[13px] font-medium text-muted">Prerequisites</h2><p className="text-ink-soft">{event.prerequisites || '—'}</p></div>
+                <div><h2 className="mb-1.5 text-[13px] font-medium text-muted">Equipment and preparation</h2><p className="text-ink-soft">{event.equipment || '—'}</p></div>
               </section>
               <section className="mt-6">
-                <h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">Preparation materials</h2>
-                {event.materials.length === 0 ? <p className="text-sm text-muted">The host has not added materials yet.</p> : <ul className="space-y-2">{event.materials.map((m) => <li key={m.title} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm"><Icon name="book" className="text-muted" /><span className="flex-1 font-medium">{m.title}</span><span className="text-[12.5px] text-muted">{m.note}</span></li>)}</ul>}
+                <h2 className="mb-1.5 text-[13px] font-medium text-muted">Preparation materials</h2>
+                {event.materials.length === 0 ? <p className="text-sm text-muted">The host has not added materials yet.</p> : <ul className="space-y-2">{event.materials.map((m) => <li key={m.title} className="flex items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm"><Icon name="book" className="text-muted" /><span className="flex-1 font-medium">{m.title}</span><span className="text-[13px] text-muted">{m.note}</span></li>)}</ul>}
               </section>
               <section className="mt-6">
-                <h2 className="mb-1.5 text-[13px] font-semibold tracking-wide text-muted uppercase">How to join</h2>
+                <h2 className="mb-1.5 text-[13px] font-medium text-muted">How to join</h2>
                 {showJoin ? <Notice icon="check" tone="ok">{event.joinInfo}</Notice> : <Notice icon="lock">{labelOf(JOINING, event.joining)}. Joining details are shown here after your team registers.</Notice>}
               </section>
             </>
@@ -171,7 +171,7 @@ export function EventDetailPage() {
 
           {event.kind === 'external' && event.external && (
             <section className="mt-6 rounded-2xl border border-line bg-card p-5 shadow-card">
-              <h2 className="mb-2 text-[13px] font-semibold tracking-wide text-muted uppercase">Original organizer and source</h2>
+              <h2 className="mb-2 text-[13px] font-medium text-muted">Original organizer and source</h2>
               <dl className="space-y-2 text-sm">
                 <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Organizer:</dt><dd className="font-medium">{event.external.organizer}</dd></div>
                 <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Last checked:</dt><dd>{event.external.lastChecked.slice(0, 10)} ({relativeTime(event.external.lastChecked)})</dd></div>
@@ -194,14 +194,14 @@ export function EventDetailPage() {
           </div>
           {host && (
             <Card className="p-5">
-              <p className="mb-2 text-[12px] font-semibold tracking-wide text-muted uppercase">Host team</p>
-              <Link to={`/teams/${host.id}`} className="flex items-center gap-3 hover:text-accent"><TeamMonogram name={host.name} className="size-10 text-sm" /><span><span className="block font-semibold">{host.name}</span><span className="block text-[13px] text-muted">{locationLabel(host)}{host.kind === 'demo' ? ' · demo team' : ''}</span></span></Link>
+              <p className="mb-2 text-xs font-medium text-muted">Host team</p>
+              <Link to={`/teams/${host.id}`} className="flex items-center gap-3 hover:text-accent"><TeamMonogram name={host.name} className="size-10 text-sm" /><span><span className="block font-medium">{host.name}</span><span className="block text-[13px] text-muted">{locationLabel(host)}{host.kind === 'demo' ? ' · demo team' : ''}</span></span></Link>
             </Card>
           )}
           <Card className="space-y-1.5 p-5 text-sm">
-            <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Capacity</p>
+            <p className="text-xs font-medium text-muted">Capacity</p>
             <CapacityText event={event} bar />
-            {event.kind === 'hosted' && event.capacity > 0 && <p className="text-[12.5px] text-muted">Counted in {labelOf(CAPACITY_UNITS, event.capacityUnit).toLowerCase()}. Attendance numbers include fictional demo teams.</p>}
+            {event.kind === 'hosted' && event.capacity > 0 && <p className="text-[13px] text-muted">Counted in {labelOf(CAPACITY_UNITS, event.capacityUnit).toLowerCase()}. Attendance numbers include fictional demo teams.</p>}
           </Card>
           {!hosting && <Button variant="ghost" size="sm" onClick={() => setReporting(true)}><Icon name="flag" /> Report this listing</Button>}
         </aside>

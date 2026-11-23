@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 
 const chipClass = (selected: boolean, size: 'sm' | 'md') =>
   [
-    'inline-flex items-center gap-1.5 rounded-full border transition-colors duration-150',
+    'inline-flex items-center gap-1.5 rounded-lg border transition-colors duration-150',
     size === 'sm' ? 'h-7 pointer-coarse:h-10 px-2.5 text-[13px]' : 'h-9 pointer-coarse:h-11 px-3.5 text-sm',
     selected
       ? 'border-inverse bg-inverse text-on-inverse'
@@ -91,5 +91,5 @@ export function Tag({ children, tone = 'neutral' }: { readonly children: ReactNo
     warn: 'bg-warn-soft text-warn',
     outline: 'border border-line-strong text-ink-soft',
   } as const
-  return <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12.5px] font-medium ${tones[tone]}`}>{children}</span>
+  return <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[13px] font-medium ${tones[tone]}`}>{children}</span>
 }

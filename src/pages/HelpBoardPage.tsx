@@ -31,13 +31,13 @@ function Solutions() {
   const solved = state.helpRequests.filter((r) => r.status === 'resolved' && r.solutionPublished && r.resolutionSummary && !blockedIds(state).includes(r.teamId))
   return (
     <div className="space-y-4">
-      <Notice icon="info">Published solutions are short summaries that teams chose to share. They never include private messages or connection notes. They are <strong>community advice, not official rulings</strong>. For rules, use the official source for the right season: {OFFICIAL_SOURCES.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{s.label}</a></span>)}</Notice>
+      <Notice icon="info">Published solutions are short summaries that teams chose to share. They never include private messages or connection notes. They are <strong>community advice, not official rulings</strong>. For rules, use the official source for the right season: {OFFICIAL_SOURCES.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">{s.label}</a></span>)}</Notice>
       {solved.length === 0 ? <EmptyState icon="book" title="No published solutions yet" body="When a team resolves a request and chooses to publish a summary, it appears here." /> : (
         <ul className="grid gap-4 md:grid-cols-2">
           {solved.map((r) => (
             <li key={r.id} className="rounded-2xl border border-line bg-card p-5 shadow-card">
               <div className="flex flex-wrap items-center gap-2"><Tag tone="ok"><Icon name="check" className="size-3" /> Solved</Tag><Tag>{labelOf(HELP_CATEGORIES, r.category)}</Tag>{r.season && <Tag tone="outline">Season {r.season}</Tag>}</div>
-              <h3 className="mt-2 text-[17px] font-semibold"><Link to={`/help/${r.id}`} className="hover:text-accent">{r.title}</Link></h3>
+              <h3 className="mt-2 text-lg font-medium"><Link to={`/help/${r.id}`} className="hover:text-accent">{r.title}</Link></h3>
               <RichText body={r.resolutionSummary ?? ''} className="mt-2 text-ink-soft" />
               <p className="mt-3 text-[13px] text-muted">Shared by {findTeam(state, r.teamId)?.name}{findTeam(state, r.teamId)?.kind === 'demo' ? ' (demo team)' : ''} · {relativeTime(r.createdAt)}</p>
             </li>
@@ -94,7 +94,7 @@ export function HelpBoardPage() {
     <div>
       <PageHeader
         eyebrow="Help Board"
-        title="Ask a specific question. Offer a specific answer."
+        title="Ask a specific question, or answer one"
         description="Teams post concrete problems with what they expected, what happened and what they tried. Everything here is public. Replies are community advice, not official rulings."
         actions={<Button size="lg" onClick={() => setPosting(true)}><Icon name="plus" /> Post a request</Button>}
       />
@@ -104,7 +104,7 @@ export function HelpBoardPage() {
 
       {view === 'solutions' ? <div className="mt-6"><Solutions /></div> : (
         <>
-          {intent?.target === 'help' && <div className="mt-5"><Notice icon="sparkle" tone="accent">Filters came from your search “{intent.input}”. Change or clear them any time.</Notice></div>}
+          {intent?.target === 'help' && <div className="mt-5"><Notice icon="filter" tone="accent">Filters came from your search “{intent.input}”. Change or clear them any time.</Notice></div>}
           <div className="mt-6 space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
               <label className="relative flex-1">

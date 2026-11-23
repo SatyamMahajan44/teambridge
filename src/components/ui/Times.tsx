@@ -13,8 +13,8 @@ export function ZonedTimes({ startsAt, minutes, viewerZone, otherZone, otherLabe
   const lg = size === 'lg'
   return (
     <div className="text-sm">
-      <p className={lg ? 'font-display text-lg font-semibold text-ink' : 'font-medium text-ink'}>
-        <span className={lg ? 'block font-sans text-[12.5px] font-medium text-muted' : 'text-muted'}>{viewerLabel}{lg ? '' : ': '}</span>
+      <p className={lg ? 'font-display text-lg font-medium text-ink' : 'font-medium text-ink'}>
+        <span className={lg ? 'block font-sans text-[13px] font-medium text-muted' : 'text-muted'}>{viewerLabel}{lg ? '' : ': '}</span>
         {formatRangeWithZone(startsAt, minutes, viewerZone)}
       </p>
       {!same && otherZone && (

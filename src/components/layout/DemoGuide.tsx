@@ -66,28 +66,28 @@ export function DemoGuide() {
           aria-label="Presentation walkthrough"
           className="fixed right-4 bottom-18 z-40 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] animate-fade-up overflow-y-auto rounded-2xl border border-line bg-card p-4 shadow-lift sm:right-6 sm:bottom-20"
         >
-          <p className="font-display text-lg font-semibold">Presentation walkthrough</p>
-          <p className="mt-1 mb-2 text-sm font-semibold">Season collaboration</p>
+          <p className="font-display text-lg font-medium">Presentation walkthrough</p>
+          <p className="mt-1 mb-2 text-sm font-medium">Season collaboration</p>
           <ul className="mb-3 space-y-1">{SEASON_LINKS.map((step) => <li key={step.to}>
             <Link to={step.to} onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2 hover:bg-sand/70">
-              <span className="block text-sm font-medium">{step.title}</span><span className="block text-[12.5px] text-muted">{step.detail}</span>
+              <span className="block text-sm font-medium">{step.title}</span><span className="block text-[13px] text-muted">{step.detail}</span>
             </Link>
           </li>)}</ul>
-          <p className="mb-2 border-t border-line pt-3 text-sm font-semibold">Onboarding and mentorship</p>
+          <p className="mb-2 border-t border-line pt-3 text-sm font-medium">Onboarding and mentorship</p>
           <ol className="space-y-1">
             {STEPS.map((s, i) => (
               <li key={s.title}>
                 <Link to={s.to} className="group flex gap-3 rounded-lg px-2 py-2 hover:bg-sand/70">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sand text-[12px] font-semibold text-ink-soft group-hover:bg-accent group-hover:text-on-accent">{i + 1}</span>
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sand text-xs font-medium text-ink-soft group-hover:bg-accent group-hover:text-on-accent">{i + 1}</span>
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-ink">{s.title}</span>
-                    <span className="block text-[12.5px] text-muted">{s.detail}</span>
+                    <span className="block text-[13px] text-muted">{s.detail}</span>
                   </span>
                 </Link>
               </li>
             ))}
           </ol>
-          <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-muted">Use “Reset demo” in the top bar to start again.</p>
+          <p className="mt-3 border-t border-line pt-3 text-[13px] text-muted">Use “Reset demo” in the top bar to start again.</p>
         </aside>
       )}
     </>

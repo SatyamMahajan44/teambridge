@@ -25,7 +25,7 @@ import type { Team } from '../types'
 function Section({ title, children, id }: { readonly id?: string; readonly title: string; readonly children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line py-5 first:border-t-0 first:pt-0">
-      <h2 className="mb-2.5 text-[13px] font-semibold tracking-wide text-muted uppercase">{title}</h2>
+      <h2 className="mb-2.5 text-[13px] font-medium text-muted">{title}</h2>
       {children}
     </section>
   )
@@ -71,7 +71,7 @@ function Sidebar({ team, me, onRequest, onReport }: { readonly team: Team; reado
           {blocked && <p className="mt-2 text-[13px] text-muted">You blocked this team. Unblock to send a request.</p>}
           <div className="mt-4"><OverlapPanel me={me} them={team} /></div>
           <div className="mt-5 border-t border-line pt-4">
-            <p className="mb-2 text-[13px] font-semibold text-ink">Why {team.name} for {me.name}</p>
+            <p className="mb-2 text-[13px] font-medium text-ink">Why {team.name} for {me.name}</p>
             <MatchReasons reasons={match.reasons} cautions={match.cautions} compact />
           </div>
         </Card>
@@ -97,7 +97,7 @@ export function TeamProfilePage() {
   const [reporting, setReporting] = useState(false)
 
   if (!team) {
-    return <EmptyState icon="search" title="Team not found" body={copy('This demo team may have been removed when the demo was reset.', 'This team is not in the directory. It may be waiting for verification or no longer on TeamBridge.')} action={<ButtonLink to="/teams">Back to Find Teams</ButtonLink>} />
+    return <EmptyState icon="search" title="Team not found" body={copy('This demo team may have been removed when the demo was reset.', 'This team is not in the directory. It may be waiting for verification or no longer on TeamBridge.')} action={<ButtonLink to="/teams">Back to Find teams</ButtonLink>} />
   }
 
   const isMe = team.id === me.id
@@ -113,7 +113,7 @@ export function TeamProfilePage() {
         <TeamMonogram name={team.name} className="size-16 rounded-2xl text-xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold sm:text-4xl">{team.name}</h1>
+            <h1 className="text-3xl font-medium sm:text-4xl">{team.name}</h1>
             <DemoLabel kind={team.kind} />
             {team.acceptingRequests && <Tag tone="ok">Accepting requests</Tag>}
           </div>
@@ -136,7 +136,7 @@ export function TeamProfilePage() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_21rem]">
         <div>
-          <Section title="Overview"><p className="max-w-2xl text-[15.5px] leading-relaxed text-ink-soft">{team.about}</p></Section>
+          <Section title="Overview"><p className="max-w-2xl text-[15px] leading-relaxed text-ink-soft">{team.about}</p></Section>
           <Section title="Can help with"><SkillTags skills={team.offers} highlight={me.needs} /></Section>
           <Section title="Looking for help with"><SkillTags skills={team.needs} tone="outline" /></Section>
           <Section title="Technical setup">
@@ -171,17 +171,17 @@ export function TeamProfilePage() {
                   <li key={r.title} id={`resource-${encodeURIComponent(r.title)}`} className="flex scroll-mt-24 flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm">
                     <Icon name="book" className="text-muted" />
                     <span className="flex-1 font-medium">{r.title}</span>
-                    <span className="text-[12.5px] text-muted">{r.kind}{copy(' · demo listing', '')}</span>
+                    <span className="text-[13px] text-muted">{r.kind}{copy(' · demo listing', '')}</span>
                     {!state.organizerActive && <ButtonLink size="sm" variant="ghost" to={`/collaborate/follow-ups/new?team=${team.id}&resource=${encodeURIComponent(r.title)}`}>Share a follow-up</ButtonLink>}
-                    {state.season.followups.filter((f) => f.published && f.source.kind === 'resource' && f.source.teamId === team.id && f.source.title === r.title).map((f) => <Link key={f.id} to={followupHref(f.id)} className="w-full text-sm font-medium text-accent hover:underline">{f.adapted}</Link>)}
+                    {state.season.followups.filter((f) => f.published && f.source.kind === 'resource' && f.source.teamId === team.id && f.source.title === r.title).map((f) => <Link key={f.id} to={followupHref(f.id)} className="w-full text-sm font-medium link">{f.adapted}</Link>)}
                   </li>
                 ))}
               </ul>
             )}
           </Section>
-          {reviews.length > 0 && <Section title="Open public design reviews"><ul className="space-y-2 text-sm">{reviews.map((r) => <li key={r.id}><Link to={reviewHref(r.id)} className="font-medium text-accent hover:underline">{r.title}</Link></li>)}</ul></Section>}
-          {circles.length > 0 && <Section title="Public Build Circle participation"><ul className="space-y-2 text-sm">{circles.map((c) => <li key={c.id}><Link to={circleHref(c.id)} className="font-medium text-accent hover:underline">{c.name}</Link></li>)}</ul></Section>}
-          {followups.length > 0 && <Section title="Published test follow-ups"><ul className="space-y-2 text-sm">{followups.map((f) => <li key={f.id}><Link to={followupHref(f.id)} className="font-medium text-accent hover:underline">{f.adapted}</Link></li>)}</ul></Section>}
+          {reviews.length > 0 && <Section title="Open public design reviews"><ul className="space-y-2 text-sm">{reviews.map((r) => <li key={r.id}><Link to={reviewHref(r.id)} className="font-medium link">{r.title}</Link></li>)}</ul></Section>}
+          {circles.length > 0 && <Section title="Public Build Circle participation"><ul className="space-y-2 text-sm">{circles.map((c) => <li key={c.id}><Link to={circleHref(c.id)} className="font-medium link">{c.name}</Link></li>)}</ul></Section>}
+          {followups.length > 0 && <Section title="Published test follow-ups"><ul className="space-y-2 text-sm">{followups.map((f) => <li key={f.id}><Link to={followupHref(f.id)} className="font-medium link">{f.adapted}</Link></li>)}</ul></Section>}
         </div>
         <Sidebar team={team} me={me} onRequest={() => setRequesting(true)} onReport={() => setReporting(true)} />
       </div>

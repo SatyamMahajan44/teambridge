@@ -35,7 +35,7 @@ export function SignInPage() {
       <Card className="mt-6 p-6">
         {sent ? (
           <div role="status" className="space-y-2">
-            <p className="font-display text-xl font-semibold">Check your email</p>
+            <p className="font-display text-xl font-medium">Check your email</p>
             <p className="text-sm text-ink-soft">We sent a sign-in link to <strong>{email.trim()}</strong>. It works once, expires soon, and must be opened in this same browser. If it does not arrive within a few minutes, check spam or try again.</p>
             <Button variant="secondary" size="sm" onClick={() => setSent(false)}>Use a different email</Button>
           </div>
@@ -51,7 +51,7 @@ export function SignInPage() {
           Accounts are for <strong>coaches and adult mentors (18 or older)</strong>. Students take part through their team: ask your coach to connect you with another team, and meet with adults from your team present.
         </Notice>
         <p className="text-[13px] text-muted">
-          By signing in you agree to the <Link to="/code-of-conduct" className="font-medium text-accent hover:underline">Code of Conduct</Link> and <Link to="/privacy" className="font-medium text-accent hover:underline">Privacy Policy</Link>. {SITE.disclaimer}
+          By signing in you agree to the <Link to="/code-of-conduct" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" className="font-medium link">Privacy Policy</Link>. {SITE.disclaimer}
         </p>
       </div>
     </div>

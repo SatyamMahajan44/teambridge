@@ -66,7 +66,7 @@ export function Composer({ disabled = false, disabledReason, onSend, placeholder
       {files.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2" aria-label="Attachments">
           {files.map((f) => (
-            <li key={f.id} className="flex items-center gap-2 rounded-lg border border-line bg-paper py-1 pr-1 pl-1.5 text-[12.5px]">
+            <li key={f.id} className="flex items-center gap-2 rounded-lg border border-line bg-paper py-1 pr-1 pl-1.5 text-[13px]">
               {f.previewUrl ? <img src={f.previewUrl} alt={`Preview of ${f.name}`} className="size-8 rounded object-cover" /> : <Icon name="paperclip" className="size-4 text-muted" />}
               <span className="max-w-40 truncate">{f.name}</span>
               <span className="text-muted">{Math.max(1, Math.round(f.size / 1024))} KB</span>
@@ -99,7 +99,7 @@ export function Composer({ disabled = false, disabledReason, onSend, placeholder
           <Icon name="paperclip" /> Attach
           <input type="file" multiple disabled={disabled} className="sr-only" onChange={(e) => { void attach(e.target.files); e.target.value = '' }} />
         </label>
-        <p id="composer-hint" className="mr-auto text-[12px] text-muted">Ctrl or ⌘ + Enter sends. Attachments stay in this browser: small images are previewed, other files show their name only.</p>
+        <p id="composer-hint" className="mr-auto text-xs text-muted">Ctrl or ⌘ + Enter sends. Attachments stay in this browser: small images are previewed, other files show their name only.</p>
         <Button type="submit" size="sm" disabled={disabled || (!body.trim() && files.length === 0)}><Icon name="send" /> {submitLabel}</Button>
       </div>
       {problem && <p className="mt-1.5 text-[13px] font-medium text-danger" role="alert">{problem}</p>}

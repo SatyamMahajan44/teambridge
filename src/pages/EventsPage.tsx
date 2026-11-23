@@ -60,18 +60,18 @@ export function EventsPage() {
       />
 
       {intent?.target === 'workshops' && (
-        <div className="mt-5"><Notice icon="sparkle" tone="accent">Filters below came from your search “{intent.input}”. Change or clear them; your saved defaults are unchanged.</Notice></div>
+        <div className="mt-5"><Notice icon="filter" tone="accent">Filters below came from your search “{intent.input}”. Change or clear them; your saved defaults are unchanged.</Notice></div>
       )}
 
       {mine.length > 0 && (
         <section className="mt-6" aria-labelledby="mine-h">
-          <h2 id="mine-h" className="mb-2 text-[15px] font-semibold">Your submissions</h2>
+          <h2 id="mine-h" className="mb-2 text-[15px] font-medium">Your submissions</h2>
           <ul className="grid gap-3 md:grid-cols-2">
             {mine.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 font-medium">{e.topic}</span>
                 <Tag tone={e.status === 'declined' ? 'neutral' : 'warn'}>{e.status === 'pending-review' ? 'Awaiting organizer review' : e.status === 'changes-requested' ? 'Changes requested' : 'Declined'}</Tag>
-                <a href={`/events/${e.id}`} className="font-medium text-accent hover:underline">Open</a>
+                <a href={`/events/${e.id}`} className="font-medium link">Open</a>
               </li>
             ))}
           </ul>
@@ -79,7 +79,7 @@ export function EventsPage() {
       )}
 
       <section className="mt-6 rounded-2xl border border-line bg-card p-4 shadow-card" aria-label="Filters">
-        <div className="mb-3 flex items-center justify-between"><p className="flex items-center gap-2 font-semibold"><Icon name="filter" className="size-4" /> Filters {count > 0 && <span className="rounded-full bg-sand px-2 text-[12px]">{count}</span>}</p>{count > 0 && <button type="button" onClick={() => setFilters(EMPTY_EVENT_FILTERS)} className="text-sm font-medium text-accent hover:text-accent-strong">Clear all</button>}</div>
+        <div className="mb-3 flex items-center justify-between"><p className="flex items-center gap-2 font-medium"><Icon name="filter" className="size-4" /> Filters {count > 0 && <span className="text-[13px] font-normal text-muted tabular-nums">{count}</span>}</p>{count > 0 && <button type="button" onClick={() => setFilters(EMPTY_EVENT_FILTERS)} className="text-sm font-medium link">Clear all</button>}</div>
         <div className="grid gap-5 lg:grid-cols-2">
           <ChipGroup label="Topic" options={SKILLS} value={[...filters.topics]} onChange={(v) => set('topics', v)} size="sm" />
           <div className="space-y-4">

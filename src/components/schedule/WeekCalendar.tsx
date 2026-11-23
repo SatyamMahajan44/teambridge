@@ -138,7 +138,7 @@ export function WeekCalendar({ windows, onChange }: Props) {
           <div role="group" aria-label="Weekly availability calendar. Press Space to toggle a half-hour, use arrow keys to move." className="grid select-none grid-cols-[2.75rem_repeat(7,minmax(0,1fr))] sm:grid-cols-[3.25rem_repeat(7,minmax(0,1fr))]">
             <div className="sticky top-0 z-10 border-b border-line bg-card" />
             {WEEK_DAYS.map((d) => (
-              <button key={d} type="button" onClick={() => toggleDay(d)} aria-label={`Toggle all of ${DAY_NAMES[d]} in the visible hours`} className={`sticky top-0 z-10 h-10 border-b border-l border-line text-[13px] font-semibold hover:bg-sand ${d === 'sat' || d === 'sun' ? 'bg-sand/70' : 'bg-card'} text-ink-soft`}>
+              <button key={d} type="button" onClick={() => toggleDay(d)} aria-label={`Toggle all of ${DAY_NAMES[d]} in the visible hours`} className={`sticky top-0 z-10 h-10 border-b border-l border-line text-[13px] font-medium hover:bg-sand ${d === 'sat' || d === 'sun' ? 'bg-sand/70' : 'bg-card'} text-ink-soft`}>
                 {DAY_NAMES[d].slice(0, 3)}
               </button>
             ))}

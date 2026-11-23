@@ -31,7 +31,7 @@ function NewConversation({ teamId }: { readonly teamId: string }) {
       <div className="flex items-center gap-3 border-b border-line p-4">
         <TeamMonogram name={team.name} className="size-10 text-sm" />
         <div>
-          <h2 className="text-lg font-semibold">Start a conversation with {team.name}</h2>
+          <h2 className="text-lg font-medium">Start a conversation with {team.name}</h2>
           <p className="text-[13px] text-muted">{me.name} → {team.name}</p>
         </div>
       </div>
@@ -63,7 +63,7 @@ export function MessagesPage() {
   return (
     <div>
       <PageHeader eyebrow="Messages" title="Team conversations" description={`Messages belong to team workspaces, not to individuals. ${unread > 0 ? `${unread} unread.` : 'You are all caught up.'} ${copy('Demo teams do not reply by themselves: switch accounts to answer as them.', 'Every adult on both teams can read each conversation.')}`} actions={<ButtonLink to="/teams" variant="secondary">Find a team to message</ButtonLink>} />
-      {circles.length > 0 && <section className="mt-5" aria-label="Build Circle discussions"><p className="mb-2 text-sm font-semibold">Your Build Circle discussions</p><div className="flex flex-wrap gap-2">{circles.map((c) => <ButtonLink variant="secondary" size="sm" to={`${circleHref(c.id)}#discussion`} key={c.id}>{c.name}</ButtonLink>)}</div></section>}
+      {circles.length > 0 && <section className="mt-5" aria-label="Build Circle discussions"><p className="mb-2 text-sm font-medium">Your Build Circle discussions</p><div className="flex flex-wrap gap-2">{circles.map((c) => <ButtonLink variant="secondary" size="sm" to={`${circleHref(c.id)}#discussion`} key={c.id}>{c.name}</ButtonLink>)}</div></section>}
       <div className="mt-6 grid gap-5 lg:grid-cols-[22rem_1fr]">
         <div className={selected ? 'hidden lg:block' : ''}><ConversationList activeId={conversation?.id} /></div>
         <div className={`min-w-0 ${selected ? '' : 'hidden lg:block'}`}>

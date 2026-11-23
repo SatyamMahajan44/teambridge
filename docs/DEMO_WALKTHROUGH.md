@@ -45,7 +45,7 @@ Switch teams using the **Demo account** menu. On narrow screens, the main menu o
 Say: "Everything here is fictional and stays in this browser. Teams other than UFORCE are invented. Nothing is emailed or sent."
 
 ## 1. Register a rookie team (60 s)
-1. **Register Your Team.** Name "Desert Sparks". Team age "First season", members "Mostly new".
+1. **Register your team.** Name "Desert Sparks". Team age "First season", members "Mostly new".
 2. Type "united arab" in **Country**, pick it. The app suggests Dubai's time zone from the country and your browser but **asks you to confirm it**: tick the box.
 3. Add languages (English, Arabic; try adding another by name).
 4. Step 2: OnBot Java, REV. Step 3: needs **Java programming**, **Autonomous routines**, **Getting started**; one-time support; **drag across the weekly calendar** (Saturday 16:00 to 18:00; or use the "Weekend afternoons" preset). Note the separate ongoing capacity and "one-time questions" switch.
@@ -56,7 +56,7 @@ Say: "Everything here is fictional and stays in this browser. Teams other than U
 On the recommendations page, point at UFORCE or Savanna Circuit: *"Available together Saturday 16:00 to 18:00 in both Abu Dhabi and Dubai."* Open **Find teams** and point at **Pacific Pulse**: same weekday, **no overlap**, so it says so and suggests asynchronous help.
 
 ## 3. Refine with natural-language search (30 s)
-On **Find teams** note that the filters are already set from the sign-up answers (every chip says "from defaults"): nothing to configure. Remove one chip, then click the example *"Find an English-speaking team that can review our Java autonomous code this weekend"*. Show the "What I understood" list and the **editable chips**. Remove one. Note "from defaults" versus "today only", then **Reset Filters**, **Explore Beyond My Preferences**, and that **Save as Defaults** asks first.
+On **Find teams** note that the filters are already set from the sign-up answers (every chip says "from defaults"): nothing to configure. Remove one chip, then click the example *"Find an English-speaking team that can review our Java autonomous code this weekend"*. Show the "What I understood" list and the **editable chips**. Remove one. Note "from defaults" versus "today only", then **Reset filters**, **Explore beyond my preferences**, and that **Save as defaults** asks first.
 
 ## 4. Request a connection (30 s)
 On UFORCE's card choose **Request connection**. Show the overlap panel and "What the other team will see". In **Propose a time**, pick a suggested slot (or your own). Send. Mention the 14-day expiry.

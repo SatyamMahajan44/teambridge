@@ -25,20 +25,20 @@ import { Composer } from './Composer'
 function Bubble({ m, c, mine, name, role, partnerName }: { readonly m: Message; readonly c: Conversation; readonly mine: boolean; readonly name: string; readonly role?: string; readonly partnerName: string }) {
   const { me } = useDemo()
   const [reporting, setReporting] = useState(false)
-  if (m.kind === 'system') return <li className="my-3 text-center text-[12.5px] text-muted">{m.body} · {formatInZone(m.createdAt, me.timeZone)}</li>
+  if (m.kind === 'system') return <li className="my-3 text-center text-[13px] text-muted">{m.body} · {formatInZone(m.createdAt, me.timeZone)}</li>
   const read = mine && readByOther(c, m)
   return (
     <li className={`group flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[min(42rem,92%)] rounded-2xl px-4 py-2.5 ${mine ? 'rounded-br-md bg-inverse text-on-inverse shadow-card' : 'rounded-bl-md border border-line bg-card shadow-card'}`}>
-        <p className={`flex flex-wrap items-center gap-x-2 text-[12px] ${mine ? 'text-on-inverse/70' : 'text-muted'}`}>
-          <span className={`font-semibold ${mine ? 'text-on-inverse' : 'text-ink'}`}>{name}</span>
+        <p className={`flex flex-wrap items-center gap-x-2 text-xs ${mine ? 'text-on-inverse/70' : 'text-muted'}`}>
+          <span className={`font-medium ${mine ? 'text-on-inverse' : 'text-ink'}`}>{name}</span>
           {role && <span>{role}</span>}
           <time dateTime={m.createdAt} title={formatWithZone(m.createdAt, me.timeZone)}>{formatInZone(m.createdAt, me.timeZone)}</time>
           {m.simulated && <span className="rounded bg-warn-soft px-1.5 font-medium text-warn">Simulated reply · demo tool</span>}
         </p>
         <RichText body={m.body} />
         {m.attachments && m.attachments.length > 0 && <AttachmentList items={m.attachments} />}
-        <div className={`mt-1 flex items-center justify-end gap-3 text-[11.5px] ${mine ? 'text-on-inverse/65' : 'text-muted'}`}>
+        <div className={`mt-1 flex items-center justify-end gap-3 text-xs ${mine ? 'text-on-inverse/65' : 'text-muted'}`}>
           {mine && <span>{read ? `Read by ${partnerName}` : 'Sent · not read yet'}</span>}
           {!mine && <button type="button" onClick={() => setReporting(true)} className="transition-opacity duration-150 hover:text-danger hover:underline pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100">Report message</button>}
         </div>
@@ -55,7 +55,7 @@ function SharedGoalPanel({ connection, partner, onPropose, onRequest }: { readon
   return (
     <aside aria-label="Shared goal and meetings" className="space-y-4">
       <Card className="p-4">
-        <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Shared goal</p>
+        <p className="text-xs font-medium text-muted">Shared goal</p>
         {connection && connection.status !== 'pending' ? (
           <>
             <p className="mt-1 text-[15px] font-medium">{connection.sharedGoal ?? connection.goal}</p>
@@ -73,7 +73,7 @@ function SharedGoalPanel({ connection, partner, onPropose, onRequest }: { readon
       </Card>
       {connection && connection.status === 'active' && (
         <Card className="p-4">
-          <p className="text-[12px] font-semibold tracking-wide text-muted uppercase">Next meeting</p>
+          <p className="text-xs font-medium text-muted">Next meeting</p>
           {next ? (
             <div className="mt-2">
               <Tag tone="ok"><Icon name="check" className="size-3" /> Confirmed by both teams</Tag>
@@ -83,12 +83,12 @@ function SharedGoalPanel({ connection, partner, onPropose, onRequest }: { readon
             <div className="mt-2">
               <Tag tone="warn">Proposed · not confirmed</Tag>
               <div className="mt-2"><ZonedTimes startsAt={awaiting.startsAt} minutes={awaiting.durationMinutes} viewerZone={me.timeZone} otherZone={partner.timeZone} otherLabel={partner.name} /></div>
-              <Link to={`/dashboard?tab=connections#${connection.id}`} className="mt-2 inline-block text-sm font-medium text-accent hover:underline">{awaiting.proposedByTeamId === me.id ? 'Waiting for their answer' : 'Respond in dashboard'}</Link>
+              <Link to={`/dashboard?tab=connections#${connection.id}`} className="mt-2 inline-block text-sm font-medium link">{awaiting.proposedByTeamId === me.id ? 'Waiting for their answer' : 'Respond in dashboard'}</Link>
             </div>
           ) : <p className="mt-1 text-sm text-muted">Nothing scheduled.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={onPropose}><Icon name="calendar" /> Propose a meeting</Button>
-            <Link to={`/dashboard?tab=connections#${connection.id}`} className="inline-flex h-8 items-center px-2 text-sm font-medium text-accent hover:underline">All meetings</Link>
+            <Link to={`/dashboard?tab=connections#${connection.id}`} className="inline-flex h-8 items-center px-2 text-sm font-medium link">All meetings</Link>
           </div>
         </Card>
       )}
@@ -148,8 +148,8 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
           <div className="flex items-center gap-3">
             <TeamMonogram name={partner.name} className="size-10 text-sm" />
             <div className="min-w-0 flex-1">
-              <h2 className="flex flex-wrap items-center gap-x-2 text-lg font-semibold"><Link to={`/teams/${partner.id}`} className="hover:text-accent">{partner.name}</Link><ConversationTag status={conversation.status} /></h2>
-              <p className="text-[12.5px] text-muted">Between the workspaces of <strong className="font-medium text-ink-soft">{me.name}</strong> and <strong className="font-medium text-ink-soft">{partner.name}</strong></p>
+              <h2 className="flex flex-wrap items-center gap-x-2 text-lg font-medium"><Link to={`/teams/${partner.id}`} className="hover:text-accent">{partner.name}</Link><ConversationTag status={conversation.status} /></h2>
+              <p className="text-[13px] text-muted">Between the workspaces of <strong className="font-medium text-ink-soft">{me.name}</strong> and <strong className="font-medium text-ink-soft">{partner.name}</strong></p>
             </div>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1">
@@ -186,7 +186,7 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
         {canSend && !IS_LIVE && (
           <details className="rounded-2xl border border-dashed border-line-strong bg-card p-3.5 text-sm">
             <summary className="cursor-pointer font-medium text-ink-soft">Demo tool: write a reply as {partner.name}</summary>
-            <p className="mt-2 text-[12.5px] text-muted">Demo teams never reply on their own. This adds a message that is clearly labelled “Simulated reply”. You can also switch accounts and reply as them.</p>
+            <p className="mt-2 text-[13px] text-muted">Demo teams never reply on their own. This adds a message that is clearly labelled “Simulated reply”. You can also switch accounts and reply as them.</p>
             <label className="sr-only" htmlFor="sim-reply">Simulated reply text</label>
             <textarea id="sim-reply" rows={3} value={simulated} onChange={(e) => setSimulated(e.target.value)} className="mt-2 block w-full rounded-lg border border-line-strong bg-card px-3 py-2 text-sm focus:border-ink focus:outline-none" placeholder={`What would ${partner.name} say?`} />
             <Button size="sm" variant="secondary" className="mt-2" onClick={simulate} disabled={!simulated.trim()}>Add simulated reply</Button>

@@ -51,7 +51,7 @@ export function PersonalPrefs() {
       <Notice icon="info">These settings belong to the person using this account, separate from your team defaults. {copy('In this prototype each demo account stands in for one person; a real pilot would store them per individual account inside the team workspace.', 'They are kept on this device.')}</Notice>
 
       <section className="rounded-2xl border border-line bg-card p-5 shadow-card sm:p-6" aria-labelledby="notif-h">
-        <h2 id="notif-h" className="text-lg font-semibold">Notifications</h2>
+        <h2 id="notif-h" className="text-lg font-medium">Notifications</h2>
         <p className="mt-1 mb-4 text-sm text-muted">Choose what appears in your in-app notifications and digest.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {NOTIFICATIONS.map((n) => (
@@ -62,7 +62,7 @@ export function PersonalPrefs() {
 
       {!IS_LIVE && (
       <section className="rounded-2xl border border-line bg-card p-5 shadow-card sm:p-6" aria-labelledby="digest-h">
-        <h2 id="digest-h" className="text-lg font-semibold">Digest</h2>
+        <h2 id="digest-h" className="text-lg font-medium">Digest</h2>
         <p className="mt-1 mb-4 text-sm text-muted">A summary of your own records. The prototype can preview it and simulate delivery. It never connects to an inbox and never sends email. <Link to="/digest" className="font-medium text-accent">Open the digest</Link></p>
         <div className="space-y-5">
           <Checkbox checked={draft.digest.enabled} onChange={(v) => digest({ enabled: v })} label="Enable the digest" />
@@ -78,7 +78,7 @@ export function PersonalPrefs() {
       )}
 
       <section className="rounded-2xl border border-line bg-card p-5 shadow-card sm:p-6" aria-labelledby="display-h">
-        <h2 id="display-h" className="text-lg font-semibold">Display</h2>
+        <h2 id="display-h" className="text-lg font-medium">Display</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <ChipGroup label="Clock" options={[{ id: '24h', label: '24-hour' }, { id: '12h', label: '12-hour' }]} value={[draft.display.timeFormat]} single size="sm" onChange={([v]) => setDraft((d) => ({ ...d, display: { ...d.display, timeFormat: v } }))} />
           <Checkbox checked={draft.display.compactLists} onChange={(v) => setDraft((d) => ({ ...d, display: { ...d.display, compactLists: v } }))} label="Compact lists" description="Show less detail on dashboard lists." />

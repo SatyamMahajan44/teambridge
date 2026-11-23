@@ -32,9 +32,9 @@ function PartnerHeader({ team, meta }: { readonly team?: Team; readonly meta: st
     <div className="flex items-center gap-3">
       <TeamMonogram name={team?.name ?? '?'} className="size-10 text-sm" />
       <div className="min-w-0">
-        <p className="font-semibold">
+        <p className="font-medium">
           {team ? <Link to={`/teams/${team.id}`} className="hover:text-accent">{team.name}</Link> : 'Unknown team'}
-          {team?.kind === 'demo' && <span className="ml-1.5 text-[12px] font-normal text-muted">demo team</span>}
+          {team?.kind === 'demo' && <span className="ml-1.5 text-xs font-normal text-muted">demo team</span>}
         </p>
         <p className="text-[13px] text-muted">{team ? locationLabel(team) : ''} · {meta}</p>
       </div>
@@ -48,7 +48,7 @@ function RequestBody({ c }: { readonly c: Connection }) {
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Tag tone="accent">{skillLabel(c.topic)}</Tag>
         <Tag tone="outline">{labelOf(SUPPORT_TYPES, c.supportType)}</Tag>
-        {c.helpRequestId && <Link to={`/help/${c.helpRequestId}`} className="text-[12.5px] font-medium text-accent hover:underline">From Help Board</Link>}
+        {c.helpRequestId && <Link to={`/help/${c.helpRequestId}`} className="text-[13px] font-medium link">From Help Board</Link>}
       </div>
       <p className="mt-3 text-[15px] font-medium text-ink">{c.goal}</p>
       <p className="mt-1.5 text-sm text-ink-soft">“{c.intro}”</p>
@@ -66,9 +66,9 @@ export function RequestedTime({ c, receiver }: { readonly c: Connection; readonl
   const past = new Date(c.requestedTime.startsAt).getTime() < Date.now()
   return (
     <div className="mt-3 rounded-xl border border-line bg-paper p-3.5">
-      <p className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px] font-semibold tracking-wide text-muted uppercase"><Icon name="calendar" className="size-3.5" /> {receiver ? 'Time they asked for' : 'Time you asked for'}{past ? <Tag tone="outline">Passed</Tag> : fits ? <Tag tone="ok">Inside {receiver ? 'your' : 'their'} listed availability</Tag> : <Tag tone="warn">Outside {receiver ? 'your' : 'their'} listed availability</Tag>}</p>
+      <p className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-muted"><Icon name="calendar" className="size-3.5" /> {receiver ? 'Time they asked for' : 'Time you asked for'}{past ? <Tag tone="outline">Passed</Tag> : fits ? <Tag tone="ok">Inside {receiver ? 'your' : 'their'} listed availability</Tag> : <Tag tone="warn">Outside {receiver ? 'your' : 'their'} listed availability</Tag>}</p>
       <ZonedTimes startsAt={c.requestedTime.startsAt} minutes={c.requestedTime.durationMinutes} viewerZone={me.timeZone} otherZone={partner?.timeZone} otherLabel={partner?.name} />
-      <p className="mt-1.5 text-[12.5px] text-muted">{receiver ? 'You can say yes (it is confirmed), or accept and suggest another time.' : 'Not confirmed unless they say yes.'}</p>
+      <p className="mt-1.5 text-[13px] text-muted">{receiver ? 'You can say yes (it is confirmed), or accept and suggest another time.' : 'Not confirmed unless they say yes.'}</p>
     </div>
   )
 }
@@ -86,11 +86,11 @@ export function IncomingCard({ c, onAction }: { readonly c: Connection; readonly
       <RequestBody c={c} />
       <RequestedTime c={c} receiver />
       {from && !c.requestedTime && <div className="mt-3"><OverlapPanel me={me} them={from} compact /></div>}
-      {left !== undefined && <p className="mt-2 text-[12.5px] text-muted">Expires in {left} {left === 1 ? 'day' : 'days'} if unanswered.</p>}
+      {left !== undefined && <p className="mt-2 text-[13px] text-muted">Expires in {left} {left === 1 ? 'day' : 'days'} if unanswered.</p>}
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Button onClick={() => onAction('accept', c)}><Icon name="check" /> Accept</Button>
         <Button variant="secondary" onClick={() => { dispatch({ type: 'declineConnection', id: c.id, at: new Date().toISOString() }); notify('Request declined', copy(`${from?.name ?? 'The team'} would see a polite “not available right now” in a real pilot. Nothing was sent.`, `${from?.name ?? 'The team'} will see that you are not available right now.`)) }}>Decline</Button>
-        {from && <Link to={`/messages/${conversationBetween(state, me.id, from.id)?.id ?? `new/${from.id}`}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-accent hover:bg-accent-soft"><Icon name="message" /> Read intro in Messages</Link>}
+        {from && <Link to={`/messages/${conversationBetween(state, me.id, from.id)?.id ?? `new/${from.id}`}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-ink-soft hover:bg-sand hover:text-ink"><Icon name="message" /> Read intro in Messages</Link>}
       </div>
     </article>
   )
@@ -104,19 +104,19 @@ function RematchSuggestions({ c }: { readonly c: Connection }) {
   )
   return (
     <div className="mt-3 rounded-xl border border-line bg-paper p-3.5">
-      <p className="mb-2 text-[13px] font-semibold text-ink">Other teams that offer {skillLabel(c.topic)}</p>
+      <p className="mb-2 text-[13px] font-medium text-ink">Other teams that offer {skillLabel(c.topic)}</p>
       {options.length === 0 ? <p className="text-sm text-muted">{copy('No other demo team currently fits.', 'No other team currently fits.')} Try the Help Board for asynchronous help.</p> : (
         <ul className="space-y-2">
           {options.map((r) => (
             <li key={r.team.id} className="flex flex-wrap items-center gap-2 text-sm">
-              <TeamMonogram name={r.team.name} className="size-7 text-[10px]" />
+              <TeamMonogram name={r.team.name} className="size-7 text-[11px]" />
               <Link to={`/teams/${r.team.id}`} className="font-medium hover:text-accent">{r.team.name}</Link>
-              <span className="min-w-0 flex-1 text-[12.5px] text-muted">{r.overlap.hasOverlap ? r.overlap.lines[0] : 'No schedule overlap; asynchronous only'}</span>
+              <span className="min-w-0 flex-1 text-[13px] text-muted">{r.overlap.hasOverlap ? r.overlap.lines[0] : 'No schedule overlap; asynchronous only'}</span>
             </li>
           ))}
         </ul>
       )}
-      <Link to={`/teams?need=${c.topic}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">See all matches <Icon name="arrowRight" className="size-3.5" /></Link>
+      <Link to={`/teams?need=${c.topic}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium link">See all matches <Icon name="arrowRight" className="size-3.5" /></Link>
     </div>
   )
 }
@@ -167,7 +167,7 @@ function NotesThread({ c, me, partner }: { readonly c: Connection; readonly me: 
   }
   return (
     <div>
-      <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold tracking-wide text-muted uppercase"><Icon name="lock" className="size-3.5" /> Progress notes · {me.name} and {partner?.name ?? 'partner'} only</p>
+      <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted"><Icon name="lock" className="size-3.5" /> Progress notes · {me.name} and {partner?.name ?? 'partner'} only</p>
       {c.notes.length === 0 ? <p className="text-sm text-muted">No notes yet.</p> : (
         <ol className="space-y-2">
           {c.notes.map((n) => (
@@ -203,9 +203,9 @@ export function ActiveConnectionCard({ c, onAction }: { readonly c: Connection; 
       <div className="grid gap-6 p-5 lg:grid-cols-2">
         <div className="space-y-5">
           <dl className="space-y-3.5 text-sm">
-            <div><dt className="text-[12px] font-semibold tracking-wide text-muted uppercase">Shared goal</dt><dd className="mt-0.5 text-[15px] font-medium">{c.sharedGoal ?? c.goal}</dd></div>
-            <div><dt className="text-[12px] font-semibold tracking-wide text-muted uppercase">Agreed next step</dt><dd className="mt-0.5">{c.nextStep ?? '—'}</dd></div>
-            {lastCheckIn && <div><dt className="text-[12px] font-semibold tracking-wide text-muted uppercase">Last check-in</dt><dd className="mt-0.5 text-ink-soft">{relativeTime(lastCheckIn.createdAt)}: {lastCheckIn.workedOn}</dd></div>}
+            <div><dt className="text-xs font-medium text-muted">Shared goal</dt><dd className="mt-0.5 text-[15px] font-medium">{c.sharedGoal ?? c.goal}</dd></div>
+            <div><dt className="text-xs font-medium text-muted">Agreed next step</dt><dd className="mt-0.5">{c.nextStep ?? '—'}</dd></div>
+            {lastCheckIn && <div><dt className="text-xs font-medium text-muted">Last check-in</dt><dd className="mt-0.5 text-ink-soft">{relativeTime(lastCheckIn.createdAt)}: {lastCheckIn.workedOn}</dd></div>}
           </dl>
           {partner && <MeetingPanel connection={c} partner={partner} />}
         </div>
@@ -231,15 +231,15 @@ export function PastRow({ c }: { readonly c: Connection }) {
   return (
     <li className="rounded-xl border border-line bg-card px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <TeamMonogram name={partner?.name ?? '?'} className="size-7 text-[10px]" />
+        <TeamMonogram name={partner?.name ?? '?'} className="size-7 text-[11px]" />
         <span className="font-medium">{partner?.name}</span>
         <span className="text-muted">{skillLabel(c.topic)} · {labelOf(SUPPORT_TYPES, c.supportType)}</span>
         <span className="ml-auto"><ConnectionTag status={c.status} /></span>
       </div>
       {c.closedNote && <p className="mt-1.5 text-[13px] text-muted">{c.closedNote}</p>}
       <details className="mt-1.5">
-        <summary className="cursor-pointer text-[12.5px] text-muted">History ({c.history.length})</summary>
-        <ol className="mt-1.5 space-y-1 border-l border-line pl-3 text-[12.5px] text-ink-soft">
+        <summary className="cursor-pointer text-[13px] text-muted">History ({c.history.length})</summary>
+        <ol className="mt-1.5 space-y-1 border-l border-line pl-3 text-[13px] text-ink-soft">
           {c.history.map((h) => <li key={h.id}><span className="font-medium capitalize">{h.status}</span> · {relativeTime(h.at)}{h.byTeamId ? ` · ${findTeam(state, h.byTeamId)?.name ?? ''}` : ''}{h.note ? ` · ${h.note}` : ''}</li>)}
         </ol>
       </details>

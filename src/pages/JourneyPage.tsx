@@ -98,7 +98,7 @@ function JourneyWorkspace({ journey, save }: { journey: Journey; save: (j: Journ
       </Panel>
       <Panel title="Next actions and upcoming workshops">
         <p className="text-sm text-ink-soft">{current?.tasks[0] || 'Choose your next milestone, then use its suggested tasks to plan your work.'}</p>
-        {blockers.length > 0 && <ul className="space-y-1">{blockers.map((m) => <li key={m.id}><button type="button" className="text-left text-sm font-medium text-accent hover:underline" onClick={() => select(m.id)}>Blocked · {m.title}</button></li>)}</ul>}
+        {blockers.length > 0 && <ul className="space-y-1">{blockers.map((m) => <li key={m.id}><button type="button" className="text-left text-sm font-medium link" onClick={() => select(m.id)}>Blocked · {m.title}</button></li>)}</ul>}
         <EventLinks events={sessions.slice(0, 3)} zone={me.timeZone} />
       </Panel>
     </div>
@@ -106,7 +106,7 @@ function JourneyWorkspace({ journey, save }: { journey: Journey; save: (j: Journ
       <Panel title="Milestones">
         {!journey.milestones.length && <p className="text-sm text-muted">Add a custom milestone to start your checklist.</p>}
         <ol className="space-y-2">{journey.milestones.map((m, index) => <li key={m.id} className={`rounded-lg border p-2.5 ${selected?.id === m.id ? 'border-accent-line bg-accent-soft' : 'border-line'}`}>
-          <button type="button" aria-current={selected?.id === m.id ? 'true' : undefined} className="w-full text-left text-sm font-semibold" onClick={() => select(m.id)}>{m.title}</button>
+          <button type="button" aria-current={selected?.id === m.id ? 'true' : undefined} className="w-full text-left text-sm font-medium" onClick={() => select(m.id)}>{m.title}</button>
           <div className="flex flex-wrap items-center justify-between gap-x-1">
             <span className="text-xs text-muted">{STATUS[m.status]}{journey.focus === m.id ? ' · current goal' : ''}</span>
             <div>{([-1, 1] as const).map((delta) => <Button key={delta} size="sm" variant="ghost" className="px-2" aria-label={`Move ${m.title} ${delta < 0 ? 'up' : 'down'}`} disabled={index + delta < 0 || index + delta >= journey.milestones.length} onClick={() => {
@@ -133,7 +133,7 @@ function JourneyWorkspace({ journey, save }: { journey: Journey; save: (j: Journ
 }
 
 function EventLinks({ events, zone }: { events: readonly { id: string; topic: string; startsAt: string; difficulty: string }[]; zone: string }) {
-  return events.length ? <ul className="space-y-2">{events.map((e) => <li key={e.id} className="text-sm"><Link className="font-medium text-accent hover:underline" to={`/events/${e.id}`}>{e.topic}</Link><p className="text-muted">{formatInZone(e.startsAt, zone)} · {e.difficulty}</p></li>)}</ul>
+  return events.length ? <ul className="space-y-2">{events.map((e) => <li key={e.id} className="text-sm"><Link className="font-medium link" to={`/events/${e.id}`}>{e.topic}</Link><p className="text-muted">{formatInZone(e.startsAt, zone)} · {e.difficulty}</p></li>)}</ul>
     : <p className="text-sm text-muted">No upcoming workshops in the demo match these milestone skills.</p>
 }
 
@@ -161,7 +161,7 @@ function MilestonePanel({ milestone: m, current, focus, update, onEdit }: { mile
       <Fact label="Why it matters">{m.why}</Fact><Fact label="What progress might look like">{m.progress}</Fact>
       <Fact label="Owner">{membersOf(state, me.id).find((member) => member.id === m.owner)?.displayName}</Fact><Fact label="Target date">{m.due}</Fact>
     </dl>
-    <div className="space-y-2"><h3 className="font-semibold">Suggested tasks</h3>
+    <div className="space-y-2"><h3 className="font-medium">Suggested tasks</h3>
       {m.tasks.length ? <ul className="space-y-2">{m.tasks.map((task) => <li key={task} className="rounded-lg border border-line p-2.5">
         <SelectField label={task} value={m.taskStatuses?.[task] ?? 'not-started'} onChange={(e) => {
           const status = e.target.value as MilestoneStatus
@@ -175,23 +175,23 @@ function MilestonePanel({ milestone: m, current, focus, update, onEdit }: { mile
         </SelectField>
       </li>)}</ul> : <p className="text-sm text-muted">Edit the milestone to add tasks.</p>}
     </div>
-    <div><h3 className="font-semibold">Resources</h3>{m.resources.length ? <ul className="space-y-1 text-sm">{m.resources.map((r, i) => <li key={i}><ExternalLink url={r.url}>{r.title}</ExternalLink></li>)}</ul> : <p className="text-sm text-muted">No resources saved for this milestone.</p>}</div>
+    <div><h3 className="font-medium">Resources</h3>{m.resources.length ? <ul className="space-y-1 text-sm">{m.resources.map((r, i) => <li key={i}><ExternalLink url={r.url}>{r.title}</ExternalLink></li>)}</ul> : <p className="text-sm text-muted">No resources saved for this milestone.</p>}</div>
     <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); update({ ...m, notes: (notes ?? m.notes).trim() }); setNotes(undefined); notify('Progress notes saved') }}>
       <TextArea label={m.status === 'blocked' ? 'What is blocking you?' : 'Progress notes'} value={notes ?? m.notes} optional maxLength={4000} onChange={(e) => setNotes(e.target.value)} />
       {m.evidence && <p className="text-sm"><ExternalLink url={m.evidence}>Open evidence</ExternalLink></p>}
       <Button type="submit" variant="secondary" size="sm">Save progress</Button>
     </form>
-    <div className="border-t border-line pt-3"><h3 className="mb-2 font-semibold">Teams offering help</h3>
+    <div className="border-t border-line pt-3"><h3 className="mb-2 font-medium">Teams offering help</h3>
       {teams.length ? <ul className="space-y-2">{teams.map((match) => {
         const connection = openConnectionBetween(state, me.id, match.team.id)
         return <li key={match.team.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sand p-2.5">
-          <div><Link className="font-medium text-accent hover:underline" to={`/teams/${match.team.id}`}>{match.team.name}</Link><p className="text-sm text-muted">{match.reasons.find((r) => r.kind === 'help')?.text} · {match.sharedLanguages.join(', ') || 'No shared language listed'}</p></div>
+          <div><Link className="font-medium link" to={`/teams/${match.team.id}`}>{match.team.name}</Link><p className="text-sm text-muted">{match.reasons.find((r) => r.kind === 'help')?.text} · {match.sharedLanguages.join(', ') || 'No shared language listed'}</p></div>
           {connection ? <ButtonLink size="sm" variant="secondary" to={`/dashboard?tab=${connection.status === 'pending' ? 'requests' : 'connections'}#${connection.id}`}>Open existing help</ButtonLink> :
             <Button size="sm" variant="secondary" disabled={!canRequest(state, me.id, match.team.id, 'one-time').ok} onClick={() => setPending({ id: match.team.id, topic: match.team.offers.find((s) => m.skills.includes(s)) })}>Request help</Button>}
         </li>
       })}</ul> : <p className="text-sm text-muted">No teams in the demo offer one-time help for these skills.</p>}
     </div>
-    <div className="border-t border-line pt-3"><h3 className="mb-2 font-semibold">Relevant workshops</h3><EventLinks events={workshops} zone={me.timeZone} /></div>
+    <div className="border-t border-line pt-3"><h3 className="mb-2 font-medium">Relevant workshops</h3><EventLinks events={workshops} zone={me.timeZone} /></div>
     <div className="flex flex-wrap gap-2">
       <Button variant="secondary" onClick={() => setAsking(true)}>Ask on the Help Board</Button>
       {reviewCategory && <ButtonLink variant="secondary" to={`/collaborate/reviews/new?category=${reviewCategory}&goal=${encodeURIComponent(m.title)}`}>Request a design review</ButtonLink>}

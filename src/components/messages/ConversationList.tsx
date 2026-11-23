@@ -53,10 +53,10 @@ export function ConversationList({ activeId }: { readonly activeId?: string }) {
                   <TeamMonogram name={team?.name ?? '?'} className="size-10 text-sm" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className={`truncate text-[15px] ${unread > 0 ? 'font-semibold text-ink' : 'font-medium text-ink'}`}>{team?.name ?? 'Unknown team'}</span>
-                      {last && <span className="shrink-0 text-[11.5px] text-muted">{relativeTime(last.createdAt)}</span>}
+                      <span className={`truncate text-[15px] ${unread > 0 ? 'font-medium text-ink' : 'font-medium text-ink'}`}>{team?.name ?? 'Unknown team'}</span>
+                      {last && <span className="shrink-0 text-xs text-muted">{relativeTime(last.createdAt)}</span>}
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px]">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs">
                       {incoming && <span className="rounded bg-warn-soft px-1.5 font-medium text-warn">Wants to chat</span>}
                       {waiting && <span className="rounded bg-sand px-1.5 font-medium text-muted">Waiting for reply</span>}
                       {c.status === 'blocked' && <span className="rounded bg-sand px-1.5 font-medium text-muted">Blocked</span>}
@@ -64,7 +64,7 @@ export function ConversationList({ activeId }: { readonly activeId?: string }) {
                     </span>
                     <span className={`mt-0.5 block truncate text-[13px] ${unread > 0 ? 'text-ink' : 'text-muted'}`}>{last ? `${last.kind === 'system' ? '' : last.senderTeamId === me.id ? 'You: ' : ''}${preview(last.body)}` : 'No messages'}</span>
                   </span>
-                  {unread > 0 && <span className="grid h-5 min-w-5 shrink-0 place-items-center self-center rounded-full bg-accent px-1 text-[11px] font-semibold text-on-accent" aria-label={`${unread} unread`}>{unread}</span>}
+                  {unread > 0 && <span className="shrink-0 self-center text-[13px] font-medium text-accent-strong tabular-nums" aria-label={`${unread} unread`}>{unread}</span>}
                 </Link>
               </li>
             )

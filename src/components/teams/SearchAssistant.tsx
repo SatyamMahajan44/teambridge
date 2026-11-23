@@ -65,9 +65,9 @@ export function SearchAssistant({ resultCount }: { readonly resultCount: number 
   return (
     <section aria-labelledby="assistant-h" className="rounded-2xl border border-line bg-card p-4 shadow-card sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Icon name="sparkle" className="size-5" /></span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sand text-ink-soft"><Icon name="filter" className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <h2 id="assistant-h" className="text-[17px] font-semibold">Describe what you need</h2>
+          <h2 id="assistant-h" className="text-lg font-medium">Describe what you need</h2>
           <p className="text-[13px] text-muted">Turns a sentence into filters you can see and change. It is not a chatbot and cannot answer FTC questions.</p>
           <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
             <label className="sr-only" htmlFor="assistant-input">Describe the team, workshop or help request you want</label>
@@ -76,7 +76,7 @@ export function SearchAssistant({ resultCount }: { readonly resultCount: number 
           </form>
           <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Examples">
             {EXAMPLES.map((e) => (
-              <button key={e} type="button" onClick={() => { setText(e); run(e) }} className="rounded-full border border-line-strong px-2.5 py-0.5 text-[12.5px] text-ink-soft hover:border-ink/50 hover:text-ink">{e}</button>
+              <button key={e} type="button" onClick={() => { setText(e); run(e) }} className="rounded-lg border border-line-strong px-2.5 py-0.5 text-[13px] text-ink-soft hover:border-ink/50 hover:text-ink">{e}</button>
             ))}
           </div>
 
@@ -92,8 +92,8 @@ export function SearchAssistant({ resultCount }: { readonly resultCount: number 
           )}
 
           {intent && !intent.followUp && !intent.unsupported && intent.understood.length > 0 && (
-            <div className="mt-3 rounded-xl border border-line bg-paper p-3 text-[13.5px]" role="status">
-              <p className="mb-1 font-semibold text-ink">What I understood (this search only)</p>
+            <div className="mt-3 rounded-xl border border-line bg-paper p-3 text-sm" role="status">
+              <p className="mb-1 font-medium text-ink">What I understood (this search only)</p>
               <ul className="list-inside list-disc space-y-0.5 text-ink-soft">{intent.understood.map((u) => <li key={u}>{u}</li>)}</ul>
               <p className="mt-2 text-muted">These are now filters below. Remove or edit any of them. Your saved defaults have not changed.</p>
             </div>

@@ -66,7 +66,7 @@ export function ProfileSetupPage() {
             checked={form.policies}
             onChange={(v) => setForm({ ...form, policies: v })}
             error={errors.policies}
-            label={<>I accept the <Link to="/code-of-conduct" target="_blank" className="font-medium text-accent underline">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium text-accent underline">Privacy Policy</Link>.</>}
+            label={<>I accept the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link>.</>}
           />
           <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Continue'}</Button>
         </form>
@@ -100,12 +100,12 @@ export function TeamSetupPage() {
       <PageHeader eyebrow="Step 2 of 2" title="Your team" description="Register your team, or join one that is already on TeamBridge." />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <Card className="p-6">
-          <h2 className="text-lg font-semibold">Register a new team</h2>
+          <h2 className="text-lg font-medium">Register a new team</h2>
           <p className="mt-1 text-sm text-ink-soft">For coaches. A moderator checks new teams before they appear in the directory or can contact other teams.</p>
           <ButtonLink to="/register" className="mt-4">Register your team</ButtonLink>
         </Card>
         <Card className="p-6">
-          <h2 className="text-lg font-semibold">Join with an invite code</h2>
+          <h2 className="text-lg font-medium">Join with an invite code</h2>
           <p className="mt-1 text-sm text-ink-soft">Your team’s owner or coach can create a code under Team settings.</p>
           <form onSubmit={join} className="mt-4 space-y-3" noValidate>
             <TextField label="Invite code" value={code} onChange={(e) => setCode(e.target.value)} error={error} autoComplete="off" />
@@ -113,7 +113,7 @@ export function TeamSetupPage() {
           </form>
         </Card>
       </div>
-      <div className="mt-4"><Notice icon="info">Signed in as {live?.email}. <button type="button" className="font-medium text-accent underline" onClick={() => void live?.signOut()}>Sign out</button></Notice></div>
+      <div className="mt-4"><Notice icon="info">Signed in as {live?.email}. <button type="button" className="font-medium link" onClick={() => void live?.signOut()}>Sign out</button></Notice></div>
     </div>
   )
 }

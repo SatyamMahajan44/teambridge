@@ -93,7 +93,7 @@ export function AcceptModal({ connection, partner, onClose }: ModalProps) {
               {([['yes', 'Yes, I can do that time', 'It is confirmed for both teams as soon as you accept.'], ['other', 'No, suggest another time', 'They are connected, and your time is a proposal until they accept it.'], ['later', 'Decide the time later', 'Connect now and agree a time in the conversation.']] as const).map(([id, label, hint]) => (
                 <label key={id} className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${form.timeChoice === id ? 'border-ink bg-card' : 'border-line-strong bg-card hover:border-ink/50'}`}>
                   <input type="radio" name="time-choice" checked={form.timeChoice === id} onChange={() => set('timeChoice', id)} className="mt-1 accent-[var(--color-accent)]" />
-                  <span><span className="block font-medium text-ink">{label}</span><span className="block text-[12.5px] text-muted">{hint}</span></span>
+                  <span><span className="block font-medium text-ink">{label}</span><span className="block text-[13px] text-muted">{hint}</span></span>
                 </label>
               ))}
             </div>

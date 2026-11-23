@@ -6,6 +6,7 @@ import { canRequest, conversationBetween, listFor, openConnectionWith } from '..
 import { TeamMonogram } from '../layout/AccountSwitcher'
 import { Button } from '../ui/Button'
 import { Tag } from '../ui/Chips'
+import { OverlapStrip } from './OverlapStrip'
 import { Icon } from '../ui/Icon'
 import { DemoLabel } from '../ui/Layout'
 import { useToast } from '../ui/Toast'
@@ -38,7 +39,7 @@ export function SaveTeamButton({ teamId, size = 'sm' }: { readonly teamId: strin
   )
 }
 
-export function RequestButton({ teamId, onRequest, size = 'sm' }: { readonly teamId: string; readonly onRequest: (id: string) => void; readonly size?: 'sm' | 'md' }) {
+export function RequestButton({ teamId, onRequest, size = 'sm', variant = 'primary' }: { readonly teamId: string; readonly onRequest: (id: string) => void; readonly size?: 'sm' | 'md'; readonly variant?: 'primary' | 'secondary' }) {
   const { state } = useDemo()
   const existing = openConnectionWith(state, teamId)
   if (existing) {
@@ -54,7 +55,7 @@ export function RequestButton({ teamId, onRequest, size = 'sm' }: { readonly tea
     return <Button size={size} variant="secondary" disabled title={check.reason}>Not available</Button>
   }
   return (
-    <Button size={size} onClick={() => onRequest(teamId)}>
+    <Button size={size} variant={variant} onClick={() => onRequest(teamId)}>
       Request connection
     </Button>
   )
@@ -74,13 +75,14 @@ export function MessageLink({ teamId, size = 'sm' }: { readonly teamId: string; 
 
 export function TeamCard({ match, onRequest, reasonLimit = 4 }: TeamCardProps) {
   const { team } = match
+  const { me } = useDemo()
   return (
     <article className="group flex flex-col rounded-2xl border border-line bg-card p-5 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-lift">
       <div className="flex items-start gap-3">
         <TeamMonogram name={team.name} className="size-10 text-sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-lg leading-tight font-semibold">
+            <h3 className="text-lg leading-tight font-medium">
               <Link to={`/teams/${team.id}`} className="hover:text-accent">
                 {team.name}
               </Link>
@@ -108,11 +110,11 @@ export function TeamCard({ match, onRequest, reasonLimit = 4 }: TeamCardProps) {
 
       <dl className="mt-4 grid gap-3 text-sm">
         <div>
-          <dt className="mb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">Can help with</dt>
+          <dt className="mb-1 text-xs font-medium text-muted">Can help with</dt>
           <dd><SkillTags skills={team.offers} limit={4} /></dd>
         </div>
         <div>
-          <dt className="mb-1 text-[12px] font-semibold tracking-wide text-muted uppercase">Looking for help with</dt>
+          <dt className="mb-1 text-xs font-medium text-muted">Looking for help with</dt>
           <dd><SkillTags skills={team.needs} tone="outline" limit={3} /></dd>
         </div>
       </dl>
@@ -126,16 +128,17 @@ export function TeamCard({ match, onRequest, reasonLimit = 4 }: TeamCardProps) {
 
       {(match.reasons.length > 0 || match.cautions.length > 0) && (
         <div className="mt-4 rounded-xl bg-paper px-3.5 py-3">
-          <p className="mb-1.5 text-[12px] font-semibold tracking-wide text-muted uppercase">Why this team</p>
+          <p className="mb-1.5 text-xs font-medium text-muted">Why this team</p>
           <MatchReasons reasons={topReasons(match, reasonLimit)} cautions={match.cautions.slice(0, 2)} compact />
+          {match.overlap.next && <OverlapStrip slot={match.overlap.next} timeZone={me.timeZone} className="mt-3" />}
         </div>
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-        <RequestButton teamId={team.id} onRequest={onRequest} />
+        <RequestButton teamId={team.id} onRequest={onRequest} variant="secondary" />
         <SaveTeamButton teamId={team.id} />
         <MessageLink teamId={team.id} />
-        <Link to={`/teams/${team.id}`} className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-strong">
+        <Link to={`/teams/${team.id}`} className="ml-auto inline-flex items-center gap-1 text-sm font-medium link">
           View profile <Icon name="arrowRight" className="size-3.5" />
         </Link>
       </div>

@@ -10,10 +10,10 @@ const BASE =
 
 /** Disabled primaries use a neutral fill: a faded accent reads as a rendering glitch. */
 const VARIANTS: Readonly<Record<Variant, string>> = {
-  primary: 'bg-accent text-on-accent not-disabled:hover:bg-accent-strong shadow-card disabled:bg-sand disabled:text-muted disabled:shadow-none disabled:ring-1 disabled:ring-line-strong disabled:ring-inset',
+  primary: 'bg-accent text-on-accent not-disabled:hover:bg-accent-strong disabled:bg-sand disabled:text-muted disabled:shadow-none disabled:ring-1 disabled:ring-line-strong disabled:ring-inset',
   secondary: 'bg-card text-ink border border-line-strong not-disabled:hover:border-ink/40 not-disabled:hover:bg-sand/60 disabled:opacity-55',
   ghost: 'text-ink-soft not-disabled:hover:bg-sand not-disabled:hover:text-ink disabled:opacity-55',
-  quiet: 'text-accent not-disabled:hover:text-accent-strong not-disabled:hover:bg-accent-soft disabled:opacity-55',
+  quiet: 'text-ink-soft not-disabled:hover:text-ink not-disabled:hover:bg-sand disabled:opacity-55',
   danger: 'bg-card text-danger border border-danger/30 not-disabled:hover:bg-danger-soft disabled:opacity-55',
 }
 
