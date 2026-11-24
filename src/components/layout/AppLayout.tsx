@@ -7,7 +7,8 @@ import { Button, ButtonLink } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Modal } from '../ui/Modal'
 import { useToast } from '../ui/Toast'
-import logoUrl from '../../assets/logo.svg'
+import logoLightUrl from '../../assets/logo-light.svg'
+import logoDarkUrl from '../../assets/logo-dark.svg'
 import { POLICY_LINKS, SITE } from '../../config/site'
 import { titleFor } from '../../lib/pageTitle'
 import { AccountSwitcher } from './AccountSwitcher'
@@ -107,12 +108,10 @@ function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 rounded-lg pr-2" aria-label="TeamBridge home">
-          <img src={logoUrl} alt="" className="size-8 rounded-lg ring-1 ring-line" />
-          <span className="leading-none">
-            <span className="block font-display text-lg font-semibold tracking-tight">TeamBridge</span>
-            <span className="block text-[11px] text-muted">{slots ? 'beta' : 'working name'}</span>
-          </span>
+        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg pr-2" aria-label="TeamBridge by UFORCE, home">
+          <img src={logoLightUrl} alt="" className="logo-light h-12 w-auto" />
+          <img src={logoDarkUrl} alt="" className="logo-dark h-12 w-auto" />
+          <span className="self-start pt-1.5 text-[11px] leading-none text-muted max-sm:hidden">{slots ? 'beta' : 'working name'}</span>
         </Link>
         <nav aria-label="Main" className="ml-2 hidden items-center gap-0 xl:ml-4 xl:gap-0.5 lg:flex">
           {links}

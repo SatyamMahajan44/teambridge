@@ -1,0 +1,53 @@
+{
+  "brand": "TeamBridge",
+  "tagline": "FTC teams, working together",
+  "brief": "An international, student-led platform where FIRST Tech Challenge teams find each other, swap skills and mentor across time zones. Started by UFORCE in Dubai. The mark should read as FTC to builders and as partnership to everyone.",
+  "adjectives": [
+    "collaborative",
+    "engineered",
+    "international",
+    "student-led"
+  ],
+  "criteria": "Success: unmistakably FTC without FIRST marks, recognisable at 16 px, works in one colour, carries UFORCE's red and black.",
+  "industry": "event",
+  "mockups": [
+    "website",
+    "app-icon",
+    "tshirt",
+    "badge",
+    "sticker",
+    "social"
+  ],
+  "nav": [
+    "Discover",
+    "Collaborate",
+    "Learn"
+  ],
+  "brand_color": "#D7262E",
+  "greyscale": false,
+  "designer": "UFORCE",
+  "round": 3,
+  "concepts": [
+    {
+      "name": "Mirrored Pair",
+      "symbol": "../symbol-colour.svg",
+      "lockup": "../horizontal-colour.svg",
+      "symbol_on_tile": "../symbol-small-colour-dark.svg",
+      "lockup_on_dark": "../horizontal-colour-dark.svg",
+      "idea": "Two mecanum wheels with mirrored rollers: they only drive when paired, and so do teams.",
+      "rationale": [
+        "Every FTC builder knows mecanum wheels work only in mirrored pairs",
+        "Red wheel for UFORCE, black for the partner team",
+        "Holds at 16 px with a simplified three-roller cut",
+        "Custom-drawn lettering: no font licence attached to the logo"
+      ]
+    }
+  ],
+  "recommendation": "Mirrored Pair, final. Red is limited to one wheel so the mark never reads as 'red alliance'.",
+  "next_steps": [
+    "Confirm UFORCE's exact red (placeholder #D7262E)",
+    "Trademark and name search for 'TeamBridge'",
+    "Swap the site favicon and header logo"
+  ],
+  "tile_color": "#141414"
+}
