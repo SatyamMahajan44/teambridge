@@ -73,31 +73,29 @@ export function HomePage() {
             <ButtonLink to="/help" size="lg" variant="secondary">Offer help</ButtonLink>
           </div>
         </div>
-        <div className="relative animate-fade-up pb-0 lg:pb-16">
+        <div className="relative animate-fade-up pb-0 lg:pb-44">
           <img
-            src="/photos/robot-on-field.jpg"
-            srcSet="/photos/robot-on-field-960.jpg 960w, /photos/robot-on-field.jpg 1280w"
+            src="/photos/alliance-driving.jpg"
+            srcSet="/photos/alliance-driving-960.jpg 960w, /photos/alliance-driving.jpg 1600w"
             sizes="(min-width: 1024px) 50vw, 100vw"
-            width={1280}
-            height={853}
-            alt="A student-built competition robot with an aluminium lift and omni wheels, parked on a practice field"
-            className="aspect-[4/3] w-full rounded-2xl object-cover object-[30%_40%] lg:w-[88%]"
-            data-source="stand-in"
+            width={1600}
+            height={1066}
+            alt="UFORCE drivers and a partner team from Vietnam at the field edge, controllers in hand, driving as an alliance"
+            className="aspect-[4/3] w-full rounded-2xl object-cover object-[50%_30%] lg:w-full"
           />
-          <DiscoveryPreview className="relative mx-3 -mt-20 sm:mx-8 lg:absolute lg:right-0 lg:bottom-0 lg:mx-0 lg:mt-0 lg:w-[64%]" />
+          <DiscoveryPreview className="relative mx-3 -mt-20 sm:mx-8 lg:absolute lg:right-6 lg:bottom-0 lg:mx-0 lg:mt-0 lg:w-[62%]" />
         </div>
       </section>
 
       <section aria-labelledby="how-heading" className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
         <img
-          src="/photos/build-table.jpg"
-          width={1000}
-          height={1000}
+          src="/photos/match-ball.jpg"
+          width={960}
+          height={1200}
           loading="lazy"
           decoding="async"
-          alt="A robot chassis half built on a workbench, seen from above, with omni wheels, a drill, hex keys and an open parts tray"
-          className="aspect-square w-full rounded-2xl object-cover max-lg:max-h-96"
-          data-source="stand-in"
+          alt="A robot launches a purple ball during an FTC match while drive teams watch from behind the field wall"
+          className="aspect-square w-full rounded-2xl object-cover object-[50%_45%] max-lg:max-h-96"
         />
         <div>
           <h2 id="how-heading" className="text-3xl font-medium sm:text-4xl">How a connection works</h2>

@@ -143,16 +143,6 @@ function Header() {
   )
 }
 
-/** Stand-in photographs on the home and landing pages; replace with the founding team's own. */
-function PhotoCredits() {
-  return (
-    <p className="pt-2 text-xs">
-      Photos: <a className="link text-muted" href="https://commons.wikimedia.org/wiki/File:VEX_Robotics_Competition_Robot_with_Cap.jpg" rel="noreferrer" target="_blank">Noah Wulf</a> and{' '}
-      <a className="link text-muted" href="https://commons.wikimedia.org/wiki/File:Vex_Robotics_Construction.jpg" rel="noreferrer" target="_blank">NaturalSoundsYEAH!</a>, CC BY-SA 4.0, via Wikimedia Commons
-    </p>
-  )
-}
-
 function Footer() {
   const slots = useLayoutSlots()
   return (
@@ -166,7 +156,6 @@ function Footer() {
           <nav aria-label="Policies and safety" className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
             {POLICY_LINKS.map((l) => <Link key={l.to} to={l.to} className="font-medium link">{l.label}</Link>)}
           </nav>
-          <PhotoCredits />
         </div>
         {slots ? slots.footerNote : (
           <div className="space-y-2">

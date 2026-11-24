@@ -25,20 +25,19 @@ export function LandingPage() {
           <p className="mt-6 max-w-md text-sm text-muted">Students: ask your coach. Accounts are for adults (18+), and you take part through your team.</p>
         </div>
         <img
-          src="/photos/robot-on-field.jpg"
-          srcSet="/photos/robot-on-field-960.jpg 960w, /photos/robot-on-field.jpg 1280w"
+          src="/photos/partner-teams.jpg"
+          srcSet="/photos/partner-teams-960.jpg 960w, /photos/partner-teams.jpg 1600w"
           sizes="(min-width: 1024px) 50vw, 100vw"
-          width={1280}
-          height={853}
-          alt="A student-built competition robot with an aluminium lift and omni wheels, parked on a practice field"
-          className="aspect-[4/3] w-full animate-fade-up rounded-2xl object-cover object-[40%_50%]"
-          data-source="stand-in"
+          width={1600}
+          height={1067}
+          alt="UFORCE and a partner team from Vietnam with their mentor, holding drive controllers beside the field"
+          className="aspect-[4/3] w-full animate-fade-up rounded-2xl object-cover object-[55%_40%]"
         />
       </section>
       <section aria-labelledby="how-h" className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
         <div>
           <h2 id="how-h" className="text-3xl font-medium sm:text-4xl">How TeamBridge works</h2>
-          <img src="/photos/build-table.jpg" width={1000} height={1000} loading="lazy" decoding="async" alt="A robot chassis half built on a workbench, seen from above, with omni wheels, a drill, hex keys and an open parts tray" className="mt-8 aspect-square w-full rounded-2xl object-cover max-lg:hidden" data-source="stand-in" />
+          <img src="/photos/match-auditorium.jpg" width={1200} height={857} loading="lazy" decoding="async" alt="Drive teams and a referee watch four robots compete for balls on an FTC field in a packed auditorium" className="mt-8 aspect-square w-full rounded-2xl object-cover max-lg:hidden" />
         </div>
         <ul className="divide-y divide-line border-y border-line">
           {POINTS.map((p) => (
