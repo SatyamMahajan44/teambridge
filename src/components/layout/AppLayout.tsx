@@ -45,7 +45,7 @@ function PrototypeBar() {
     <div className="bg-chrome text-[13px] text-white/85">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 sm:px-6">
         <p className="flex items-center gap-2">
-          <span className="inline-block size-1.5 rounded-full bg-orange-400" aria-hidden="true" />
+          <span className="inline-block size-1.5 rounded-full bg-accent" aria-hidden="true" />
           Interactive prototype — fictional teams and simulated activity.
           {!persisted && <span className="text-white/60">(Changes will not survive a refresh in this browser.)</span>}
         </p>

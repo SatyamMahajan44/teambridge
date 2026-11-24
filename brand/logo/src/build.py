@@ -1,7 +1,8 @@
 """Builds the TeamBridge by UFORCE logo kit (Mirrored Pair). Run: python3 build.py (from brand/logo/src)."""
 import math, os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-RED, INK, WHITE = '#D7262E', '#141414', '#FFFFFF'
+# RED sampled from UFORCE's own logo (the red U); confirm against UFORCE's design files if they exist.
+RED, INK, WHITE = '#BD242A', '#141414', '#FFFFFF'
 f = lambda v: (f"{v:.2f}".rstrip('0').rstrip('.')) if abs(v) > 1e-9 else '0'
 
 # ---------- primitives: y-up input, SVG (y-down) output ----------
@@ -53,10 +54,16 @@ def word(text, gap=9):
         w, shapes = G[ch]
         parts.append((x, shapes)); x += w
     return parts, x
-def word_svg(text, tx, ty, sc, fill, gap=9):
+def word_svg(text, tx, ty, sc, fill, gap=9, accent=None):
+    """accent=(index, colour) paints one letter differently, e.g. UFORCE's red U."""
     parts, _ = word(text, gap)
     out = []
-    for ox, shapes in parts:
+    letters = [(i, ch) for i, ch in enumerate(text)]
+    for (i, _ch), (ox, shapes) in zip(letters, parts):
+        if accent and i == accent[0] and shapes:
+            d = ''.join(p for p, _ in shapes)
+            out.append(f'<path fill="{accent[1]}" d="{d}" transform="translate({f(tx+ox*sc)} {f(ty)}) scale({sc})"/>')
+            continue
         if shapes:  # one path per letter: parts share a winding, so joins render without seams
             d = ''.join(p for p, _ in shapes)
             out.append(f'<path d="{d}" transform="translate({f(tx+ox*sc)} {f(ty)}) scale({sc})"/>')
@@ -88,7 +95,7 @@ def save(name, text):
 
 SCHEMES = {  # name: (left wheel, right wheel, wordmark, endorsement, background)
  'colour':      (RED, INK, INK, '#5A5A5A', None),
- 'colour-dark': (RED, WHITE, WHITE, '#B8B8B8', None),
+ 'colour-dark': (RED, WHITE, WHITE, '#A8A8A8', None),
  'black':       (INK, INK, INK, INK, None),
  'white':       (WHITE, WHITE, WHITE, WHITE, None),
  'red':         (RED, RED, RED, RED, None),
@@ -99,24 +106,25 @@ def lockups():
     _, wm_w = word('TeamBridge'); _, en_w = word('by UFORCE', 10)
     for key, (l, r, ink, en, bg) in SCHEMES.items():
         title = 'TeamBridge by UFORCE'
+        ua = (3, RED) if key.startswith('colour') else None  # echo UFORCE's red U
         # symbol-only (256 square)
         save(f'symbol-{key}.svg', svg(256, 256, symbol_paths(l, r), 'TeamBridge', bg))
         save(f'symbol-small-{key}.svg', svg(256, 256, symbol_paths(l, r, True), 'TeamBridge', bg))
         # horizontal: symbol 256 high, wordmark baseline aligned to wheel centre + endorsement below
         x0 = 280; W = int(x0 + wm_w*WM + 24)
-        body = symbol_paths(l, r) + word_svg('TeamBridge', x0, 146, WM, ink) + word_svg('by UFORCE', x0 + 2, 196, EN, en, 10)
+        body = symbol_paths(l, r) + word_svg('TeamBridge', x0, 146, WM, ink) + word_svg('by UFORCE', x0 + 2, 196, EN, en, 10, ua)
         save(f'horizontal-{key}.svg', svg(W, 256, body, title, bg))
         # compact horizontal: larger endorsement, for headers and other small on-screen uses
-        body = symbol_paths(l, r) + word_svg('TeamBridge', x0, 140, WM, ink) + word_svg('by UFORCE', x0 + 2, 210, 0.54, en, 10)
+        body = symbol_paths(l, r) + word_svg('TeamBridge', x0, 140, WM, ink) + word_svg('by UFORCE', x0 + 2, 210, 0.54, en, 10, ua)
         save(f'horizontal-compact-{key}.svg', svg(W, 256, body, title, bg))
         # stacked: symbol on top, centred wordmark, endorsement
         SW = int(wm_w*WM + 64); cx = SW/2; k = 1.25; cy = 24 + 56*k
         body = (symbol_paths(l, r, dx=cx-128*k, dy=cy-128*k, k=k) + word_svg('TeamBridge', cx - wm_w*WM/2, cy+56*k+97, WM, ink)
-                + word_svg('by UFORCE', cx - en_w*EN/2, cy+56*k+147, EN, en, 10))
+                + word_svg('by UFORCE', cx - en_w*EN/2, cy+56*k+147, EN, en, 10, ua))
         save(f'stacked-{key}.svg', svg(SW, int(cy+56*k+174), body, title, bg))
         # wordmark only
         WW = int(wm_w*WM + 16)
-        body = word_svg('TeamBridge', 8, 76, WM, ink) + word_svg('by UFORCE', 10, 108, EN, en, 10)
+        body = word_svg('TeamBridge', 8, 76, WM, ink) + word_svg('by UFORCE', 10, 108, EN, en, 10, ua)
         save(f'wordmark-{key}.svg', svg(WW, 120, body, title, bg))
 def icons():
     os.makedirs(os.path.join(OUT, 'web'), exist_ok=True)

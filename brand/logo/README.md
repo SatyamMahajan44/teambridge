@@ -24,13 +24,14 @@ Each layout comes in five versions: `colour`, `colour-dark`, `black`, `white`, `
 
 | | HEX | RGB | CMYK (approx.) | Pantone (nearest, check against a swatch book) |
 |---|---|---|---|---|
-| UFORCE red (**placeholder until UFORCE confirms its red**) | `#D7262E` | 215 38 46 | 0 82 79 16 | 1795 C |
+| UFORCE red (sampled from UFORCE's logo; confirm against their design files if they have them) | `#BD242A` | 189 36 42 | 0 81 78 26 | 1797 C |
 | Ink | `#141414` | 20 20 20 | 0 0 0 92 (rich black for large areas: 60 40 40 100) | Black 6 C |
 | White | `#FFFFFF` | 255 255 255 | 0 0 0 0 | n/a |
 
-- Contrast: the red is 5.0:1 on white and 3.7:1 on ink. Both pass for graphics (3:1). Don't use the red for small body text on ink.
+- Contrast: the red is 6.1:1 on white and 3.0:1 on ink. Both pass for graphics (3:1). Don't use the red for small body text on ink.
+- In "by UFORCE" the **U is red**, echoing UFORCE's own wordmark (red U, grey FORCE). The one-colour versions keep it in one colour.
 - **Red stays on one wheel only.** In FTC matches the alliances are red and blue, so a fully red mark can read as "red alliance". The all-red version is only for one-colour printing.
-- The website's current orange accent (`#c2410c`) clashes with this red. If the logo goes into the site, swap the accent for the red or for ink.
+- The website uses this red as its accent (`--color-accent` in `src/index.css`). Keep the two in step.
 
 ## Clear space and minimum size
 - **Clear space:** half a wheel's diameter on every side of the logo.
@@ -52,6 +53,5 @@ Each layout comes in five versions: `colour`, `colour-dark`, `black`, `white`, `
 - Don't use FIRST or FTC logos next to it in a way that suggests endorsement. TeamBridge is independent and not affiliated with FIRST.
 
 ## Open items
-1. Confirm UFORCE's exact red, then change `RED` in `src/build.py` and re-run the build.
+1. If UFORCE has an official red in its design files, set `RED` in `src/build.py`, re-run the build, and update `--color-accent` in the site.
 2. Run a trademark and name search for "TeamBridge" before public launch.
-3. Optionally, replace `public/favicon.svg` and the header logo in the app.
