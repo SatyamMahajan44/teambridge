@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import type { ComponentType, ElementType } from 'react'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { ButtonLink } from '../ui/Button'
 import { EmptyState } from '../ui/Layout'
 
@@ -10,7 +10,7 @@ export const named = <K extends string>(load: () => Promise<Record<K, ComponentT
 
 /** Remount account-sensitive pages when the account changes, so local form state resets. */
 export function PerAccount({ page: Page }: { readonly page: ElementType }) {
-  const { me, state } = useDemo()
+  const { me, state } = useAppState()
   return <Page key={`${me?.id ?? 'none'}${state.organizerActive ? '-org' : ''}`} />
 }
 

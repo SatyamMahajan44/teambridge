@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { windowsFor } from './availability'
-import { DEMO_TEAMS, UFORCE } from '../data/teams'
+import { DEMO_TEAMS, UFORCE } from '../test/fixtures/teams'
 import type { Team } from '../types'
 import { EMPTY_FILTERS, applyFilters, defaultFiltersFor, freeFirst, defaultsChange, exploreBeyond, filterChips, filtersEqual, removeChip } from './filters'
 import { canHelpOnce, canMentorOngoing, isNearby, isSkillExchange, matchTeam, rankTeams, recommend, supportAvailability, topReasons } from './matching'

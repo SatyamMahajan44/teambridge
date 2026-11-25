@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { UFORCE_ID } from '../data/teams'
-import type { DemoState } from '../types'
+import { UFORCE_ID } from '../test/fixtures/teams'
+import type { AppState } from '../types'
 import { isAuthorized } from './authz'
 import { moderationQueue, prefsFor, reportedMessageFor } from './selectors'
 import { ROOKIE_ID, connection, conversationId, message, minutes, runStrict as run, withRookie } from './testUtils'
@@ -12,8 +12,8 @@ import { ROOKIE_ID, connection, conversationId, message, minutes, runStrict as r
  */
 const OTHER = 'mont-royal-mecanique'
 
-const asRookie = (): DemoState => withRookie() // registering switches to the new account
-const as = (state: DemoState, teamId: string): DemoState => run(state, { type: 'switchAccount', teamId })
+const asRookie = (): AppState => withRookie() // registering switches to the new account
+const as = (state: AppState, teamId: string): AppState => run(state, { type: 'switchAccount', teamId })
 
 describe('access control: acting for another team is refused', () => {
   it('cannot edit another team’s profile, contact details or kind', () => {

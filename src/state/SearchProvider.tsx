@@ -7,7 +7,7 @@ import type { SearchIntent } from '../lib/nlSearch'
 import type { Team } from '../types'
 
 /**
- * Layer C of preferences: today's search. It lives in this browser tab (sessionStorage), is keyed per demo
+ * Layer C of preferences: today's search. It lives in this browser tab (sessionStorage), is keyed per
  * account, and is never written to a team's saved defaults unless the person chooses "Save as defaults".
  */
 export interface SearchState {

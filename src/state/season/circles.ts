@@ -1,29 +1,29 @@
 import { isTime } from '../../lib/availability'
 import { isValidTimeZone } from '../../lib/time'
-import type { DemoState } from '../../types'
+import type { AppState } from '../../types'
 import type { Action } from '../actions'
 import { teamName, withNotification } from '../helpers'
 import { isBlockedBetween } from '../selectors'
-import { canSeeReview, circleHref } from './selectors'
+import { canSeeReview, circleHref, circleSize } from './selectors'
 import type { BuildCircle } from './types'
 
-function updateCircle(state: DemoState, circle: BuildCircle, at: string): DemoState {
+function updateCircle(state: AppState, circle: BuildCircle, at: string): AppState {
   return { ...state, season: { ...state.season, circles: state.season.circles.map((c) => c.id === circle.id ? { ...circle, at } : c) } }
 }
 
-function notifyCircle(state: DemoState, circle: BuildCircle, teams: string[], title: string, body: string, at: string) {
+function notifyCircle(state: AppState, circle: BuildCircle, teams: string[], title: string, body: string, at: string) {
   return teams.filter((id) => id !== state.activeTeamId).reduce((next, teamId) =>
     withNotification(next, { teamId, kind: 'circle', title, body, href: circleHref(circle.id), at }), state)
 }
 
-export function circleReducer(state: DemoState, action: Action): DemoState | undefined {
+export function circleReducer(state: AppState, action: Action): AppState | undefined {
   if (!action.type.startsWith('circle')) return undefined
   if (state.organizerActive && action.type !== 'circleArchive') return state
   const account = state.activeTeamId
   if (action.type === 'circleCreate') {
     const c = action.circle
     if (c.facilitator !== account || !c.name.trim() || !c.purpose.trim() || !c.languages.length || !Number.isInteger(c.capacity) || c.capacity < 2 || c.capacity > 12 || !isTime(c.rhythm.time) || !isValidTimeZone(c.rhythm.zone) || state.season.circles.some((x) => x.id === c.id)) return state
-    return { ...state, season: { ...state.season, circles: [{ ...c, members: [account], publicMembers: [], requests: [], archived: false, posts: [], entries: [], slots: [] }, ...state.season.circles] } }
+    return { ...state, season: { ...state.season, circles: [{ ...c, memberCount: 1, members: [account], publicMembers: [], requests: [], archived: false, posts: [], entries: [], slots: [] }, ...state.season.circles] } }
   }
 
   if (!('id' in action)) return undefined
@@ -35,15 +35,15 @@ export function circleReducer(state: DemoState, action: Action): DemoState | und
   switch (action.type) {
     case 'circleEdit': {
       const next = action.settings
-      if (!facilitator || !next.purpose.trim() || !next.topics.trim() || !next.commitment.trim() || !Number.isInteger(next.capacity) || next.capacity < Math.max(2, c.members.length) || next.capacity > 12 || !isTime(next.rhythm.time) || !isValidTimeZone(next.rhythm.zone)) return state
+      if (!facilitator || !next.purpose.trim() || !next.topics.trim() || !next.commitment.trim() || !Number.isInteger(next.capacity) || next.capacity < Math.max(2, circleSize(c)) || next.capacity > 12 || !isTime(next.rhythm.time) || !isValidTimeZone(next.rhythm.zone)) return state
       return updateCircle(state, { ...c, ...next }, action.at)
     }
     case 'circleApply': {
-      if (member || c.joining !== 'open' || c.members.length >= c.capacity || requestFor(account) || isBlockedBetween(state, account, c.facilitator)) return state
+      if (member || c.joining !== 'open' || circleSize(c) >= c.capacity || requestFor(account) || isBlockedBetween(state, account, c.facilitator)) return state
       return notifyCircle(updateCircle(state, { ...c, requests: [...c.requests, { teamId: account, kind: 'application', status: 'pending', at: action.at }] }, action.at), c, [c.facilitator], `${teamName(state, account)} applied to join your circle`, c.name, action.at)
     }
     case 'circleInvite': {
-      if (!facilitator || c.members.includes(action.teamId) || c.members.length >= c.capacity || requestFor(action.teamId) || !state.teams.some((t) => t.id === action.teamId) || isBlockedBetween(state, account, action.teamId)) return state
+      if (!facilitator || c.members.includes(action.teamId) || circleSize(c) >= c.capacity || requestFor(action.teamId) || !state.teams.some((t) => t.id === action.teamId) || isBlockedBetween(state, account, action.teamId)) return state
       return notifyCircle(updateCircle(state, { ...c, requests: [...c.requests, { teamId: action.teamId, kind: 'invitation', status: 'pending', at: action.at }] }, action.at), c, [action.teamId], 'You were invited to a Build Circle', c.name, action.at)
     }
     case 'circleDecide': {
@@ -52,9 +52,9 @@ export function circleReducer(state: DemoState, action: Action): DemoState | und
       const mayDecide = request.kind === 'application' ? facilitator : action.teamId === account
       const withdraw = request.kind === 'application' && action.teamId === account && !action.accept
       if (!mayDecide && !withdraw) return state
-      if (action.accept && (c.members.length >= c.capacity || isBlockedBetween(state, c.facilitator, action.teamId))) return state
+      if (action.accept && (circleSize(c) >= c.capacity || isBlockedBetween(state, c.facilitator, action.teamId))) return state
       const status = action.accept ? 'accepted' : withdraw ? 'withdrawn' : 'declined'
-      const next = updateCircle(state, { ...c, requests: c.requests.map((r) => r === request ? { ...r, status } : r), members: action.accept ? [...c.members, action.teamId] : c.members }, action.at)
+      const next = updateCircle(state, { ...c, requests: c.requests.map((r) => r === request ? { ...r, status } : r), members: action.accept ? [...c.members, action.teamId] : c.members, memberCount: circleSize(c) + (action.accept ? 1 : 0) }, action.at)
       if (action.accept) return notifyCircle(next, c, [c.facilitator, action.teamId], 'Build Circle membership confirmed', c.name, action.at)
       if (request.kind === 'application' && !withdraw) return notifyCircle(next, c, [action.teamId], 'Build Circle application declined', c.name, action.at)
       return next
@@ -65,7 +65,7 @@ export function circleReducer(state: DemoState, action: Action): DemoState | und
         ...slot, facilitatorId: slot.facilitatorId === account && slot.startsAt > action.at ? c.facilitator : slot.facilitatorId,
         responses: Object.fromEntries(Object.entries(slot.responses).filter(([id]) => id !== account)),
       }))
-      return updateCircle(state, { ...c, members: c.members.filter((id) => id !== account), publicMembers: c.publicMembers.filter((id) => id !== account), slots }, action.at)
+      return updateCircle(state, { ...c, memberCount: circleSize(c) - 1, members: c.members.filter((id) => id !== account), publicMembers: c.publicMembers.filter((id) => id !== account), slots }, action.at)
     }
     case 'circleTransfer':
       return facilitator && c.members.includes(action.teamId)

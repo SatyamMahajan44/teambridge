@@ -2,19 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useToast } from '../components/ui/Toast'
+import { SITE } from '../config/site'
 import { setDisplayHourCycle } from '../lib/time'
-import { DemoContext } from '../state/DemoProvider'
-import type { DemoContextValue } from '../state/DemoProvider'
+import { AppStateContext } from '../state/AppState'
+import type { AppStateValue } from '../state/AppState'
 import { reducer } from '../state/reducer'
 import { activeTeam, prefsFor } from '../state/selectors'
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 import { planSync } from './diff'
 import { EMPTY_SNAPSHOT, buildLiveState } from './snapshot'
 import type { LocalSettings } from './snapshot'
 import { supabase, supabaseBackend } from './supabase'
 import { friendlyError, loadSnapshot, pushOps } from './sync'
 
-export type LivePhase = 'loading' | 'signed-out' | 'needs-profile' | 'needs-team' | 'ready' | 'error'
+export type LivePhase = 'loading' | 'signed-out' | 'needs-profile' | 'needs-policies' | 'needs-team' | 'ready' | 'error'
 
 export interface LiveSession {
   readonly phase: LivePhase
@@ -38,9 +39,9 @@ function readLocal(userId: string): LocalSettings {
   }
 }
 
-function writeLocal(state: DemoState): void {
+function writeLocal(state: AppState): void {
   if (!state.viewer) return
-  const settings: LocalSettings = { activeTeamId: state.activeTeamId, organizerActive: state.organizerActive, prefs: state.prefs, savedTeams: state.savedTeams, savedRequests: state.savedRequests }
+  const settings: LocalSettings = { activeTeamId: state.activeTeamId, organizerActive: state.organizerActive, prefs: state.prefs, savedTeams: state.savedTeams, savedRequests: state.savedRequests, savedEvents: state.savedEvents }
   try {
     window.localStorage.setItem(localKey(state.viewer.userId), JSON.stringify(settings))
   } catch {
@@ -59,7 +60,7 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
   const [phase, setPhase] = useState<LivePhase>('loading')
   const [error, setError] = useState<string>()
   const [state, dispatch] = useReducer(reducer, undefined, () => buildLiveState(EMPTY_SNAPSHOT('')))
-  const synced = useRef<DemoState>(state)
+  const synced = useRef<AppState>(state)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const pending = useRef(0)
   const backend = useMemo(() => supabaseBackend(), [])
@@ -77,6 +78,7 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
     try {
       const snap = await loadSnapshot(backend, userId)
       if (!snap.profile) return setPhase('needs-profile')
+      if (snap.profile.policies_version !== SITE.policyVersion) return setPhase('needs-policies')
       const fresh = buildLiveState(snap, readLocal(userId))
       synced.current = fresh
       dispatch({ type: 'reset', state: fresh })
@@ -139,17 +141,17 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
   const prefs = prefsFor(state, me?.id ?? '')
   setDisplayHourCycle(prefs.display.timeFormat === '12h' ? 'h12' : 'h23')
 
-  const demoValue = useMemo<DemoContextValue>(() => ({ state, dispatch, me, prefs, persisted: true, resetDemo: () => void reload() }), [state, me, prefs, reload])
+  const appValue = useMemo<AppStateValue>(() => ({ state, dispatch, me, prefs }), [state, me, prefs])
   const liveValue = useMemo<LiveSession>(() => ({ phase, email: session?.user.email, error, reload, signOut }), [phase, session, error, reload, signOut])
 
   return (
     <LiveSessionContext.Provider value={liveValue}>
-      <DemoContext.Provider value={demoValue}>{children}</DemoContext.Provider>
+      <AppStateContext.Provider value={appValue}>{children}</AppStateContext.Provider>
     </LiveSessionContext.Provider>
   )
 }
 
-/** Live session details, or null in the demo. */
+/** Sign-in state, or null outside the provider. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLiveSession(): LiveSession | null {
   return useContext(LiveSessionContext)

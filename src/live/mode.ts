@@ -1,7 +1,4 @@
-/**
- * Live mode is switched on at build time by the Supabase settings. Without them the site runs as the
- * self-contained demo (fictional teams, everything in this browser), which is also what tests use.
- */
+/** The Supabase project TeamBridge runs on, set at build time (see docs/DEPLOY.md). */
 export interface LiveConfig {
   readonly url: string
   readonly anonKey: string
@@ -18,7 +15,3 @@ function readConfig(): LiveConfig | null {
 }
 
 export const LIVE_CONFIG: LiveConfig | null = readConfig()
-export const IS_LIVE = LIVE_CONFIG !== null
-
-/** Picks the wording for the current mode, so demo text never claims to be real and vice versa. */
-export const copy = (demo: string, live: string): string => (IS_LIVE ? live : demo)

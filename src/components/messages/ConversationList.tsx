@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { parseBody } from '../../lib/links'
 import { relativeTime } from '../../lib/time'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { conversationsFor, findTeam, lastMessage, otherTeam, unreadCount } from '../../state/selectors'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { Icon } from '../ui/Icon'
 
 function preview(body: string): string {
@@ -16,7 +16,7 @@ function preview(body: string): string {
 }
 
 export function ConversationList({ activeId }: { readonly activeId?: string }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [query, setQuery] = useState('')
   const items = useMemo(() => {
     const q = query.trim().toLowerCase()

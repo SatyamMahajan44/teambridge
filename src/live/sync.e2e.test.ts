@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Action } from '../state/actions'
 import { reducer } from '../state/reducer'
 import { connection, message, rookieTeam } from '../state/testUtils'
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 import { planSync } from './diff'
 import { buildLiveState } from './snapshot'
 import { loadSnapshot, pushOps } from './sync'
@@ -18,7 +18,7 @@ let alice: string, bob: string, mentor: string, carol: string, mo: string
 const now = () => new Date().toISOString()
 const soon = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString()
 
-async function view(user: string, activeTeamId?: string): Promise<DemoState> {
+async function view(user: string, activeTeamId?: string): Promise<AppState> {
   return buildLiveState(await loadSnapshot(pgBackend(db, user), user), { activeTeamId })
 }
 

@@ -3,7 +3,7 @@ import { CATEGORY_SKILLS, DIGEST_CATEGORIES, skillLabel } from '../data/options'
 import { isUpcomingEvent } from '../lib/events'
 import { recommend } from '../lib/matching'
 import { formatInZone, zoneOffsetLabel } from '../lib/time'
-import type { DemoState, DigestCategory, Team } from '../types'
+import type { AppState, DigestCategory, Team } from '../types'
 import { DAY_MS } from './helpers'
 import { connectionsFor, conversationsFor, discoverableTeams, findTeam, listFor, otherTeam, partnerId, prefsFor, proposalsAwaiting, proposalsSentBy, unreadCount, upcomingConfirmedMeetings } from './selectors'
 
@@ -47,7 +47,7 @@ const CHANGE_WINDOW_DAYS = 14
  * Deterministic digest built only from records in local state. There is no AI service involved,
  * nothing is invented, and every item links to its source record.
  */
-export function buildDigest(state: DemoState, account: string, now: Date, only?: readonly DigestCategory[]): Digest {
+export function buildDigest(state: AppState, account: string, now: Date, only?: readonly DigestCategory[]): Digest {
   const team = findTeam(state, account)
   const prefs = prefsFor(state, account)
   const enabled = only ?? prefs.digest.categories

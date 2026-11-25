@@ -99,7 +99,7 @@ export function Composer({ disabled = false, disabledReason, onSend, placeholder
           <Icon name="paperclip" /> Attach
           <input type="file" multiple disabled={disabled} className="sr-only" onChange={(e) => { void attach(e.target.files); e.target.value = '' }} />
         </label>
-        <p id="composer-hint" className="mr-auto text-xs text-muted">Ctrl or ⌘ + Enter sends. Attachments stay in this browser: small images are previewed, other files show their name only.</p>
+        <p id="composer-hint" className="mr-auto text-xs text-muted">Ctrl or ⌘ + Enter sends. Small images are shared with the other team; for other files, share a link.</p>
         <Button type="submit" size="sm" disabled={disabled || (!body.trim() && files.length === 0)}><Icon name="send" /> {submitLabel}</Button>
       </div>
       {problem && <p className="mt-1.5 text-[13px] font-medium text-danger" role="alert">{problem}</p>}

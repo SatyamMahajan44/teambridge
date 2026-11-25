@@ -1,4 +1,3 @@
-import { copy, IS_LIVE } from '../../live/mode'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -9,10 +8,10 @@ import { newId } from '../../lib/id'
 import { addDaysToDate, dateInputValue, formatHours, formatInZone, hoursApart, timeInputValue, zonedToUtc, zoneOffsetLabel } from '../../lib/time'
 import type { FieldErrors } from '../../lib/validation'
 import { connectionSchema, validate } from '../../lib/validation'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { canRequest, findTeam } from '../../state/selectors'
 import type { Connection, SkillId, SupportType, Team } from '../../types'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { OverlapPanel } from '../schedule/OverlapPanel'
 import { Button, ButtonLink } from '../ui/Button'
 import { ChipGroup } from '../ui/Chips'
@@ -60,7 +59,7 @@ function SharedSummary({ me }: { readonly me: Team }) {
 }
 
 export function ConnectionRequestModal({ teamId, onClose, helpRequestId, initial }: Props) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const them = teamId ? findTeam(state, teamId) : undefined
   return (
     <Modal open={Boolean(them)} onClose={onClose} title={them ? `Request a connection with ${them.name}` : ''} size="lg">
@@ -70,7 +69,7 @@ export function ConnectionRequestModal({ teamId, onClose, helpRequestId, initial
 }
 
 function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { readonly initial?: InitialRequest; readonly me: Team; readonly them: Team; readonly helpRequestId?: string; readonly onClose: () => void; readonly onSubmit: (c: Connection) => void }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const [form, setForm] = useState({
     topic: (initial?.topic ?? defaultTopic(me, them)) as string,
     goal: initial?.goal ?? '',
@@ -126,9 +125,9 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
     return (
       <div className="py-4 text-center">
         <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-ok-soft text-ok"><Icon name="check" className="size-6" /></span>
-        <p className="font-display text-xl font-medium">{copy('Request saved in your demo dashboard', 'Request sent')}</p>
+        <p className="font-display text-xl font-medium">{'Request sent'}</p>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
-          It now appears under <strong className="text-ink">Requests</strong> as pending, with a conversation request alongside. It expires in 14 days if unanswered. {IS_LIVE ? `${them.name} can accept or decline it. Every adult on both teams can see the conversation.` : <>This is a prototype: no message was sent to {them.name} or anyone else. Switch accounts to answer it as them.</>}
+          It now appears under <strong className="text-ink">Requests</strong> as pending, with a conversation request alongside. It expires in 14 days if unanswered. {them.name} can accept or decline it. Every adult on both teams can see the conversation.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <ButtonLink to="/dashboard?tab=requests" onClick={onClose}>View in dashboard</ButtonLink>
@@ -143,7 +142,7 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
       <div className="flex items-center gap-3 rounded-xl border border-line p-3">
         <TeamMonogram name={them.name} className="size-10 text-sm" />
         <div className="min-w-0 text-sm">
-          <p className="font-medium text-ink">{them.name} <span className="font-normal text-muted">· {them.kind === 'demo' ? 'Demo team' : them.kind === 'founding' ? 'Founding team' : 'Verified team'}</span></p>
+          <p className="font-medium text-ink">{them.name} <span className="font-normal text-muted">· {them.kind === 'founding' ? 'Founding team' : 'Verified team'}</span></p>
           <p className="text-muted">{locationLabel(them)} · {them.languages.join(', ')} · {diff === 0 ? 'same time zone' : `${formatHours(diff)} from you`}</p>
         </div>
       </div>
@@ -207,7 +206,7 @@ function RequestForm({ me, them, helpRequestId, initial, onClose, onSubmit }: { 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
         <Link to={`/messages/new/${them.id}`} onClick={onClose} className="mr-auto text-sm font-medium link">Just send a message instead</Link>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" disabled={!check.ok}>{copy('Send demo request', 'Send request')}</Button>
+        <Button type="submit" disabled={!check.ok}>{'Send request'}</Button>
       </div>
     </form>
   )

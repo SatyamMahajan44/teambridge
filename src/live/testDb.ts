@@ -1,5 +1,8 @@
 import { PGlite } from '@electric-sql/pglite'
 import initMigration from '../../supabase/migrations/20261123000000_init.sql?raw'
+import seasonMigration from '../../supabase/migrations/20261125000000_season.sql?raw'
+import retentionMigration from '../../supabase/migrations/20261125000100_retention.sql?raw'
+import { SITE } from '../config/site'
 import type { SyncOp } from './diff'
 import type { Backend } from './sync'
 
@@ -22,7 +25,7 @@ const SUPABASE_STUBS = `
 `
 
 /** Applied in order, exactly as `supabase db push` would. */
-const MIGRATIONS: readonly string[] = [initMigration]
+const MIGRATIONS: readonly string[] = [initMigration, seasonMigration, retentionMigration]
 
 export type Row = Record<string, unknown>
 
@@ -59,7 +62,7 @@ export async function createTestDb(): Promise<TestDb> {
   const user = async (name: string, role: 'coach' | 'mentor' = 'coach'): Promise<string> => {
     const id = uuid()
     await admin('insert into auth.users (id, email) values ($1, $2)', [id, `${name}@example.org`])
-    await as(id, `insert into public.profiles (id, display_name, role_kind, adult_attested, ypp_attested, policies_version) values ($1, $2, $3, true, true, 'test')`, [id, name, role])
+    await as(id, `insert into public.profiles (id, display_name, role_kind, adult_attested, ypp_attested, policies_version) values ($1, $2, $3, true, true, $4)`, [id, name, role, SITE.policyVersion])
     return id
   }
 

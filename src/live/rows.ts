@@ -7,13 +7,13 @@ import type { Connection, ConnectionTask, Conversation, HelpRequest, HelpRespons
  */
 export type Row = Record<string, unknown>
 
-const str = (v: unknown): string => (typeof v === 'string' ? v : '')
-const optStr = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
-const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
+export const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+export const optStr = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
+export const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
 /** Timestamps arrive as ISO strings from the Supabase API (and as Date objects from a direct Postgres driver). */
-const optIso = (v: unknown): string | undefined => (typeof v === 'string' || v instanceof Date ? new Date(v).toISOString() : undefined)
-const iso = (v: unknown): string => optIso(v) ?? new Date(0).toISOString()
-const undef = <T>(v: T | undefined): T | null => (v === undefined ? null : v)
+export const optIso = (v: unknown): string | undefined => (typeof v === 'string' || v instanceof Date ? new Date(v).toISOString() : undefined)
+export const iso = (v: unknown): string => optIso(v) ?? new Date(0).toISOString()
+export const undef = <T>(v: T | undefined): T | null => (v === undefined ? null : v)
 
 // ───────────────────────── Teams ─────────────────────────
 
@@ -239,7 +239,7 @@ export function messageFromRow(r: Row): Message {
   }
 }
 
-/** The database stamps the author, role and time. Simulated replies never exist in live mode. */
+/** The database stamps the author, role and time. */
 export function messageToRow(m: Message): Row {
   const system = m.kind === 'system' || m.senderTeamId === 'system'
   return { id: m.id, conversation_id: m.conversationId, sender_team_id: system ? null : m.senderTeamId, body: m.body, kind: system ? 'system' : 'text', attachments: undef(m.attachments) }

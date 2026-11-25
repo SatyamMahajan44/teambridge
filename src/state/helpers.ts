@@ -1,5 +1,5 @@
 import { prefsFor } from './selectors'
-import type { AppNotification, Connection, ConnectionStatus, Conversation, DemoState, Message, NotificationKind } from '../types'
+import type { AppNotification, Connection, ConnectionStatus, Conversation, AppState, Message, NotificationKind } from '../types'
 import { conversationId } from './selectors'
 
 export const DAY_MS = 86_400_000
@@ -30,15 +30,15 @@ export interface NotifyInput {
 }
 
 /** Adds an in-app notification unless the recipient switched that category off. */
-export function withNotification(state: DemoState, n: NotifyInput): DemoState {
+export function withNotification(state: AppState, n: NotifyInput): AppState {
   if (prefsFor(state, n.teamId).notifications[PREF_KEY[n.kind]] === false) return state
   const item: AppNotification = { id: `nt-${state.notifications.length + 1}`, teamId: n.teamId, kind: n.kind, title: n.title, body: n.body, href: n.href, createdAt: n.at }
   return { ...state, notifications: [...state.notifications, item] }
 }
 
-export const teamName = (s: DemoState, id: string): string => s.teams.find((t) => t.id === id)?.name ?? 'A team'
+export const teamName = (s: AppState, id: string): string => s.teams.find((t) => t.id === id)?.name ?? 'A team'
 
-export function updateConnection(state: DemoState, id: string, update: (c: Connection) => Connection): DemoState {
+export function updateConnection(state: AppState, id: string, update: (c: Connection) => Connection): AppState {
   return { ...state, connections: state.connections.map((c) => (c.id === id ? update(c) : c)) }
 }
 
@@ -46,17 +46,17 @@ export function setStatus(c: Connection, status: ConnectionStatus, at: string, b
   return { ...c, status, history: [...c.history, { id: `h-${c.history.length + 1}`, at, status, byTeamId, note }] }
 }
 
-export function updateConversation(state: DemoState, id: string, update: (c: Conversation) => Conversation): DemoState {
+export function updateConversation(state: AppState, id: string, update: (c: Conversation) => Conversation): AppState {
   return { ...state, conversations: state.conversations.map((c) => (c.id === id ? update(c) : c)) }
 }
 
-export function systemMessage(state: DemoState, convId: string, body: string, at: string): DemoState {
+export function systemMessage(state: AppState, convId: string, body: string, at: string): AppState {
   const message: Message = { id: `sys-${convId}-${at}-${state.messages.length + 1}`, conversationId: convId, senderTeamId: 'system', body, createdAt: at, kind: 'system' }
   return { ...state, messages: [...state.messages, message] }
 }
 
 /** Opens (or reopens) the single conversation between two teams. Never overrides an active one. */
-export function ensureConversation(state: DemoState, a: string, b: string, status: Conversation['status'], requestedBy: string, at: string, connectionId?: string): DemoState {
+export function ensureConversation(state: AppState, a: string, b: string, status: Conversation['status'], requestedBy: string, at: string, connectionId?: string): AppState {
   const id = conversationId(a, b)
   const existing = state.conversations.find((c) => c.id === id)
   if (!existing) {
@@ -67,12 +67,12 @@ export function ensureConversation(state: DemoState, a: string, b: string, statu
   return updateConversation(state, id, (c) => ({ ...c, status, requestedBy, connectionId: connectionId ?? c.connectionId }))
 }
 
-export function hasOpenConnection(state: DemoState, a: string, b: string): boolean {
+export function hasOpenConnection(state: AppState, a: string, b: string): boolean {
   return state.connections.some((c) => ['pending', 'active', 'paused'].includes(c.status) && ((c.fromTeamId === a && c.toTeamId === b) || (c.fromTeamId === b && c.toTeamId === a)))
 }
 
 /** A conversation that began as a request returns to "declined" when its connection ends without being accepted. */
-export function closeRequestConversation(state: DemoState, a: string, b: string): DemoState {
+export function closeRequestConversation(state: AppState, a: string, b: string): AppState {
   const id = conversationId(a, b)
   const convo = state.conversations.find((c) => c.id === id)
   if (!convo || convo.status !== 'request' || hasOpenConnection(state, a, b)) return state

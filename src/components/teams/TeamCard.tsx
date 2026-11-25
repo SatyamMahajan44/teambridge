@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
 import type { MatchResult } from '../../lib/matching'
 import { topReasons } from '../../lib/matching'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { canRequest, conversationBetween, listFor, openConnectionWith } from '../../state/selectors'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { Button } from '../ui/Button'
 import { Tag } from '../ui/Chips'
 import { OverlapStrip } from './OverlapStrip'
 import { Icon } from '../ui/Icon'
-import { DemoLabel } from '../ui/Layout'
+import { TeamBadge } from '../ui/Layout'
 import { useToast } from '../ui/Toast'
 import { zoneCity } from '../ui/Times'
 import { CapacityPill, MatchReasons, SkillTags, availabilityLabel, locationLabel, programmingLabel } from './TeamBits'
@@ -20,7 +20,7 @@ interface TeamCardProps {
 }
 
 export function SaveTeamButton({ teamId, size = 'sm' }: { readonly teamId: string; readonly size?: 'sm' | 'md' }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const saved = listFor(state.savedTeams, state.activeTeamId).includes(teamId)
   return (
@@ -40,7 +40,7 @@ export function SaveTeamButton({ teamId, size = 'sm' }: { readonly teamId: strin
 }
 
 export function RequestButton({ teamId, onRequest, size = 'sm', variant = 'primary' }: { readonly teamId: string; readonly onRequest: (id: string) => void; readonly size?: 'sm' | 'md'; readonly variant?: 'primary' | 'secondary' }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const existing = openConnectionWith(state, teamId)
   if (existing) {
     return (
@@ -63,7 +63,7 @@ export function RequestButton({ teamId, onRequest, size = 'sm', variant = 'prima
 
 /** Opens the existing conversation with a team, or starts a conversation request. */
 export function MessageLink({ teamId, size = 'sm' }: { readonly teamId: string; readonly size?: 'sm' | 'md' }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const convo = conversationBetween(state, me.id, teamId)
   const to = convo && convo.status !== 'declined' ? `/messages/${convo.id}` : `/messages/new/${teamId}`
   return (
@@ -75,7 +75,7 @@ export function MessageLink({ teamId, size = 'sm' }: { readonly teamId: string; 
 
 export function TeamCard({ match, onRequest, reasonLimit = 4 }: TeamCardProps) {
   const { team } = match
-  const { me } = useDemo()
+  const { me } = useAppState()
   return (
     <article className="group flex flex-col rounded-2xl border border-line bg-card p-5 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-lift">
       <div className="flex items-start gap-3">
@@ -87,10 +87,10 @@ export function TeamCard({ match, onRequest, reasonLimit = 4 }: TeamCardProps) {
                 {team.name}
               </Link>
             </h3>
-            <DemoLabel kind={team.kind} />
+            <TeamBadge kind={team.kind} verification={team.verification} />
           </div>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
-            {team.number ? <span>{team.kind === 'demo' ? 'Demo ' : ''}#{team.number}</span> : <span>Team # not listed</span>}
+            {team.number ? <span>#{team.number}</span> : <span>Team # not listed</span>}
             <span aria-hidden="true">·</span>
             <Icon name="pin" className="size-3.5" />
             {locationLabel(team)}

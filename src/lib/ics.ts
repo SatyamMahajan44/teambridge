@@ -52,13 +52,13 @@ export function foldLine(line: string): string {
 }
 
 export function buildIcs(events: readonly IcsEvent[], now: Date = new Date()): string {
-  const lines: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TeamBridge prototype//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  const lines: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TeamBridge//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
   for (const e of events) {
     const start = new Date(e.startsAt)
     const end = new Date(start.getTime() + e.durationMinutes * 60_000)
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${singleLine(e.uid)}@teambridge.prototype`,
+      `UID:${singleLine(e.uid)}@teambridge.app`,
       `DTSTAMP:${icsDate(now)}`,
       `DTSTART:${icsDate(start)}`,
       `DTEND:${icsDate(end)}`,

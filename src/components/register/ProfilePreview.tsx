@@ -4,10 +4,10 @@ import { timeZoneLabel } from '../../data/places'
 import { describeWindows } from '../../lib/availability'
 import { zoneOffsetLabel } from '../../lib/time'
 import type { Team } from '../../types'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { CapacityPill, SkillTags, experienceLabel, locationLabel, programmingLabel, seasonsLabel } from '../teams/TeamBits'
 import { Icon } from '../ui/Icon'
-import { DemoLabel } from '../ui/Layout'
+import { TeamBadge } from '../ui/Layout'
 
 function Row({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
@@ -27,7 +27,7 @@ export function ProfilePreview({ team, showPrivate = false }: { readonly team: T
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-display text-xl font-medium">{team.name || 'Your team name'}</p>
-            <DemoLabel kind={team.kind} />
+            <TeamBadge kind={team.kind} verification={team.verification} />
           </div>
           <p className="text-sm text-muted">
             {team.number ? `Team #${team.number}` : 'Team number not listed'} · {team.city ? locationLabel(team) : 'Location not set'}

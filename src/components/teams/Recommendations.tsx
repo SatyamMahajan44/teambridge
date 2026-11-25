@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { SUBREGIONS, countryName, subregionOf } from '../../data/places'
 import { recommend } from '../../lib/matching'
 import type { MatchResult } from '../../lib/matching'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { discoverableTeams } from '../../state/selectors'
 import { EmptyState } from '../ui/Layout'
 import { ConnectionRequestModal } from './ConnectionRequestModal'
@@ -25,7 +25,7 @@ function Group({ title, subtitle, matches, empty, onRequest }: { readonly title:
 }
 
 export function Recommendations() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [requestFor, setRequestFor] = useState<string | null>(null)
   const recs = useMemo(() => recommend(me, discoverableTeams(state)), [me, state])
   const region = subregionOf(me.country)
@@ -36,7 +36,7 @@ export function Recommendations() {
         title="Near you"
         subtitle={`Teams in ${countryName(me.country)}${region ? ` or elsewhere in ${SUBREGIONS[region]}` : ''} who offer something you need.`}
         matches={recs.nearby}
-        empty="No nearby demo teams offer what you need yet — international teams below can still help remotely."
+        empty="No nearby teams offer what you need yet — international teams below can still help remotely."
         onRequest={setRequestFor}
       />
       <Group

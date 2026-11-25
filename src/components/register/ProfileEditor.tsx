@@ -1,10 +1,9 @@
-import { copy } from '../../live/mode'
 import { useRef, useState } from 'react'
 import type { ZodType } from 'zod'
 import { useToast } from '../ui/Toast'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { FieldErrors } from '../../lib/validation'
 import { basicsSchema, contactSchema, helpSchema, lookingSchema, setupSchema, validate } from '../../lib/validation'
 import { draftFromTeam, draftToTeam, schemaInput } from './draft'
@@ -22,7 +21,7 @@ const SECTIONS: readonly { readonly id: string; readonly title: string; readonly
 
 /** Layer A of preferences: the team defaults. Same questions as registration, one source of truth. */
 export function ProfileEditor() {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const [draft, setDraft] = useState<ProfileDraft>(() => draftFromTeam(me))
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -46,7 +45,7 @@ export function ProfileEditor() {
       return
     }
     dispatch({ type: 'updateTeam', team: draftToTeam(draft, me, new Date().toISOString()) })
-    notify('Team defaults saved', copy('Saved in this browser only. Matches and overlap are recalculated from these defaults.', 'Saved for your team. Matches and overlap are recalculated from these defaults.'))
+    notify('Team defaults saved', 'Saved for your team. Matches and overlap are recalculated from these defaults.')
   }
 
   const issues = Object.keys(errors).length

@@ -13,7 +13,7 @@ import { LEVELS } from '../data/options'
 import { allTimeZones } from '../data/places'
 import { newId } from '../lib/id'
 import { formatInZone } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { matchesWords, topicHref } from '../state/season/selectors'
 import type { TopicRequest } from '../state/season/types'
 import { findTeam } from '../state/selectors'
@@ -23,7 +23,7 @@ const ROOT = '/learn/topics'
 const ZONES = allTimeZones()
 
 export function WorkshopTopicsPage() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const [query, setQuery] = useState('')
   const found = state.season.topics.filter((t) => matchesWords(query, [t.title, t.goal, t.difficulty, t.setup, ...t.languages]))
   return <div className="space-y-5">
@@ -43,7 +43,7 @@ export function WorkshopTopicsPage() {
 }
 
 export function CreateWorkshopTopicPage() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const [form, set] = useState({ title: '', goal: '', difficulty: 'beginner' as Difficulty, languages: me.languages.join(', '), times: '', setup: '' })
@@ -78,7 +78,7 @@ export function CreateWorkshopTopicPage() {
 
 export function WorkshopTopicDetailPage() {
   const { id } = useParams()
-  const { state } = useDemo()
+  const { state } = useAppState()
   const topic = state.season.topics.find((t) => t.id === id)
   return topic ? <TopicDetail key={topic.id} topic={topic} /> : <EmptyState title="Topic request unavailable" action={<ButtonLink to={ROOT}>Workshop topics</ButtonLink>} />
 }
@@ -90,7 +90,7 @@ function counts(values: string[]) {
 }
 
 function TopicDetail({ topic }: { topic: TopicRequest }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const mine = topic.interest.find((i) => i.teamId === me.id)
   const [editing, setEditing] = useState(false)
@@ -134,7 +134,7 @@ function TopicDetail({ topic }: { topic: TopicRequest }) {
 }
 
 function InterestForm({ topic, onClose }: { topic: TopicRequest; onClose: () => void }) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const existing = topic.interest.find((i) => i.teamId === me.id)
   const [form, set] = useState({ language: existing?.language ?? me.languages[0] ?? 'English', timeZone: existing?.timeZone ?? me.timeZone, times: existing?.times ?? '', host: existing?.host ?? false })

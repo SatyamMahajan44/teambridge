@@ -6,8 +6,7 @@ import type {
   Connection,
   ConnectionTask,
   Conversation,
-  DemoState,
-  DigestDelivery,
+  AppState,
   HelpRequest,
   HelpResponse,
   HelpStatus,
@@ -22,7 +21,7 @@ import type {
 } from '../types'
 
 export type WorkspaceAction =
-  | { type: 'reset'; state: DemoState }
+  | { type: 'reset'; state: AppState }
   | { type: 'tick'; now: string }
   | { type: 'switchAccount'; teamId: string }
   | { type: 'setOrganizer'; active: boolean }
@@ -44,7 +43,6 @@ export type WorkspaceAction =
   | { type: 'completeAnnualReview'; teamId: string; at: string }
   | { type: 'markNotificationRead'; id: string; at: string }
   | { type: 'markAllNotificationsRead'; teamId: string; at: string }
-  | { type: 'recordDigestDelivery'; delivery: DigestDelivery }
 
 export type ConnectionAction =
   | { type: 'requestConnection'; connection: Connection }
@@ -70,7 +68,6 @@ export type MessagingAction =
   | { type: 'startConversation'; conversation: Conversation; message: Message }
   | { type: 'respondConversation'; id: string; accept: boolean; byTeamId: string; at: string }
   | { type: 'sendMessage'; message: Message }
-  | { type: 'simulateReply'; message: Message }
   | { type: 'markRead'; conversationId: string; teamId: string; at: string }
   | { type: 'toggleMute'; conversationId: string; teamId: string }
 

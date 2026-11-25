@@ -1,13 +1,14 @@
 import { ButtonLink } from '../../components/ui/Button'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
-import { EmptyState } from '../../components/ui/Layout'
 
 const POINTS: readonly { readonly icon: IconName; readonly title: string; readonly body: string }[] = [
   { icon: 'search', title: 'Find the right team', body: 'Match on skills such as Java, Blocks, CAD, engineering portfolio and outreach, shared languages and real overlapping availability across time zones.' },
   { icon: 'message', title: 'Team-to-team, never one-to-one', body: 'Conversations are between teams and visible to every adult on both teams. There are no private messages between adults and students.' },
   { icon: 'shield', title: 'Verified teams only', body: 'A moderator checks each new team before it appears in the directory or can contact anyone. Every profile and message can be reported.' },
   { icon: 'book', title: 'Ask the community', body: 'Post a structured question on the Help Board and get answers from experienced teams, with solutions you can publish for others.' },
+  { icon: 'users', title: 'Review designs and build together', body: 'Ask other teams to review a design decision, join a small Build Circle that meets regularly, and credit the ideas you tried.' },
+  { icon: 'calendar', title: 'Learn through the season', body: 'Plan your season with FTC starter milestones, request workshop topics, and join workshops hosted by other teams.' },
 ]
 
 /** Public home page in live mode, for visitors who are not signed in. */
@@ -53,10 +54,6 @@ export function LandingPage() {
       </section>
     </div>
   )
-}
-
-export function NotOpenYet() {
-  return <EmptyState icon="compass" title="Not open yet" body="Design reviews, Build Circles, team journeys, workshops and email digests are coming in a later release." action={<ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>} />
 }
 
 export function LiveLoading({ label = 'Loading TeamBridge' }: { readonly label?: string }) {

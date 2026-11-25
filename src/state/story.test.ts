@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { loadState, saveState } from '../data/storage'
-import { createSeedState } from '../data/seed'
-import { UFORCE, UFORCE_ID } from '../data/teams'
+import { createSeedState } from '../test/fixtures/seed'
+import { UFORCE, UFORCE_ID } from '../test/fixtures/teams'
 import { applyFilters, applyIntentFilters } from './storyHelpers'
 import { recommend, rankTeams } from '../lib/matching'
 import { baseForSearch, parseSearch } from '../lib/nlSearch'
@@ -11,20 +10,18 @@ import { attentionFor } from './attention'
 import { buildDigest } from './digest'
 import { connectionsFor, conversationId, discoverableTeams, findEvent, messagesIn, notificationsFor, registrationFor, unreadCount, upcomingConfirmedMeetings } from './selectors'
 import { ROOKIE_ID, connection, hours, meeting, message, NOW, ownerOf, rookieTeam, run, seed } from './testUtils'
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 
 /**
  * The presentation journey, driven through the same reducer and selectors the UI uses.
- * Every numbered step corresponds to a step in the demo walkthrough.
+ * Every numbered step is one step of a team's first weeks on TeamBridge.
  */
-describe('end-to-end demonstration story', () => {
-  const store = new Map<string, string>()
-  const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+describe('end-to-end team story', () => {
   const convo = conversationId(ROOKIE_ID, UFORCE_ID)
 
   it('runs from registration to reset', () => {
     // 1. A rookie team registers and saves preferences.
-    let s: DemoState = run(seed(), { type: 'registerTeam', team: rookieTeam(), owner: ownerOf(ROOKIE_ID) })
+    let s: AppState = run(seed(), { type: 'registerTeam', team: rookieTeam(), owner: ownerOf(ROOKIE_ID) })
     const prefs = { notifications: { requests: true, messages: true, meetings: true, events: true, helpBoard: true }, digest: { enabled: true, frequency: 'daily' as const, deliveryTime: '08:30', timeZone: 'Asia/Dubai', recipientEmail: 'rookie@example.org', categories: ['requests' as const, 'messages' as const, 'mentorship' as const, 'workshops' as const, 'changes' as const] }, display: { timeFormat: '24h' as const, compactLists: false } }
     s = run(s, { type: 'savePrefs', teamId: ROOKIE_ID, prefs })
     expect(s.prefs[ROOKIE_ID].digest.frequency).toBe('daily')
@@ -98,14 +95,8 @@ describe('end-to-end demonstration story', () => {
     s = run(s, { type: 'resolveHelp', requestId: 'hr-story', responseId: 'resp-story', summary: 'The OpMode needed the @Autonomous annotation before it appeared in the list.', publish: true })
     expect(s.helpRequests.find((r) => r.id === 'hr-story')).toMatchObject({ status: 'resolved', solutionPublished: true })
 
-    // 13. Refreshing retains the state.
-    expect(saveState(s, storage)).toBe(true)
-    const reloaded = loadState(storage, NOW)
-    expect(reloaded).toEqual(s)
-    expect(reloaded.teams.some((t) => t.id === ROOKIE_ID)).toBe(true)
-
-    // 14. Reset restores the starting scenario.
-    const reset = run(reloaded, { type: 'reset', state: createSeedState(NOW) })
+    // 13. A reload replaces the state with what the server returned.
+    const reset = run(s, { type: 'reset', state: createSeedState(NOW) })
     expect(reset).toEqual(createSeedState(NOW))
     expect(reset.teams.some((t) => t.id === ROOKIE_ID)).toBe(false)
     expect(reset.activeTeamId).toBe(UFORCE.id)

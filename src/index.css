@@ -24,7 +24,7 @@
   /* Selected / emphasised surfaces: dark in light mode, light in dark mode. */
   --color-inverse: #18191c;
   --color-on-inverse: #ffffff;
-  /* Product chrome (prototype bar, toasts, code): dark in both themes. */
+  /* Product chrome (top bar, toasts, code): dark in both themes. */
   --color-chrome: #18191c;
 
   --color-ok: #2f6f4e;

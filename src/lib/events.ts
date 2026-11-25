@@ -8,7 +8,7 @@ export const isUpcomingEvent = (e: Pick<CommunityEvent, 'startsAt' | 'durationMi
 export const placesNeeded = (e: Pick<CommunityEvent, 'capacityUnit'>, r: Pick<Registration, 'participants'>): number =>
   e.capacityUnit === 'people' ? Math.max(1, r.participants ?? 1) : 1
 
-/** Places used: fictional base attendance plus registrations made in this browser. */
+/** Places used: other teams' attendance (counted by the server) plus the registrations the viewer can see. */
 export function placesTaken(e: CommunityEvent, registrations: readonly Registration[]): number {
   return (
     e.baseAttendees +

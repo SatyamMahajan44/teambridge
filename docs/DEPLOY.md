@@ -1,28 +1,24 @@
 # Deploying TeamBridge
 
-TeamBridge builds in one of two modes:
+TeamBridge runs on **Supabase** (database, sign-in and row-level security) and is served by **Vercel**. A production build needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; without them `bun run build` stops with an error rather than shipping a site that cannot work. Allow about 45 minutes the first time.
 
-| Mode | When | What it is |
-| --- | --- | --- |
-| **Live** | `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time | Real accounts, real teams and real messages, stored in Supabase and protected by row-level security. |
-| **Demo** | Those variables are missing | The self-contained interactive demo with fictional teams. Nothing leaves the visitor's browser. |
-
-This guide sets up **live mode on Vercel with Supabase**. Allow about 45 minutes the first time.
-
-## What live mode includes
+## What TeamBridge includes
 
 - Sign-in by emailed one-time link, for adults (18+) only: coaches and adult mentors. Students take part through their team.
-- Profile setup with 18+, youth protection and policy confirmations.
+- Profile setup with 18+, youth protection and policy confirmations. When the policies change, everyone accepts the new version before continuing.
 - Team registration. New teams stay **pending** until a moderator verifies them, then appear in the directory and can contact other teams.
-- Joining a team by invite code; member removal; ownership transfer; account deletion.
-- Discover (directory, filters, matching, availability overlap), connection requests, meetings, team-to-team messages readable by every adult on both teams, Help Board, reports, blocks, and a moderation area for verification and reports.
+- Joining a team by invite code; member removal; ownership transfer; downloading your data; account deletion.
+- Discover (directory, filters, matching, availability overlap), connection requests, meetings, team-to-team messages readable by every adult on both teams, Help Board, reports and blocks.
+- **Collaborate:** design reviews (public or private, with invited reviewers, structured feedback, test results and live review sessions), Build Circles (applications, invitations, discussion, resources, actions and meeting times), and follow-ups that credit the original idea.
+- **Learn:** team journeys with FTC starter milestones, workshop topic requests, team-hosted workshops and external event listings (moderator review, capacity, waitlist, joining details shown only to registered teams), and an in-app summary page.
+- A moderation area for team verification, workshop and event review, and reports.
 
-Not in the first live release (shown as "Not open yet"): Design Reviews, Build Circles, Team Journey, workshops and events, and email digests.
+Notifications are shown inside the app. The only emails TeamBridge sends are sign-in links.
 
 ## 1. Create the Supabase project
 
 1. Create a free account at supabase.com and a new project. Choose the region closest to most teams, and save the database password in your password manager.
-2. In **SQL Editor**, open a new query, paste the whole of `supabase/migrations/20261123000000_init.sql`, and run it once. (With the Supabase CLI you can run `supabase db push` instead.)
+2. In **SQL Editor**, run each file in `supabase/migrations/` once, in order: `20261123000000_init.sql`, `20261125000000_season.sql`, then `20261125000100_retention.sql`. Paste the whole file into a new query each time. (With the Supabase CLI you can run `supabase db push` instead.)
 3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key. Never copy the `service_role` key into the website or Vercel.
 
 ## 2. Configure sign-in
@@ -37,7 +33,7 @@ In **Authentication**:
 
 ## 3. Add the first moderator
 
-Sign in once on the deployed site (step 4) with the moderator's email so the account exists. Then, in the SQL Editor:
+Sign in once on the deployed site (step 5) with the moderator's email so the account exists. Then, in the SQL Editor:
 
 ```sql
 insert into public.moderators (user_id)
@@ -52,7 +48,17 @@ update public.teams set verification = 'verified' where id = 'team-id';
 
 Before verifying a team, check its number against FIRST's public team listings and confirm with the coach, by email, that they registered it.
 
-## 4. Deploy on Vercel
+## 4. Schedule the retention clean-up
+
+The Privacy Policy promises that closed teams are deleted after 12 months, closed reports after 2 years, and expired invites removed. In **Integrations → Cron**, enable Cron and add a job that runs daily (for example `0 3 * * *`) with the SQL:
+
+```sql
+select private.purge_expired_data();
+```
+
+Users can never call this function; only the database owner and the scheduler can.
+
+## 5. Deploy on Vercel
 
 1. Put this folder in a GitHub repository (do not commit `.env` files) and import it at vercel.com → **Add New → Project**.
 2. Vercel reads `vercel.json`: Vite, `bun install --frozen-lockfile`, `bun run build`, output `dist`.
@@ -67,33 +73,35 @@ The anon key is designed to be public. Every table has row-level security, and t
 
 **Recommended hardening:** in `vercel.json`, replace both `*.supabase.co` entries in `connect-src` with your exact project host (for example `https://abcd1234.supabase.co wss://abcd1234.supabase.co`), so the page can only talk to your own project. Then update the matching line in `src/lib/deployConfig.test.ts`.
 
-## 5. Check before inviting teams
+## 6. Check before inviting teams
 
 - [ ] Sign in with a new email, complete the profile and register a test team. It shows "waiting for verification" and is not in the directory for others.
 - [ ] As the moderator, verify it. Register a second team with another email, verify it, and send a connection request between them.
 - [ ] Accept, message both ways, and confirm a second adult invited to one team can read the conversation.
 - [ ] Report a message, then check the moderator sees that message and nothing else from the conversation.
+- [ ] Create a public design review on one team and leave feedback from the other; create a private one and check the second team cannot see it until invited.
+- [ ] Create a Build Circle, apply from the second team, accept, post and propose a meeting time.
+- [ ] Propose a workshop, approve it as the moderator, register from the other team and check the joining link appears only after registering.
+- [ ] Download your data (Team settings → Your account) and open the file.
 - [ ] Block, unblock, delete a test account.
 - [ ] Open the site on a phone.
 - [ ] Remove the test teams (Moderation → Suspend, or `delete from public.teams where id = '...'` in the SQL Editor).
 
-## Decisions only you can make
+## Before you invite teams
 
-These are not settled by the code:
-
-1. **Who operates TeamBridge** (a person, a school or an organisation) and a monitored contact email. Set `operatorName` and `operatorContactEmail` in `src/config/site.ts`; the Safety and Privacy pages show them.
-2. **Legal review** of the Privacy Policy, Code of Conduct and Safety page, including which data-protection laws apply where your users are (for example GDPR, UK GDPR, COPPA, UAE PDPL), and how long messages and reports are kept.
+1. **Operator and contact (optional but recommended).** Set `operatorName` and `operatorContactEmail` in `src/config/site.ts`. Until you do, the policies name UFORCE as the operator and send people to the in-app Report button. A monitored address makes privacy requests and urgent safety concerns easier to handle.
+2. **Review the policies.** The Privacy Policy is written to the GDPR standard (which also covers UAE PDPL). Have someone qualified read it, and the Terms of Use, against where your users are. If you change any policy text, update `policyVersion` and `policyEffectiveDate` in `src/config/site.ts`; everyone is then asked to accept the new version.
 3. **Moderators**: who they are, how they are screened, and how quickly reports are answered.
-4. **Student accounts**. The first release is adults only on purpose: it removes any private adult–student channel. Adding students later needs parental consent and a review of the youth protection rules first.
-5. **Name and domain**: "TeamBridge" is a working name that has not been checked.
+4. **Student accounts** stay off on purpose: adults only removes any private adult–student channel. Adding students later needs parental consent and a review of the youth protection rules first.
+5. **Social previews**: once the domain is final, add `og:url` and `og:image` to `index.html` with absolute URLs.
 
 ## Running locally
 
+Create `.env.local` (it is ignored by git) with the two `VITE_SUPABASE_*` values from `.env.example`, add `http://localhost:5173` to the Supabase redirect URLs, then:
+
 ```bash
 bun install
-bun run dev          # demo mode
+bun run dev
 ```
 
-For live mode locally, create `.env.local` (it is ignored by git) with the two `VITE_SUPABASE_*` values and add `http://localhost:5173` to the Supabase redirect URLs.
-
-`bun run check` runs the type check, lint and all tests, including the row-level security tests. Those load the real migration into an in-memory Postgres (PGlite), so they need no Supabase account.
+`bun run check` runs the type check, lint and all tests, including the row-level security tests. Those load the real migrations into an in-memory Postgres (PGlite), so they need no Supabase account.

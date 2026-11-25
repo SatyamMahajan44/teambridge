@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { buildDigest } from '../../state/digest'
 import { attentionFor } from '../../state/attention'
 import type { AttentionItem } from '../../state/attention'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { connectionsFor, findTeam, partnerId, totalUnread, upcomingConfirmedMeetings } from '../../state/selectors'
 import { formatInZone, relativeTime } from '../../lib/time'
 import { isUpcomingEvent } from '../../lib/events'
@@ -50,7 +50,7 @@ function Stat({ label, value, to, lead = false }: StatProps) {
 }
 
 export function Overview() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const now = useMemo(() => new Date(), [])
   const attention = useMemo(() => attentionFor(state, me.id, now), [state, me.id, now])
   const conns = connectionsFor(state, me.id)
@@ -63,7 +63,6 @@ export function Overview() {
 
   return (
     <div className="space-y-10">
-      {me.placeholderProfile && <Notice tone="accent">UFORCE skills, availability and capacity are placeholders for this demo. Edit them under Preferences before presenting.</Notice>}
       {stale !== undefined && stale > 90 && <Notice icon="clock" tone="accent">Your availability was last confirmed {stale} days ago. <Link to="/settings?tab=availability" className="font-medium underline">Re-confirm it</Link> so matches stay accurate.</Notice>}
 
       <section aria-labelledby="overview-h">
@@ -116,7 +115,7 @@ export function Overview() {
         </section>
 
         <section aria-labelledby="digest-h">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 id="digest-h" className="text-xl font-medium">Digest preview</h2><Link to="/digest" className="text-sm font-medium link">Full digest</Link></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 id="digest-h" className="text-xl font-medium">Summary</h2><Link to="/digest" className="text-sm font-medium link">Full summary</Link></div>
           <div className="rounded-2xl border border-line bg-card px-4 py-2 shadow-card">
             {digestItems.length === 0 ? <p className="py-3 text-sm text-muted">Nothing to report yet.</p> : <ul className="divide-y divide-line">{digestItems.map((i) => <DigestItemRow key={i.id} item={i} />)}</ul>}
           </div>

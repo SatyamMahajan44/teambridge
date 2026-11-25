@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { TeamMonogram } from '../../components/layout/AccountSwitcher'
+import { TeamMonogram } from '../../components/ui/TeamMonogram'
 import { Icon } from '../../components/ui/Icon'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { findTeam } from '../../state/selectors'
 import { useLiveSession } from '../LiveProvider'
 
 /** Signed-in account menu: switch between your own teams, moderation for moderators, sign out. */
 export function LiveAccountMenu() {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const live = useLiveSession()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -26,7 +26,7 @@ export function LiveAccountMenu() {
   }, [open])
 
   if (!live || live.phase === 'signed-out' || live.phase === 'loading') {
-    return <Link to="/signin" className="inline-flex h-10 items-center rounded-lg border border-line-strong bg-card px-3 text-sm font-medium hover:border-ink/50">Sign in</Link>
+    return <Link to="/signin" className="inline-flex h-10 items-center rounded-lg border border-line-strong bg-card px-3 text-sm font-medium whitespace-nowrap hover:border-ink/50">Sign in</Link>
   }
 
   const item = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-sand/70'

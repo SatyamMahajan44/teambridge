@@ -51,7 +51,7 @@ export function SignInPage() {
           Accounts are for <strong>coaches and adult mentors (18 or older)</strong>. Students take part through their team: ask your coach to connect you with another team, and meet with adults from your team present.
         </Notice>
         <p className="text-[13px] text-muted">
-          By signing in you agree to the <Link to="/code-of-conduct" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" className="font-medium link">Privacy Policy</Link>. {SITE.disclaimer}
+          By signing in you agree to the <Link to="/terms" className="font-medium link">Terms of Use</Link>, <Link to="/code-of-conduct" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" className="font-medium link">Privacy Policy</Link>. {SITE.disclaimer}
         </p>
       </div>
     </div>

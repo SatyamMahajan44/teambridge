@@ -1,4 +1,3 @@
-import { copy } from '../../live/mode'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -11,7 +10,7 @@ import { applyIntentToFilters, baseForSearch } from '../../lib/nlSearch'
 import { defaultsChange } from '../../lib/filters'
 import type { TeamFilters } from '../../lib/filters'
 import { skillLabel } from '../../data/options'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { useTemporarySearch } from '../../state/SearchProvider'
 import { useToast } from '../ui/Toast'
 import { Modal } from '../ui/Modal'
@@ -24,11 +23,11 @@ const EXAMPLES: readonly string[] = [
 ]
 
 /**
- * Transparent local search helper. It turns a sentence into visible filters over the demonstration
+ * Transparent local search helper. It turns a sentence into visible filters over the team
  * records and says what it understood. It is not a chatbot and does not answer questions about FTC.
  */
 export function SearchAssistant({ resultCount }: { readonly resultCount: number }) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const { state, defaults, setState } = useTemporarySearch(me)
@@ -100,7 +99,7 @@ export function SearchAssistant({ resultCount }: { readonly resultCount: number 
           )}
 
           {noMatch && (
-            <div className="mt-3"><Notice icon="info" tone="accent">{copy('No demonstration team matches all of these filters.', 'No team matches all of these filters.')} Remove a filter, try <strong>Explore beyond my preferences</strong>, or ask on the Help Board for asynchronous help.</Notice></div>
+            <div className="mt-3"><Notice icon="info" tone="accent">{'No team matches all of these filters.'} Remove a filter, try <strong>Explore beyond my preferences</strong>, or ask on the Help Board for asynchronous help.</Notice></div>
           )}
         </div>
       </div>

@@ -181,7 +181,7 @@ export function StepContact({ draft, update, errors }: StepProps) {
         label={<>Our coach or adult team lead has read and accepts the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link> for our team.</>}
         description="This includes keeping adult–student contact in team channels with another adult able to see it."
       />
-      <Notice icon="lock">TeamBridge does not ask for home addresses, birth dates, private phone numbers, or student names. In this prototype, nothing you enter leaves your browser.</Notice>
+      <Notice icon="lock">TeamBridge does not ask for home addresses, birth dates, private phone numbers, or student names.</Notice>
       <p className="text-[13px] text-muted">{SITE.disclaimer}</p>
     </div>
   )

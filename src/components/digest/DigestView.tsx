@@ -40,29 +40,3 @@ export function DigestView({ digest, showEmpty = true }: { readonly digest: Dige
   )
 }
 
-/** An email-style rendering of the same digest. Nothing is sent: this is a preview of what a message would contain. */
-export function EmailPreview({ digest, to, from, sentAt }: { readonly digest: Digest; readonly to: string; readonly from: string; readonly sentAt: string }) {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-line-strong bg-card shadow-card" aria-label="Email preview">
-      <div className="border-b border-line bg-sand/60 px-5 py-3 text-[13px] text-ink-soft">
-        <p><span className="text-muted">From:</span> {from}</p>
-        <p><span className="text-muted">To:</span> {to || 'No recipient set'}</p>
-        <p><span className="text-muted">Subject:</span> <strong className="text-ink">{digest.subject}</strong></p>
-        <p><span className="text-muted">Date:</span> {sentAt}</p>
-      </div>
-      <div className="px-5 py-5 text-[15px] text-ink">
-        <p className="mb-4">Your {digest.frequency} summary. “Confirmed” items are agreed by both sides. “Suggestion” items are ideas based on your profile and are not commitments.</p>
-        {digest.sections.filter((s) => s.items.length > 0).map((s) => (
-          <div key={s.category} className="mb-4">
-            <p className="mb-1 font-medium">{s.title}</p>
-            <ul className="list-inside list-disc space-y-1 text-ink-soft">
-              {s.items.map((i) => <li key={i.id}>{i.status === 'recommendation' ? '(Suggestion) ' : i.status === 'confirmed' ? '(Confirmed) ' : ''}{i.text}{i.detail ? ` — ${i.detail}` : ''} <Link to={i.href} className="font-medium link">view</Link></li>)}
-            </ul>
-          </div>
-        ))}
-        {digest.itemCount === 0 && <p className="text-muted">Nothing new this time.</p>}
-        <p className="mt-6 border-t border-line pt-3 text-[13px] text-muted">Prototype preview. No email was sent, no inbox was read, and no real team was contacted.</p>
-      </div>
-    </div>
-  )
-}

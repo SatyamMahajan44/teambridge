@@ -1,11 +1,10 @@
-import { copy } from '../../live/mode'
 import { useMemo, useState } from 'react'
 import { fitsAvailability, overlapBetween, rangeFromNow } from '../../lib/availability'
 import { newId } from '../../lib/id'
 import { addDaysToDate, dateInputValue, formatInZone, timeInputValue, zonedToUtc } from '../../lib/time'
 import type { FieldErrors } from '../../lib/validation'
 import { meetingSchema, validate } from '../../lib/validation'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { Connection, Meeting, Team } from '../../types'
 import { Button } from '../ui/Button'
 import { TextArea, TextField } from '../ui/Field'
@@ -38,7 +37,7 @@ export function MeetingModal(props: Props) {
 }
 
 function MeetingForm({ connection, partner, mode, base, onClose }: Props) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const tomorrow = addDaysToDate(dateInputValue(new Date(), me.timeZone), 1)
   const [form, setForm] = useState({ date: tomorrow, time: '16:00', durationMinutes: base?.durationMinutes ?? 60, link: base?.link ?? '', note: '' })
@@ -63,7 +62,7 @@ function MeetingForm({ connection, partner, mode, base, onClose }: Props) {
     const meeting: Meeting = { id: newId('mtg'), connectionId: connection.id, proposedByTeamId: me.id, startsAt, durationMinutes: r.data.durationMinutes, link: r.data.link || undefined, note: r.data.note || undefined, status: 'proposed', createdAt: now, replaces: mode === 'reschedule' ? base?.id : undefined }
     if (mode === 'counter' && base) dispatch({ type: 'counterMeeting', id: base.id, byTeamId: me.id, meeting, at: now })
     else dispatch({ type: 'proposeMeeting', meeting })
-    notify(copy('Meeting proposed (demo)', 'Meeting proposed'), `Waiting for ${partner.name} to respond. It is not confirmed yet.`)
+    notify('Meeting proposed', `Waiting for ${partner.name} to respond. It is not confirmed yet.`)
     onClose()
   }
 

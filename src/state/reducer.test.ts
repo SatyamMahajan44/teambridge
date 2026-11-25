@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { matchTeam } from '../lib/matching'
-import { UFORCE_ID } from '../data/teams'
-import { loadState, saveState, STORAGE_KEY } from '../data/storage'
-import { createSeedState } from '../data/seed'
+import { UFORCE_ID } from '../test/fixtures/teams'
+import { createSeedState } from '../test/fixtures/seed'
 import { MAX_MESSAGE_LENGTH } from './reducers/messaging'
 import { blockedIds, canRequest, connectionsFor, conversationBetween, conversationId, conversationsFor, isBlockedBetween, lastMessage, messagesIn, meetingsOf, nextMeetingFor, notificationsFor, openConnectionWith, proposalsAwaiting, readByOther, totalUnread, unreadCount, upcomingConfirmedMeetings } from './selectors'
 import { ROOKIE_ID, connection, days, hours, meeting, message, minutes, NOW, ownerOf, rookieTeam, run, seed, withRookie } from './testUtils'
@@ -14,8 +13,8 @@ describe('seed data tells the whole story', () => {
   const s = seed()
 
   it('has international teams, including the hard cases', () => {
-    expect(s.teams.filter((t) => t.kind === 'demo')).toHaveLength(14)
-    expect(s.teams.filter((t) => t.kind === 'demo').every((t) => t.number?.startsWith('D-'))).toBe(true)
+    expect(s.teams.filter((t) => t.kind === 'user')).toHaveLength(14)
+    expect(s.teams.filter((t) => t.kind === 'user').every((t) => t.number?.startsWith('D-'))).toBe(true)
     const uforce = s.teams.find((t) => t.id === UFORCE_ID)!
     const noOverlap = s.teams.filter((t) => t.id !== UFORCE_ID && !matchTeam(uforce, t, NOW).overlap.hasOverlap)
     const noLanguage = s.teams.filter((t) => t.id !== UFORCE_ID && matchTeam(uforce, t, NOW).sharedLanguages.length === 0)
@@ -245,7 +244,7 @@ describe('meeting proposals', () => {
   })
 })
 
-describe('team-to-team messages across demo accounts', () => {
+describe('team-to-team messages', () => {
   it('shows a message sent by one account to the receiving account, as unread, until it is opened', () => {
     const s = seed()
     expect(unreadCount(s, s.conversations.find((c) => c.id === mont)!, UFORCE_ID)).toBe(1)
@@ -266,11 +265,6 @@ describe('team-to-team messages across demo accounts', () => {
     const s = seed()
     const sent = run(s, { type: 'sendMessage', message: message({ id: 'm-y', conversationId: mont, senderTeamId: UFORCE_ID, body: 'Hello', createdAt: hours(1) }) })
     expect(messagesIn(sent, mont).filter((m) => m.createdAt > hours(1))).toHaveLength(0)
-    const simulated = run(sent, { type: 'simulateReply', message: message({ id: 'm-sim', conversationId: mont, senderTeamId: MONT, body: 'Sounds good (simulated)', createdAt: hours(2) }) })
-    expect(messagesIn(simulated, mont).at(-1)?.simulated).toBe(true)
-    expect(messagesIn(simulated, mont).find((m) => m.id === 'm-y')?.simulated).toBeUndefined()
-    const spoof = run(sent, { type: 'sendMessage', message: message({ id: 'm-spoof', conversationId: mont, senderTeamId: MONT, body: 'x', createdAt: hours(3), simulated: true }) })
-    expect(messagesIn(spoof, mont).find((m) => m.id === 'm-spoof')?.simulated).toBeUndefined()
   })
 
   it('rejects empty, oversized and out-of-conversation messages', () => {
@@ -404,10 +398,10 @@ describe('workspace: members, handover and preferences', () => {
     expect(t.capacityUpdatedAt).toBe(hours(1))
   })
 
-  it('registers a team as a new demo account and switches to it; switching reaches registered and fictional demo accounts', () => {
+  it('registers a team, switches to it, and switches only between the person’s own teams', () => {
     const s = withRookie()
     expect(s.activeTeamId).toBe(ROOKIE_ID)
-    expect(s.accountIds).toEqual([UFORCE_ID, ROOKIE_ID])
+    expect(s.accountIds.at(-1)).toBe(ROOKIE_ID)
     expect(s.members.some((m) => m.teamId === ROOKIE_ID && m.role === 'owner')).toBe(true)
     expect(run(s, { type: 'switchAccount', teamId: 'jade-axis' }).activeTeamId).toBe('jade-axis')
     expect(run(s, { type: 'switchAccount', teamId: 'unknown-team' }).activeTeamId).toBe(ROOKIE_ID)
@@ -438,35 +432,7 @@ describe('workspace: members, handover and preferences', () => {
   })
 })
 
-describe('persistence and reset', () => {
-  const memory = () => {
-    const store = new Map<string, string>()
-    return { store, getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
-  }
-
-  it('round-trips state through storage', () => {
-    const storage = memory()
-    const s = run(withRookie(), { type: 'toggleSavedTeam', teamId: 'savanna-circuit' })
-    expect(saveState(s, storage)).toBe(true)
-    expect(loadState(storage, NOW)).toEqual(s)
-  })
-
-  it('falls back to fresh demo data for corrupt, outdated or malformed saved data', () => {
-    const fresh = createSeedState(NOW)
-    for (const raw of ['{not json', 'null', '[]', JSON.stringify({ version: 1 }), JSON.stringify({ ...fresh, version: 99 }), JSON.stringify({ ...fresh, teams: 'oops' }), JSON.stringify({ ...fresh, activeTeamId: 'ghost' }), JSON.stringify({ ...fresh, prefs: null })]) {
-      const storage = memory()
-      storage.store.set(STORAGE_KEY, raw)
-      expect(loadState(storage, NOW)).toEqual(fresh)
-    }
-  })
-
-  it('works when storage is unavailable', () => {
-    expect(loadState(null, NOW)).toEqual(createSeedState(NOW))
-    expect(saveState(seed(), null)).toBe(false)
-    const failing = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => undefined }
-    expect(saveState(seed(), failing)).toBe(false)
-  })
-
+describe('reset', () => {
   it('resets to the starting scenario', () => {
     const changed = run(withRookie(), { type: 'toggleBlock', teamId: MONT, at: hours(1) })
     expect(changed).not.toEqual(createSeedState(NOW))

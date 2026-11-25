@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { UFORCE_ID } from '../data/teams'
-import type { DemoState } from '../types'
+import { UFORCE_ID } from '../test/fixtures/teams'
+import type { AppState } from '../types'
 import { connection, conversationId, message, minutes, runStrict, seed } from '../state/testUtils'
 import { planSync } from './diff'
 
 /** Seed state viewed by a person who belongs to UFORCE only. */
-const live = (): DemoState => ({ ...seed(), accountIds: [UFORCE_ID], activeTeamId: UFORCE_ID })
+const live = (): AppState => ({ ...seed(), viewer: { ...seed().viewer!, isModerator: false, roles: { [UFORCE_ID]: 'owner' } }, accountIds: [UFORCE_ID], activeTeamId: UFORCE_ID })
 const tables = (ops: ReturnType<typeof planSync>) => ops.map((o) => `${o.kind} ${o.table}`)
 
 describe('live sync plan', () => {
@@ -19,14 +19,12 @@ describe('live sync plan', () => {
     expect(planSync(next, next)).toEqual([])
   })
 
-  it('never sends simulated replies or other teams’ records', () => {
+  it('never sends other teams’ records', () => {
     const s = live()
     const convo = s.conversations.find((c) => c.status === 'active' && c.teamIds.includes(UFORCE_ID))!
     const partner = convo.teamIds.find((t) => t !== UFORCE_ID)!
-    const next = runStrict(s, { type: 'simulateReply', message: message({ id: 'sim', conversationId: convo.id, senderTeamId: partner, body: 'fake' }) })
-    expect(planSync(s, next).filter((o) => o.table === 'messages')).toEqual([])
     const otherTeam = s.teams.find((t) => t.id === partner)!
-    const tampered: DemoState = { ...s, teams: s.teams.map((t) => (t.id === partner ? { ...otherTeam, about: 'changed' } : t)) }
+    const tampered: AppState = { ...s, teams: s.teams.map((t) => (t.id === partner ? { ...otherTeam, about: 'changed' } : t)) }
     expect(planSync(s, tampered)).toEqual([])
   })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { UFORCE_ID } from '../data/teams'
+import { UFORCE_ID } from '../test/fixtures/teams'
 import { findDuplicateEvents, placesLeft, placesTaken, waitlistOf } from '../lib/events'
 import type { CommunityEvent } from '../types'
 import { attentionFor } from './attention'

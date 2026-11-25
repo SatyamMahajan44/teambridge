@@ -8,7 +8,7 @@ import { newId } from '../../lib/id'
 import { addDaysToDate, dateInputValue, zonedToUtc, zoneOffsetLabel } from '../../lib/time'
 import type { FieldErrors } from '../../lib/validation'
 import { externalEventSchema, rescheduleSchema, validate, workshopSchema } from '../../lib/validation'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { CommunityEvent, Team } from '../../types'
 import { Button } from '../ui/Button'
 import { ChipGroup } from '../ui/Chips'
@@ -28,9 +28,9 @@ function useZones() {
 type Kind = 'hosted' | 'external'
 
 export function NewEventModal({ open, onClose, initialKind = 'hosted', topic }: { readonly topic?: TopicRequest; readonly open: boolean; readonly onClose: () => void; readonly initialKind?: Kind }) {
-  const { me } = useDemo()
+  const { me } = useAppState()
   return (
-    <Modal open={open} onClose={onClose} title={topic ? 'Propose a workshop for this topic' : 'Add an event'} description={`Submitting as ${me.name}. Every submission goes to a simulated organizer review before it is public.`} size="lg">
+    <Modal open={open} onClose={onClose} title={topic ? 'Propose a workshop for this topic' : 'Add an event'} description={`Submitting as ${me.name}. A TeamBridge moderator reviews every submission before it is public.`} size="lg">
       {open && (topic ? <HostedForm key={me.id + topic.id} me={me} onClose={onClose} topic={topic} /> : <EventFlow key={me.id + initialKind} me={me} initialKind={initialKind} onClose={onClose} />)}
     </Modal>
   )
@@ -60,7 +60,7 @@ const baseState = (me: Team) => ({
 })
 
 function HostedForm({ me, onClose, topic }: { readonly topic?: TopicRequest; readonly me: Team; readonly onClose: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const zones = useZones()
   const [form, setForm] = useState({ ...baseState(me), topic: topic?.title ?? '', description: topic?.goal ?? '', language: topic?.languages[0] ?? baseState(me).language, difficulty: topic?.difficulty ?? 'beginner', prerequisites: '', equipment: topic?.setup ?? '', capacity: 20, capacityUnit: 'teams' as 'teams' | 'people', joining: 'link-after-registration' as 'link-after-registration' | 'in-person-venue' | 'to-be-announced', joinInfo: '', skill: '' })
@@ -106,7 +106,7 @@ function HostedForm({ me, onClose, topic }: { readonly topic?: TopicRequest; rea
       createdAt: now,
     }
     dispatch({ type: 'submitEvent', event })
-    notify('Workshop proposal submitted (demo)', 'It is waiting for the simulated organizer review. Switch to the organizer demo role to approve it.')
+    notify('Workshop proposal submitted', 'A moderator will review it. You will see the outcome on your dashboard.')
     onClose()
   }
 
@@ -145,7 +145,7 @@ function HostedForm({ me, onClose, topic }: { readonly topic?: TopicRequest; rea
 }
 
 function ExternalForm({ me, onClose }: { readonly me: Team; readonly onClose: () => void }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const zones = useZones()
   const [form, setForm] = useState({ ...baseState(me), organizer: '', sourceUrl: '', registrationUrl: '', lastChecked: dateInputValue(new Date(), me.timeZone) })
@@ -191,7 +191,7 @@ function ExternalForm({ me, onClose }: { readonly me: Team; readonly onClose: ()
         createdAt: now,
       },
     })
-    notify('External listing submitted (demo)', duplicates.length > 0 ? 'It was flagged as a likely duplicate for the organizer.' : 'It is waiting for the simulated organizer review.')
+    notify('External listing submitted', duplicates.length > 0 ? 'It was flagged as a possible duplicate for the moderator.' : 'A moderator will review it before it is listed.')
     onClose()
   }
 
@@ -228,7 +228,7 @@ function ExternalForm({ me, onClose }: { readonly me: Team; readonly onClose: ()
 }
 
 export function RescheduleModal({ event, open, onClose }: { readonly event: CommunityEvent; readonly open: boolean; readonly onClose: () => void }) {
-  const { dispatch, state } = useDemo()
+  const { dispatch, state } = useAppState()
   const notify = useToast()
   const zones = useZones()
   const [form, setForm] = useState({ date: dateInputValue(new Date(event.startsAt), event.timeZone), time: new Intl.DateTimeFormat('en-GB', { timeZone: event.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(event.startsAt)), timeZone: event.timeZone, note: '' })
@@ -241,27 +241,27 @@ export function RescheduleModal({ event, open, onClose }: { readonly event: Comm
     if (new Date(startsAt) <= new Date()) return setErrors({ date: 'Choose a time in the future.' })
     if (startsAt === event.startsAt) return setErrors({ date: 'This is the current time. Choose a different one.' })
     dispatch({ type: 'rescheduleEvent', id: event.id, startsAt, timeZone: r.data.timeZone, note: r.data.note ?? '', at: new Date().toISOString() })
-    notify('Event rescheduled (demo)', affected > 0 ? `${affected} registered ${affected === 1 ? 'team was' : 'teams were'} notified in their dashboards and digests.` : 'No teams were registered yet.')
+    notify('Event rescheduled', affected > 0 ? `${affected} registered ${affected === 1 ? 'team sees' : 'teams see'} the new time on their dashboards.` : 'No teams were registered yet.')
     onClose()
   }
   return (
-    <Modal open={open} onClose={onClose} title="Reschedule this event" description="Registered and saved teams are notified in their dashboards and digests." footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit}>Reschedule</Button></>}>
+    <Modal open={open} onClose={onClose} title="Reschedule this event" description="Registered teams see the new time on their dashboards." footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit}>Reschedule</Button></>}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2"><TextField label="New date" type="date" value={form.date} onChange={(e) => { setForm({ ...form, date: e.target.value }); setErrors({}) }} error={errors.date} data-autofocus /><TextField label="New start time" type="time" value={form.time} onChange={(e) => { setForm({ ...form, time: e.target.value }); setErrors({}) }} error={errors.time} /></div>
         <SearchSelect label="Time zone" options={zones} value={form.timeZone} onChange={(z) => setForm({ ...form, timeZone: z })} error={errors.timeZone} />
         <TextArea label="Reason shown to attendees" optional rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} error={errors.note} />
-        <Notice icon="info">{affected} {affected === 1 ? 'team is' : 'teams are'} registered. Notifications are shown in this prototype only; no emails are sent.</Notice>
+        <Notice icon="info">{affected} {affected === 1 ? 'team is' : 'teams are'} registered. They see the change on their dashboards.</Notice>
       </div>
     </Modal>
   )
 }
 
 export function CancelEventModal({ event, open, onClose }: { readonly event: CommunityEvent; readonly open: boolean; readonly onClose: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const [note, setNote] = useState('')
   return (
-    <Modal open={open} onClose={onClose} title="Cancel this event?" description="Registered and saved teams will see the cancellation in their dashboards and digests." footer={<><Button variant="secondary" onClick={onClose}>Keep event</Button><Button variant="danger" onClick={() => { dispatch({ type: 'cancelEvent', id: event.id, note: note.trim(), at: new Date().toISOString() }); notify('Event cancelled (demo)', 'The record stays visible, marked as cancelled.'); onClose() }}>Cancel event</Button></>}>
+    <Modal open={open} onClose={onClose} title="Cancel this event?" description="Registered teams will see the cancellation on their dashboards." footer={<><Button variant="secondary" onClick={onClose}>Keep event</Button><Button variant="danger" onClick={() => { dispatch({ type: 'cancelEvent', id: event.id, note: note.trim(), at: new Date().toISOString() }); notify('Event cancelled', 'The record stays visible, marked as cancelled.'); onClose() }}>Cancel event</Button></>}>
       <TextArea label="Reason shown to attendees" optional rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
     </Modal>
   )
@@ -269,7 +269,7 @@ export function CancelEventModal({ event, open, onClose }: { readonly event: Com
 
 /** Host edits after the organizer asked for changes. */
 export function ResubmitModal({ event, open, onClose }: { readonly event: CommunityEvent; readonly open: boolean; readonly onClose: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const [form, setForm] = useState({ prerequisites: event.prerequisites, equipment: event.equipment, capacity: event.capacity || 20, capacityUnit: event.capacityUnit })
   const [error, setError] = useState<string>()
@@ -277,7 +277,7 @@ export function ResubmitModal({ event, open, onClose }: { readonly event: Commun
     if (form.prerequisites.trim().length < 3 || form.equipment.trim().length < 3) return setError('Add prerequisites and equipment (write “None” if nothing is needed).')
     if (form.capacity < 1) return setError('Capacity must be at least 1.')
     dispatch({ type: 'resubmitEvent', id: event.id, at: new Date().toISOString(), edits: { prerequisites: form.prerequisites.trim(), equipment: form.equipment.trim(), capacity: form.capacity, capacityUnit: form.capacityUnit } })
-    notify('Resubmitted for review (demo)')
+    notify('Resubmitted for review')
     onClose()
   }
   const note = event.reviewNotes.at(-1)

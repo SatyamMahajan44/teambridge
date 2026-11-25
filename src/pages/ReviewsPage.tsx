@@ -14,7 +14,7 @@ import { Modal } from '../components/ui/Modal'
 import { RichText } from '../components/ui/RichText'
 import { useToast } from '../components/ui/Toast'
 import { formatInZone } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { canSeeReview, isReviewableHelp, matchesWords, publicReview, relevantTeams, REVIEW_CATEGORIES, REVIEW_SKILLS, REVIEW_STATUS, REVIEW_TRANSITIONS, reviewAcceptsFeedback, reviewHref, reviewMeetingContexts, followupHref } from '../state/season/selectors'
 import { findTeam, isBlockedBetween } from '../state/selectors'
 import type { DesignReview, FeedbackField, ReviewCategory, ReviewPost } from '../state/season/types'
@@ -22,7 +22,7 @@ import type { DesignReview, FeedbackField, ReviewCategory, ReviewPost } from '..
 const ROOT = '/collaborate/reviews'
 
 export function ReviewListPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [view, setView] = useState('all')
@@ -51,7 +51,7 @@ export function ReviewListPage() {
 export function EditReviewPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const review = state.season.reviews.find((r) => r.id === id && r.teamId === me.id && r.status !== 'archived')
   const helpId = params.get('help')
   const help = state.helpRequests.find((r) => r.id === helpId && r.teamId === me.id && isReviewableHelp(r))
@@ -72,13 +72,13 @@ function MissingReview() {
 
 export function ReviewDetailPage() {
   const { id } = useParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const review = state.season.reviews.find((r) => r.id === id && canSeeReview(r, state.organizerActive ? '' : me.id))
   return review ? <ReviewWorkspace key={review.id} review={review} /> : <MissingReview />
 }
 
 function ReviewerPicker({ review }: { review: DesignReview }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const [target, setTarget] = useState('')
   const [mode, setMode] = useState<'async' | 'live'>('async')
@@ -112,7 +112,7 @@ function ReviewerPicker({ review }: { review: DesignReview }) {
 }
 
 function ReviewWorkspace({ review }: { review: DesignReview }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const [post, setPost] = useState<ReviewPost | 'new' | null>(null)
   const [result, setResult] = useState(false)
@@ -132,7 +132,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
         {!owner && <Button variant="secondary" aria-pressed={review.followers.includes(me.id)} onClick={() => dispatch({ type: 'reviewToggle', id: review.id, key: 'followers' })}>{review.followers.includes(me.id) ? 'Following updates' : 'Follow updates'}</Button>}
       </>} />
     <div className="flex flex-wrap gap-2"><Tag>{REVIEW_STATUS[review.status]}</Tag><Tag>{review.visibility === 'public' ? 'Public' : 'Private · invited teams only'}</Tag>{review.due && <Tag>Feedback by {review.due}</Tag>}</div>
-    {review.visibility === 'private' && <Notice icon="lock">The demo limits this view to the requesting and invited teams. All records reside in this browser’s local storage.</Notice>}
+    {review.visibility === 'private' && <Notice icon="lock">Private review: only your team and the teams you invite can see it.</Notice>}
     {invitation && <Notice tone="accent">Your team was invited to give {invitation.mode === 'live' ? 'feedback in a live review session' : 'asynchronous feedback'}.</Notice>}
     <Panel title="Design brief">
       <dl className="grid gap-4 sm:grid-cols-2">

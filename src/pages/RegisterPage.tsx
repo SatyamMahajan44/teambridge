@@ -1,7 +1,6 @@
-import { copy, IS_LIVE } from '../live/mode'
 import { useMemo, useRef, useState } from 'react'
 import type { ZodType } from 'zod'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { draftToTeam, emptyDraft, schemaInput } from '../components/register/draft'
 import type { ProfileDraft } from '../components/register/draft'
 import { ProfilePreview } from '../components/register/ProfilePreview'
@@ -13,7 +12,7 @@ import { Notice, PageHeader } from '../components/ui/Layout'
 import { useToast } from '../components/ui/Toast'
 import type { FieldErrors } from '../lib/validation'
 import { basicsSchema, contactSchema, helpSchema, lookingSchema, setupSchema, validate } from '../lib/validation'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import type { Team } from '../types'
 
 const STEPS: readonly { readonly title: string; readonly schema: ZodType<unknown> }[] = [
@@ -43,18 +42,18 @@ function Completed({ team }: { readonly team: Team }) {
   return (
     <div className="space-y-10">
       <PageHeader
-        eyebrow={copy('Demo profile saved', 'Team registered')}
+        eyebrow={'Team registered'}
         title={`Welcome, ${team.name}`}
         description="Here are teams that could help, with the reasons we suggested them and the real overlap between your availability."
         actions={
           <>
-            <ButtonLink to="/preferences?tab=mine" variant="secondary">Set notifications & digest</ButtonLink>
+            <ButtonLink to="/preferences?tab=mine" variant="secondary">Set your notifications</ButtonLink>
             <ButtonLink to="/teams">Search all teams</ButtonLink>
           </>
         }
       />
       <Notice tone="ok" icon="check">
-        {IS_LIVE ? <>Your team is registered and waiting for a moderator to verify it with your coach. Until then it is hidden from the directory and cannot contact other teams. Invite your team’s other adults under Team settings.</> : <>Your team defaults were saved in this browser only. Nothing has been submitted to a real service, and no team has been contacted. You are now using the demo as <strong>{team.name}</strong>. Switch back to UFORCE any time from the account menu.</>}
+        Your team is registered and waiting for a moderator to verify it with your coach. Until then it is hidden from the directory and cannot contact other teams. Invite your team’s other adults under Team settings.
       </Notice>
       <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -68,7 +67,7 @@ function Completed({ team }: { readonly team: Team }) {
 }
 
 export function RegisterPage() {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -107,7 +106,7 @@ export function RegisterPage() {
     const now = new Date().toISOString()
     const team = draftToTeam(draft, undefined, now)
     dispatch({ type: 'registerTeam', team, owner: { id: `mem-${team.id}-owner`, teamId: team.id, displayName: 'Team owner (you)', role: 'owner', status: 'active', addedAt: now } })
-    notify(copy('Demo profile saved', 'Team registered'), copy(`You are now viewing as ${team.name}.`, 'A moderator will verify your team before it can contact others.'))
+    notify('Team registered', 'A moderator will verify your team before it can contact others.')
     setSaved(team)
     window.scrollTo(0, 0)
   }
@@ -152,13 +151,13 @@ export function RegisterPage() {
             <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
               {step > 0 ? <Button variant="ghost" onClick={() => goTo(step - 1)}>Back</Button> : <Button variant="ghost" onClick={() => navigate(-1)}>Cancel</Button>}
               <Button type="submit" size="lg">
-                {step < STEPS.length - 1 ? 'Continue' : copy('Save demo profile', 'Register team')}
+                {step < STEPS.length - 1 ? 'Continue' : 'Register team'}
                 <Icon name="arrowRight" />
               </Button>
             </div>
           </form>
           <p className="mt-4 text-[13px] text-muted">
-            {IS_LIVE ? <>A moderator checks every new team before it is listed.</> : <>Demo only: nothing is submitted. Already set up? <Link to="/teams" className="font-medium link">Skip to Find teams</Link>.</>}
+            A moderator checks every new team before it is listed.
           </p>
         </div>
         <aside className="hidden lg:block">

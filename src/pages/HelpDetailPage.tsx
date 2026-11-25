@@ -1,10 +1,9 @@
-import { copy } from '../live/mode'
 import { canSeeReview, isReviewableHelp, reviewHref } from '../state/season/selectors'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { SaveRequestButton, StatusBadge } from '../components/help/HelpBits'
-import { TeamMonogram } from '../components/layout/AccountSwitcher'
+import { TeamMonogram } from '../components/ui/TeamMonogram'
 import { ReportModal } from '../components/teams/ReportModal'
 import { locationLabel } from '../components/teams/TeamBits'
 import { Button, ButtonLink } from '../components/ui/Button'
@@ -19,7 +18,7 @@ import { CATEGORY_SKILLS, HELP_CATEGORIES, MODES, OFFICIAL_SOURCES, SUPPORT_TYPE
 import { newId } from '../lib/id'
 import { relativeTime } from '../lib/time'
 import { offerSchema, resolutionSchema, validate } from '../lib/validation'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { canRequest, discoverableTeams, findTeam } from '../state/selectors'
 import type { HelpRequest, HelpResponse, SupportType } from '../types'
 
@@ -28,7 +27,7 @@ function Field({ label, children }: { readonly label: string; readonly children:
 }
 
 function ResolveModal({ request, responses, open, onClose }: { readonly request: HelpRequest; readonly responses: readonly HelpResponse[]; readonly open: boolean; readonly onClose: () => void }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const helpful = responses.filter((r) => r.kind === 'reply')
   const [chosen, setChosen] = useState<string>(helpful[0]?.id ?? '')
@@ -67,7 +66,7 @@ function ResolveModal({ request, responses, open, onClose }: { readonly request:
 }
 
 function OwnerPanel({ request, responses }: { readonly request: HelpRequest; readonly responses: readonly HelpResponse[] }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const [resolving, setResolving] = useState(false)
   const skills = CATEGORY_SKILLS[request.category]
@@ -97,7 +96,7 @@ function OwnerPanel({ request, responses }: { readonly request: HelpRequest; rea
 }
 
 function ReplyPanel({ request }: { readonly request: HelpRequest }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const owner = findTeam(state, request.teamId)
   const [message, setMessage] = useState('')
@@ -118,10 +117,10 @@ function ReplyPanel({ request }: { readonly request: HelpRequest }) {
     const response: HelpResponse = { id: newId('resp'), requestId: request.id, teamId: me.id, kind, message: result.data.message, createdAt: now }
     if (kind === 'reply' && connect && connectCheck.ok) {
       dispatch({ type: 'offerHelp', response, connection: { id: newId('conn'), fromTeamId: me.id, toTeamId: request.teamId, topic: CATEGORY_SKILLS[request.category][0], goal: request.title, supportType, preferredTimes: 'To be agreed', intro: result.data.message.slice(0, 600), createdAt: now, status: 'pending', helpRequestId: request.id, notes: [], checkIns: [], tasks: [], reminders: [], history: [] } })
-      notify(copy('Reply posted (demo)', 'Reply posted'), copy(`A pending connection with ${owner?.name ?? 'the team'} is now in your dashboard. No message was sent.`, `Your reply is posted and a connection request to ${owner?.name ?? 'the team'} is in your dashboard.`))
+      notify('Reply posted', `Your reply is posted and a connection request to ${owner?.name ?? 'the team'} is in your dashboard.`)
     } else {
       dispatch({ type: 'addHelpReply', response })
-      notify(kind === 'question' ? copy('Clarifying question posted (demo)', 'Clarifying question posted') : copy('Reply posted (demo)', 'Reply posted'), copy('It is public on this request. No one was emailed.', 'Teams that can see this request can read it.'))
+      notify(kind === 'question' ? 'Clarifying question posted' : 'Reply posted', 'Teams that can see this request can read it.')
     }
     setMessage('')
     setError(undefined)
@@ -147,10 +146,10 @@ function ReplyPanel({ request }: { readonly request: HelpRequest }) {
 
 export function HelpDetailPage() {
   const { id = '' } = useParams()
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const [reporting, setReporting] = useState(false)
   const request = state.helpRequests.find((r) => r.id === id)
-  if (!request) return <EmptyState icon="message" title="Request not found" body={copy('It may have been cleared when the demo was reset.', 'It may have been removed, or its team may be waiting for verification.')} action={<ButtonLink to="/help">Back to Help Board</ButtonLink>} />
+  if (!request) return <EmptyState icon="message" title="Request not found" body={'It may have been removed, or its team may be waiting for verification.'} action={<ButtonLink to="/help">Back to Help Board</ButtonLink>} />
 
   const team = findTeam(state, request.teamId)
   const responses = state.helpResponses.filter((r) => r.requestId === request.id)
@@ -173,7 +172,6 @@ export function HelpDetailPage() {
           <h1 className="mt-3 text-3xl font-medium">{request.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             {team && <Link to={`/teams/${team.id}`} className="font-medium text-ink-soft hover:text-accent">{team.name}</Link>}
-            {team?.kind === 'demo' && <span>(demo team)</span>}
             <span aria-hidden="true">·</span><span>Posted {relativeTime(request.createdAt)}</span>
             <span aria-hidden="true">·</span><span>{request.language}{team ? ` · ${team.timeZone.split('/').pop()?.replace('_', ' ')} time` : ''}</span>
             <span aria-hidden="true">·</span><span>{labelOf(MODES, request.mode)}</span>

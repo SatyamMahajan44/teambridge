@@ -2,8 +2,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { createSeedState } from '../data/seed'
-import type { DemoState } from '../types'
+import { createSeedState } from './fixtures/seed'
+import type { AppState } from '../types'
 import { memoryRepository, renderRoute } from './render'
 
 async function settled(): Promise<HTMLElement> {
@@ -200,7 +200,7 @@ describe('season tools', () => {
 describe('organizer review queue', () => {
   it('approves the first workshop awaiting review', async () => {
     const user = userEvent.setup()
-    const state: DemoState = { ...createSeedState(), organizerActive: true }
+    const state: AppState = { ...createSeedState(), organizerActive: true }
     renderRoute('/organizer', { repository: memoryRepository(state) })
     await settled()
     const approve = screen.queryAllByRole('button', { name: /approve/i })[0]

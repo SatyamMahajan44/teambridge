@@ -1,5 +1,5 @@
 import { formatInZone } from '../../lib/time'
-import type { DemoState } from '../../types'
+import type { AppState } from '../../types'
 import type { AttentionItem } from '../attention'
 import { findTeam, meetingsOf } from '../selectors'
 import { circleHref, journeyHref, reviewMeetingContexts, seasonHrefVisible } from './selectors'
@@ -14,7 +14,7 @@ export interface SeasonActivity {
   status: 'pending' | 'confirmed' | 'change'
 }
 
-export function currentSeasonActivity(state: DemoState, account: string, now: Date, horizon: number, zone = findTeam(state, account)?.timeZone ?? 'UTC'): SeasonActivity[] {
+export function currentSeasonActivity(state: AppState, account: string, now: Date, horizon: number, zone = findTeam(state, account)?.timeZone ?? 'UTC'): SeasonActivity[] {
   const out: SeasonActivity[] = []
   if (state.organizerActive && state.activeTeamId === account) return out
   for (const r of state.season.reviews) {
@@ -79,7 +79,7 @@ export function currentSeasonActivity(state: DemoState, account: string, now: Da
   return out
 }
 
-export function seasonNotificationActivity(state: DemoState, account: string, since: number, unreadOnly: boolean): SeasonActivity[] {
+export function seasonNotificationActivity(state: AppState, account: string, since: number, unreadOnly: boolean): SeasonActivity[] {
   const bySource = new Map<string, SeasonActivity>()
   if (state.organizerActive && state.activeTeamId === account) return []
   for (const n of [...state.notifications].reverse()) {
@@ -95,7 +95,7 @@ export function seasonNotificationActivity(state: DemoState, account: string, si
   return [...bySource.values()]
 }
 
-export function seasonAttention(state: DemoState, teamId: string, now: Date): AttentionItem[] {
+export function seasonAttention(state: AppState, teamId: string, now: Date): AttentionItem[] {
   const live = currentSeasonActivity(state, teamId, now, +now + 21 * 86_400_000).filter((item) => !item.id.startsWith('actions-') && !item.id.startsWith('completed-') && !item.id.startsWith('topic-event-') && !(item.id.startsWith('goal-') && item.status === 'change'))
   const alerts = seasonNotificationActivity(state, teamId, 0, true)
   const unique = new Map<string, SeasonActivity>()

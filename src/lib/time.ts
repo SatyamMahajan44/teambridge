@@ -62,7 +62,7 @@ export function formatHours(hours: number): string {
 
 let hourCycle: 'h23' | 'h12' = 'h23'
 
-/** Display preference (24-hour or 12-hour clock). Set from the signed-in demo account's preferences. */
+/** Display preference (24-hour or 12-hour clock). Set from the signed-in person's preferences. */
 export function setDisplayHourCycle(next: 'h23' | 'h12'): void {
   hourCycle = next
 }

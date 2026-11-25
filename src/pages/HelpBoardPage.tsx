@@ -12,7 +12,7 @@ import { CATEGORY_SKILLS, HELP_CATEGORIES, HELP_STATUSES, MODES, OFFICIAL_SOURCE
 import type { Option } from '../data/options'
 import type { SearchIntent } from '../lib/nlSearch'
 import { relativeTime } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { blockedIds, findTeam, listFor } from '../state/selectors'
 import type { HelpCategory, HelpStatus, MeetingMode } from '../types'
 
@@ -27,7 +27,7 @@ const STATUS_FILTERS: readonly Option<StatusFilter>[] = [
 ]
 
 function Solutions() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const solved = state.helpRequests.filter((r) => r.status === 'resolved' && r.solutionPublished && r.resolutionSummary && !blockedIds(state).includes(r.teamId))
   return (
     <div className="space-y-4">
@@ -39,7 +39,7 @@ function Solutions() {
               <div className="flex flex-wrap items-center gap-2"><Tag tone="ok"><Icon name="check" className="size-3" /> Solved</Tag><Tag>{labelOf(HELP_CATEGORIES, r.category)}</Tag>{r.season && <Tag tone="outline">Season {r.season}</Tag>}</div>
               <h3 className="mt-2 text-lg font-medium"><Link to={`/help/${r.id}`} className="hover:text-accent">{r.title}</Link></h3>
               <RichText body={r.resolutionSummary ?? ''} className="mt-2 text-ink-soft" />
-              <p className="mt-3 text-[13px] text-muted">Shared by {findTeam(state, r.teamId)?.name}{findTeam(state, r.teamId)?.kind === 'demo' ? ' (demo team)' : ''} · {relativeTime(r.createdAt)}</p>
+              <p className="mt-3 text-[13px] text-muted">Shared by {findTeam(state, r.teamId)?.name} · {relativeTime(r.createdAt)}</p>
             </li>
           ))}
         </ul>
@@ -54,7 +54,7 @@ function categoriesFromIntent(intent: SearchIntent | undefined): HelpCategory[] 
 }
 
 export function HelpBoardPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const intent = (location.state as { intent?: SearchIntent } | null)?.intent

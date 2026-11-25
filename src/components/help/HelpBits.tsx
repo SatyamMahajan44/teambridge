@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { HELP_CATEGORIES, MODES, labelOf } from '../../data/options'
 import { relativeTime } from '../../lib/time'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { findTeam, listFor } from '../../state/selectors'
 import type { HelpRequest } from '../../types'
 import { HelpStatusBadge } from '../ui/StatusTag'
@@ -11,7 +11,7 @@ import { Icon } from '../ui/Icon'
 export const StatusBadge = HelpStatusBadge
 
 export function SaveRequestButton({ requestId }: { readonly requestId: string }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const saved = listFor(state.savedRequests, state.activeTeamId).includes(requestId)
   return (
     <button
@@ -31,7 +31,7 @@ export function SaveRequestButton({ requestId }: { readonly requestId: string })
 }
 
 export function HelpRequestCard({ request, compact = false }: { readonly request: HelpRequest; readonly compact?: boolean }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const team = findTeam(state, request.teamId)
   const offers = state.helpResponses.filter((r) => r.requestId === request.id).length
   const mine = request.teamId === state.activeTeamId
@@ -53,7 +53,6 @@ export function HelpRequestCard({ request, compact = false }: { readonly request
       {!compact && <p className="mt-1.5 line-clamp-2 text-sm text-ink-soft">{request.description}</p>}
       <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
         <span className="font-medium text-ink-soft">{team?.name ?? 'Unknown team'}</span>
-        {team?.kind === 'demo' && <span>(demo)</span>}
         <span aria-hidden="true">·</span>
         <span>{relativeTime(request.createdAt)}</span>
         <span aria-hidden="true">·</span>

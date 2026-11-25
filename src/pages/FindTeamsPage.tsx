@@ -1,4 +1,3 @@
-import { copy } from '../live/mode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ConnectionRequestModal } from '../components/teams/ConnectionRequestModal'
@@ -16,7 +15,7 @@ import { COUNTRIES, SUBREGIONS, countryName, subregionOf } from '../data/places'
 import { EMPTY_FILTERS, activeFilterCount, applyFilters, defaultsChange, freeFirst, exploreBeyond, filterChips, filtersEqual, removeChip } from '../lib/filters'
 import type { TeamFilters, View } from '../lib/filters'
 import { rankTeams } from '../lib/matching'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { useTemporarySearch } from '../state/SearchProvider'
 import { blockedIds, discoverableTeams } from '../state/selectors'
 import type { SkillId } from '../types'
@@ -33,7 +32,7 @@ const isView = (v: string | null): v is View => VIEWS.some((x) => x.id === v)
 const isSkill = (v: string): v is SkillId => SKILLS.some((s) => s.id === v)
 
 export function FindTeamsPage() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const [params, setParams] = useSearchParams()
   const view: View = isView(params.get('view')) ? (params.get('view') as View) : 'all'
@@ -192,7 +191,7 @@ export function FindTeamsPage() {
             <EmptyState
               icon="search"
               title="No teams match these filters"
-              body={view === 'exchange' ? 'Skill exchanges need you to list at least one area where you can help. Try editing your defaults or widening the search.' : copy('Nothing in the demonstration records fits all of them. Remove a filter, explore beyond your preferences, or ask on the Help Board.', 'No verified team fits all of them yet. Remove a filter, explore beyond your preferences, or ask on the Help Board.')}
+              body={view === 'exchange' ? 'Skill exchanges need you to list at least one area where you can help. Try editing your defaults or widening the search.' : 'No verified team fits all of them yet. Remove a filter, explore beyond your preferences, or ask on the Help Board.'}
               action={<div className="flex flex-wrap justify-center gap-2"><Button variant="secondary" onClick={() => setSearch({ ...search, filters: EMPTY_FILTERS, beyond: true })}>Clear every filter</Button><Button variant="secondary" onClick={() => { doReset(); setView('all') }}>Reset to my defaults</Button></div>}
             />
           ) : (
@@ -201,7 +200,7 @@ export function FindTeamsPage() {
             </div>
           )}
           {hiddenCount > 0 && <p className="mt-4 text-[13px] text-muted">{hiddenCount} blocked {hiddenCount === 1 ? 'team is' : 'teams are'} hidden. Manage blocked teams in your dashboard history.</p>}
-          <p className="mt-6 text-[13px] text-muted">{copy('All teams shown are fictional demo teams except UFORCE. Team names and numbers are illustrative and are not FIRST registrations. Profiles are self-reported and unverified.', 'A moderator checks each team before it is listed. Skills and availability are self-reported by each team.')}</p>
+          <p className="mt-6 text-[13px] text-muted">{'A moderator checks each team before it is listed. Skills and availability are self-reported by each team.'}</p>
         </section>
       </div>
 

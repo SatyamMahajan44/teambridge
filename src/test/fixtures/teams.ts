@@ -1,5 +1,5 @@
-import { windowsFor } from '../lib/availability'
-import type { AvailabilityWindow, Day, Experience, Team } from '../types'
+import { windowsFor } from '../../lib/availability'
+import type { AvailabilityWindow, Day, Experience, Team } from '../../types'
 
 export const UFORCE_ID = 'uforce'
 
@@ -56,7 +56,7 @@ const demo = (t: DemoSeed): Team => ({
   mentoringPaused: false,
   workshopInterests: { topics: [], levels: [] },
   ...t,
-  kind: 'demo',
+  kind: 'user',
 })
 
 export const DEMO_TEAMS: readonly Team[] = [

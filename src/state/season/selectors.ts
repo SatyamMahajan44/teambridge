@@ -1,7 +1,7 @@
 import { expandSchedule, fitsAvailability } from '../../lib/availability'
 import { canHelpOnce, matchTeam } from '../../lib/matching'
 import { addDaysToDate, dateInputValue, formatTimeInZone, weekdayNameInZone, zonedToUtc } from '../../lib/time'
-import type { Connection, DemoState, HelpRequest, SkillId, Team } from '../../types'
+import type { Connection, AppState, HelpRequest, SkillId, Team } from '../../types'
 import { isBlockedBetween } from '../selectors'
 import type { BuildCircle, CircleSlot, DesignReview, FollowupSource, Journey, ReviewCategory, ReviewStatus } from './types'
 
@@ -35,10 +35,13 @@ export const topicHref = (id: string) => `/learn/topics/${id}`
 export const journeyHref = (id?: string) => id ? `/learn/journey#${id}` : '/learn/journey'
 export const followupHref = (id: string) => `/collaborate/follow-ups/${id}`
 
+/** How many teams are in the circle, including ones the viewer cannot see. */
+export const circleSize = (c: Pick<BuildCircle, 'members' | 'memberCount'>): number => Math.max(c.memberCount ?? 0, c.members.length)
+
 export const canSeeCircleWorkspace = (c: BuildCircle, account: string): boolean => c.members.includes(account)
 export const circleDiscussion = (c: BuildCircle, account: string) => canSeeCircleWorkspace(c, account) ? c.posts : null
 
-export function attendanceFor(state: DemoState, circle: BuildCircle, slot: CircleSlot) {
+export function attendanceFor(state: AppState, circle: BuildCircle, slot: CircleSlot) {
   const result = { available: [] as string[], yes: [] as string[], no: [] as string[], pending: [] as string[] }
   for (const id of circle.members) {
     const team = state.teams.find((t) => t.id === id)
@@ -71,7 +74,7 @@ export function journeyProgress(journey: Journey) {
   return { completed: journey.milestones.filter((m) => m.status === 'completed').length, selected: journey.milestones.filter((m) => m.status !== 'skipped').length }
 }
 
-export function relevantTeams(state: DemoState, seeker: Team, skills: readonly SkillId[], language?: string, now = new Date()) {
+export function relevantTeams(state: AppState, seeker: Team, skills: readonly SkillId[], language?: string, now = new Date()) {
   return state.teams
     .filter((t) => t.id !== seeker.id && !isBlockedBetween(state, seeker.id, t.id) && canHelpOnce(t) && t.offers.some((s) => skills.includes(s)))
     .map((t) => matchTeam({ ...seeker, needs: skills, languages: language ? [language] : seeker.languages }, t, now))
@@ -79,7 +82,7 @@ export function relevantTeams(state: DemoState, seeker: Team, skills: readonly S
     .slice(0, 4)
 }
 
-export function sourceReview(state: DemoState, source: FollowupSource): DesignReview | undefined {
+export function sourceReview(state: AppState, source: FollowupSource): DesignReview | undefined {
   if (source.kind === 'resource') return undefined
   if (source.kind === 'feedback') {
     return state.season.reviews.find((r) => r.id === source.reviewId && r.feedback.some((p) => p.id === source.id && p.teamId === source.teamId && p.kind === 'feedback'))
@@ -87,13 +90,13 @@ export function sourceReview(state: DemoState, source: FollowupSource): DesignRe
   return state.season.reviews.find((r) => r.id === source.id && r.teamId === source.teamId)
 }
 
-export function publicSource(state: DemoState, source: FollowupSource): boolean {
+export function publicSource(state: AppState, source: FollowupSource): boolean {
   if (source.kind === 'resource') return Boolean(state.teams.find((t) => t.id === source.teamId)?.resources.some((r) => r.title === source.title))
   const review = sourceReview(state, source)
   return Boolean(review && review.visibility === 'public' && review.status !== 'draft')
 }
 
-export function canSeeSource(state: DemoState, source: FollowupSource, account: string): boolean {
+export function canSeeSource(state: AppState, source: FollowupSource, account: string): boolean {
   if (source.kind === 'resource') return publicSource(state, source)
   const review = sourceReview(state, source)
   return Boolean(review && review.status !== 'draft' && canSeeReview(review, account))
@@ -102,7 +105,7 @@ export function canSeeSource(state: DemoState, source: FollowupSource, account: 
 export type ReviewMeetingContext = Pick<Connection, 'id' | 'fromTeamId' | 'toTeamId' | 'goal' | 'status' | 'sharedGoal'> & { href: string }
 const meetingId = (review: string, peer: string) => `review-session:${review}:${peer}`
 
-export function reviewMeetingContext(state: DemoState, id: string): ReviewMeetingContext | undefined {
+export function reviewMeetingContext(state: AppState, id: string): ReviewMeetingContext | undefined {
   const [namespace, reviewId, peerId] = id.split(':')
   if (namespace !== 'review-session' || id !== meetingId(reviewId, peerId)) return undefined
   const r = state.season.reviews.find((x) => x.id === reviewId)
@@ -111,7 +114,7 @@ export function reviewMeetingContext(state: DemoState, id: string): ReviewMeetin
   return { id, fromTeamId: r.teamId, toTeamId: peerId, goal: r.title, status: reviewAcceptsFeedback(r) ? 'active' : 'closed', href: reviewHref(r.id) }
 }
 
-export function reviewMeetingContexts(state: DemoState, r: DesignReview, account: string): ReviewMeetingContext[] {
+export function reviewMeetingContexts(state: AppState, r: DesignReview, account: string): ReviewMeetingContext[] {
   return r.invited
     .filter((i) => i.mode === 'live' && (account === r.teamId || i.teamId === account))
     .flatMap((i) => {
@@ -120,7 +123,7 @@ export function reviewMeetingContexts(state: DemoState, r: DesignReview, account
     })
 }
 
-export function seasonHrefVisible(state: DemoState, href: string, account: string): boolean {
+export function seasonHrefVisible(state: AppState, href: string, account: string): boolean {
   if (href.startsWith('/collaborate/reviews/')) return state.season.reviews.some((r) => reviewHref(r.id) === href && canSeeReview(r, account))
   if (href.startsWith('/collaborate/circles/')) return state.season.circles.some((c) => circleHref(c.id) === href && (c.members.includes(account) || c.requests.some((r) => r.teamId === account && (r.kind === 'invitation' && r.status === 'pending' || r.kind === 'application' && r.status === 'declined'))))
   return true

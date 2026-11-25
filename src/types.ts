@@ -76,9 +76,9 @@ export const DEFAULT_LOOKING_FOR: LookingFor = { scope: 'anywhere', support: nul
 export interface Team {
   readonly id: string
   readonly name: string
-  /** Display number. Demo teams use a "D-" prefix so they can never be mistaken for real registrations. */
+  /** FIRST team number, when the team gave one. */
   readonly number?: string
-  readonly kind: 'demo' | 'founding' | 'user'
+  readonly kind: 'founding' | 'user'
   /** ISO 3166-1 alpha-2 code. */
   readonly country: string
   readonly city: string
@@ -125,7 +125,7 @@ export interface Team {
 
 export type MemberRole = 'owner' | 'coach' | 'student-admin' | 'member'
 
-/** Fictional workspace member. Prototype only: no authentication, no real invitations. */
+/** An adult member of a team workspace (coach or mentor), each signing in with their own account. */
 export interface TeamMember {
   readonly id: string
   readonly teamId: string
@@ -265,8 +265,6 @@ export interface Message {
   readonly body: string
   readonly createdAt: string
   readonly kind: 'text' | 'system'
-  /** True only for messages produced by the explicit demo "simulate reply" tool. */
-  readonly simulated?: boolean
   readonly attachments?: readonly Attachment[]
 }
 
@@ -374,7 +372,7 @@ export interface CommunityEvent {
   readonly equipment: string
   readonly capacity: number
   readonly capacityUnit: CapacityUnit
-  /** Fictional attendance from other demo teams, excluding registrations made in this browser. */
+  /** Places taken by registrations the viewer cannot see individually (other teams’). */
   readonly baseAttendees: number
   readonly joining: JoiningArrangement
   /** Revealed only after registration. */
@@ -468,19 +466,9 @@ export interface IndividualPrefs {
   }
 }
 
-export interface DigestDelivery {
-  readonly id: string
-  readonly teamId: string
-  readonly at: string
-  readonly subject: string
-  readonly itemCount: number
-  /** Always true in this prototype. No email is ever sent. */
-  readonly simulated: true
-}
-
 export type PerAccount = Readonly<Record<string, readonly string[]>>
 
-/** Who is signed in, in live mode. Absent in the demo. */
+/** Who is signed in. */
 export interface LiveViewer {
   readonly userId: string
   readonly displayName: string
@@ -490,15 +478,15 @@ export interface LiveViewer {
   readonly roles: Readonly<Record<string, 'owner' | 'coach' | 'mentor'>>
 }
 
-export interface DemoState {
-  /** Live mode only. */
+export interface AppState {
+  /** Absent only before sign-in. */
   readonly viewer?: LiveViewer
   readonly season: SeasonState
   readonly version: number
   readonly seededAt: string
   readonly activeTeamId: string
   readonly accountIds: readonly string[]
-  /** Demo role switch: view the platform as an organizer instead of a team. */
+  /** A moderator has opened the moderation view instead of their team’s. */
   readonly organizerActive: boolean
   readonly teams: readonly Team[]
   readonly members: readonly TeamMember[]
@@ -517,5 +505,4 @@ export interface DemoState {
   readonly reports: readonly Report[]
   readonly notifications: readonly AppNotification[]
   readonly prefs: Readonly<Record<string, IndividualPrefs>>
-  readonly digestLog: readonly DigestDelivery[]
 }

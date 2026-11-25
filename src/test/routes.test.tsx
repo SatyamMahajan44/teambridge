@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { renderRoute } from './render'
 
 const PAGES: readonly (readonly [string, RegExp])[] = [
-  ['/', /Find the FTC team that can help yours/],
+  ['/terms', /^Terms of Use$/],
+  ['/privacy', /^Privacy Policy$/],
   ['/teams', /Find teams/],
   ['/dashboard', /UFORCE/],
   ['/messages', /Team conversations/],
@@ -45,7 +46,7 @@ const OTHER_ROUTES: readonly string[] = [
   '/safety',
 ]
 
-describe('demo routes', () => {
+describe('signed-in routes', () => {
   it.each(PAGES)('renders %s with its page heading', async (route, heading) => {
     renderRoute(route)
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy()
@@ -57,6 +58,11 @@ describe('demo routes', () => {
     await waitFor(() => expect(main.querySelector('[role="status"][aria-label^="Loading"]')).toBeNull())
     expect(main.textContent ?? '').not.toMatch(/page not found|not found/i)
     expect((main.textContent ?? '').trim().length).toBeGreaterThan(40)
+  })
+
+  it('sends the home address to the dashboard', async () => {
+    renderRoute('/')
+    expect(await screen.findByRole('heading', { level: 1, name: /UFORCE/ })).toBeTruthy()
   })
 
   it('shows the not-found page for an unknown address', async () => {
