@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CapacityText, ExternalBadge, SaveEventButton, durationLabel } from '../components/events/EventBits'
 import { CancelEventModal, RescheduleModal, ResubmitModal } from '../components/events/EventForms'
-import { TeamMonogram } from '../components/layout/AccountSwitcher'
+import { TeamMonogram } from '../components/ui/TeamMonogram'
 import { ReportModal } from '../components/teams/ReportModal'
 import { locationLabel } from '../components/teams/TeamBits'
 import { Button, ButtonLink } from '../components/ui/Button'
@@ -20,12 +20,12 @@ import { isHttpUrl } from '../lib/links'
 import { formatInZone, relativeTime } from '../lib/time'
 import { newId } from '../lib/id'
 import { isUpcomingEvent, waitlistOf } from '../lib/events'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { eventPlacesLeft, findEvent, findTeam, registrationFor } from '../state/selectors'
 import type { CommunityEvent } from '../types'
 
 function HostPanel({ event }: { readonly event: CommunityEvent }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const [rescheduling, setRescheduling] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -37,7 +37,7 @@ function HostPanel({ event }: { readonly event: CommunityEvent }) {
       <p className="font-medium">You are the host</p>
       <p className="flex items-center gap-2 text-sm"><EventTag status={event.status} /></p>
       {note?.note && <p className="rounded-lg bg-paper p-2.5 text-sm text-ink-soft"><span className="font-medium">Organizer note:</span> {note.note}</p>}
-      {event.status === 'approved' && <p className="text-sm text-muted">{going.length} {going.length === 1 ? 'team' : 'teams'} registered in this browser · {waiting.length} on the waitlist.</p>}
+      {event.status === 'approved' && <p className="text-sm text-muted">{going.length} {going.length === 1 ? 'team' : 'teams'} registered · {waiting.length} on the waitlist.</p>}
       <div className="flex flex-wrap gap-2">
         {event.status === 'approved' && isUpcomingEvent(event) && <Button variant="secondary" onClick={() => setRescheduling(true)}><Icon name="clock" /> Reschedule</Button>}
         {event.status === 'approved' && isUpcomingEvent(event) && <Button variant="danger" onClick={() => setCancelling(true)}>Cancel event</Button>}
@@ -51,7 +51,7 @@ function HostPanel({ event }: { readonly event: CommunityEvent }) {
 }
 
 function Attendance({ event }: { readonly event: CommunityEvent }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const reg = registrationFor(state, event.id)
   const [participants, setParticipants] = useState('')
@@ -68,7 +68,7 @@ function Attendance({ event }: { readonly event: CommunityEvent }) {
     if (people && (n === undefined || !Number.isInteger(n) || n < 1 || n > 50)) return setError('Enter how many people will join (1–50).')
     if (!people && n !== undefined && (!Number.isInteger(n) || n < 1 || n > 50)) return setError('Enter a number between 1 and 50, or leave it blank.')
     dispatch({ type: 'registerForEvent', id: newId('reg'), eventId: event.id, teamId: me.id, participants: n, at: new Date().toISOString() })
-    notify(full ? 'Added to the waitlist (demo)' : `Registered as ${me.name} (demo)`, full ? 'You move up automatically if a place opens.' : 'It appears in your dashboard and digest. The host was not emailed.')
+    notify(full ? 'Added to the waitlist' : `Registered as ${me.name}`, full ? 'You move up automatically if a place opens.' : 'It appears on your dashboard, and the host can see your registration.')
   }
 
   if (reg) {
@@ -92,11 +92,11 @@ function Attendance({ event }: { readonly event: CommunityEvent }) {
 
 export function EventDetailPage() {
   const { id = '' } = useParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const notify = useToast()
   const [reporting, setReporting] = useState(false)
   const event = findEvent(state, id)
-  const hostMissing = <EmptyState icon="calendar" title="Event not found" body="It may have been removed when the demo was reset, or it is not public yet." action={<ButtonLink to="/workshops">Back to events</ButtonLink>} />
+  const hostMissing = <EmptyState icon="calendar" title="Event not found" body="It may have been removed, or it is not public yet." action={<ButtonLink to="/workshops">Back to events</ButtonLink>} />
   if (!event) return hostMissing
   const submitter = event.external?.submittedByTeamId
   const canSee = state.organizerActive || event.status === 'approved' || event.status === 'cancelled' || event.hostTeamId === me.id || submitter === me.id
@@ -195,13 +195,13 @@ export function EventDetailPage() {
           {host && (
             <Card className="p-5">
               <p className="mb-2 text-xs font-medium text-muted">Host team</p>
-              <Link to={`/teams/${host.id}`} className="flex items-center gap-3 hover:text-accent"><TeamMonogram name={host.name} className="size-10 text-sm" /><span><span className="block font-medium">{host.name}</span><span className="block text-[13px] text-muted">{locationLabel(host)}{host.kind === 'demo' ? ' · demo team' : ''}</span></span></Link>
+              <Link to={`/teams/${host.id}`} className="flex items-center gap-3 hover:text-accent"><TeamMonogram name={host.name} className="size-10 text-sm" /><span><span className="block font-medium">{host.name}</span><span className="block text-[13px] text-muted">{locationLabel(host)}</span></span></Link>
             </Card>
           )}
           <Card className="space-y-1.5 p-5 text-sm">
             <p className="text-xs font-medium text-muted">Capacity</p>
             <CapacityText event={event} bar />
-            {event.kind === 'hosted' && event.capacity > 0 && <p className="text-[13px] text-muted">Counted in {labelOf(CAPACITY_UNITS, event.capacityUnit).toLowerCase()}. Attendance numbers include fictional demo teams.</p>}
+            {event.kind === 'hosted' && event.capacity > 0 && <p className="text-[13px] text-muted">Counted in {labelOf(CAPACITY_UNITS, event.capacityUnit).toLowerCase()}.</p>}
           </Card>
           {!hosting && <Button variant="ghost" size="sm" onClick={() => setReporting(true)}><Icon name="flag" /> Report this listing</Button>}
         </aside>

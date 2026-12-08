@@ -1,15 +1,14 @@
-import { copy, IS_LIVE } from '../../live/mode'
 import { AttachmentList } from './AttachmentList'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MEMBER_ROLES, labelOf } from '../../data/options'
 import { newId } from '../../lib/id'
 import { formatInZone, formatWithZone } from '../../lib/time'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { findTeam, isBlockedBetween, membersOf, messagesIn, nextMeetingFor, otherTeam, partnerId, readByOther, unreadCount } from '../../state/selectors'
 import type { Attachment, Connection, Conversation, Message, Team } from '../../types'
 import { MeetingModal } from '../connections/MeetingModal'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { ConnectionRequestModal } from '../teams/ConnectionRequestModal'
 import { ReportModal } from '../teams/ReportModal'
 import { Button } from '../ui/Button'
@@ -23,7 +22,7 @@ import { useToast } from '../ui/Toast'
 import { Composer } from './Composer'
 
 function Bubble({ m, c, mine, name, role, partnerName }: { readonly m: Message; readonly c: Conversation; readonly mine: boolean; readonly name: string; readonly role?: string; readonly partnerName: string }) {
-  const { me } = useDemo()
+  const { me } = useAppState()
   const [reporting, setReporting] = useState(false)
   if (m.kind === 'system') return <li className="my-3 text-center text-[13px] text-muted">{m.body} · {formatInZone(m.createdAt, me.timeZone)}</li>
   const read = mine && readByOther(c, m)
@@ -34,7 +33,6 @@ function Bubble({ m, c, mine, name, role, partnerName }: { readonly m: Message; 
           <span className={`font-medium ${mine ? 'text-on-inverse' : 'text-ink'}`}>{name}</span>
           {role && <span>{role}</span>}
           <time dateTime={m.createdAt} title={formatWithZone(m.createdAt, me.timeZone)}>{formatInZone(m.createdAt, me.timeZone)}</time>
-          {m.simulated && <span className="rounded bg-warn-soft px-1.5 font-medium text-warn">Simulated reply · demo tool</span>}
         </p>
         <RichText body={m.body} />
         {m.attachments && m.attachments.length > 0 && <AttachmentList items={m.attachments} />}
@@ -49,7 +47,7 @@ function Bubble({ m, c, mine, name, role, partnerName }: { readonly m: Message; 
 }
 
 function SharedGoalPanel({ connection, partner, onPropose, onRequest }: { readonly connection?: Connection; readonly partner: Team; readonly onPropose: () => void; readonly onRequest: () => void }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const next = connection ? nextMeetingFor(state, connection.id) : undefined
   const awaiting = connection ? state.meetings.find((m) => m.connectionId === connection.id && m.status === 'proposed') : undefined
   return (
@@ -97,7 +95,7 @@ function SharedGoalPanel({ connection, partner, onPropose, onRequest }: { readon
 }
 
 export function Thread({ conversation }: { readonly conversation: Conversation }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const partner = findTeam(state, otherTeam(conversation, me.id))
   const connection = conversation.connectionId ? state.connections.find((c) => c.id === conversation.connectionId) : undefined
@@ -106,7 +104,6 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
   const [reporting, setReporting] = useState(false)
   const [proposing, setProposing] = useState(false)
   const [requesting, setRequesting] = useState(false)
-  const [simulated, setSimulated] = useState('')
   const unread = unreadCount(state, conversation, me.id)
   const muted = conversation.mutedBy.includes(me.id)
   const blockedByMe = (state.blocked[me.id] ?? []).includes(partner?.id ?? '')
@@ -122,18 +119,10 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
     bottom.current?.scrollIntoView({ block: 'end' })
   }, [messages.length, conversation.id])
 
-  if (!partner) return <Notice>{copy('This team no longer exists in the demo.', 'This team is no longer on TeamBridge.')}</Notice>
+  if (!partner) return <Notice>{'This team is no longer on TeamBridge.'}</Notice>
 
   const send = (body: string, attachments: readonly Attachment[]) => {
     dispatch({ type: 'sendMessage', message: { id: newId('msg'), conversationId: conversation.id, senderTeamId: me.id, senderRole, body, createdAt: new Date().toISOString(), kind: 'text', attachments: attachments.length ? attachments : undefined } })
-  }
-
-  const simulate = () => {
-    const text = simulated.trim()
-    if (!text) return
-    dispatch({ type: 'simulateReply', message: { id: newId('msg'), conversationId: conversation.id, senderTeamId: partner.id, body: text, createdAt: new Date().toISOString(), kind: 'text' } })
-    setSimulated('')
-    notify('Simulated reply added', 'It is labelled as a demo-tool message. Switch accounts to see how it looks to them.')
   }
 
   const incomingRequest = conversation.status === 'request' && conversation.requestedBy !== me.id
@@ -157,7 +146,7 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
               <Icon name="bell" /> {muted ? 'Muted' : 'Notifications on'}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setReporting(true)}><Icon name="flag" /> Report</Button>
-            <Button variant="ghost" size="sm" onClick={() => { dispatch({ type: 'toggleBlock', teamId: partner.id, at: new Date().toISOString() }); notify(blockedByMe ? `${partner.name} unblocked` : `${partner.name} blocked${copy(' (demo)', '')}`, blockedByMe ? undefined : 'No new messages or requests can be sent between you.') }}><Icon name="ban" /> {blockedByMe ? 'Unblock' : 'Block'}</Button>
+            <Button variant="ghost" size="sm" onClick={() => { dispatch({ type: 'toggleBlock', teamId: partner.id, at: new Date().toISOString() }); notify(blockedByMe ? `${partner.name} unblocked` : `${partner.name} blocked`, blockedByMe ? undefined : 'No new messages or requests can be sent between you.') }}><Icon name="ban" /> {blockedByMe ? 'Unblock' : 'Block'}</Button>
           </div>
         </header>
 
@@ -183,15 +172,6 @@ export function Thread({ conversation }: { readonly conversation: Conversation }
 
       <div className="space-y-4">
         <SharedGoalPanel connection={connection} partner={partner} onPropose={() => setProposing(true)} onRequest={() => setRequesting(true)} />
-        {canSend && !IS_LIVE && (
-          <details className="rounded-2xl border border-dashed border-line-strong bg-card p-3.5 text-sm">
-            <summary className="cursor-pointer font-medium text-ink-soft">Demo tool: write a reply as {partner.name}</summary>
-            <p className="mt-2 text-[13px] text-muted">Demo teams never reply on their own. This adds a message that is clearly labelled “Simulated reply”. You can also switch accounts and reply as them.</p>
-            <label className="sr-only" htmlFor="sim-reply">Simulated reply text</label>
-            <textarea id="sim-reply" rows={3} value={simulated} onChange={(e) => setSimulated(e.target.value)} className="mt-2 block w-full rounded-lg border border-line-strong bg-card px-3 py-2 text-sm focus:border-ink focus:outline-none" placeholder={`What would ${partner.name} say?`} />
-            <Button size="sm" variant="secondary" className="mt-2" onClick={simulate} disabled={!simulated.trim()}>Add simulated reply</Button>
-          </details>
-        )}
         <Notice icon="lock">Messages are visible to the {me.name} and {partner.name} workspaces, and to moderators if a message is reported. Never share personal contact details, home addresses or student information in messages.</Notice>
         <Notice icon="shield" tone="accent">
           <strong>Youth protection:</strong> keep a coach or another adult able to see every conversation between adults and students, and include at least two adults on video calls with students. No private one-to-one contact, no moving to private apps.{' '}

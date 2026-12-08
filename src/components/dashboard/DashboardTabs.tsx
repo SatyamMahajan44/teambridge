@@ -1,9 +1,8 @@
-import { copy } from '../../live/mode'
 import { canSeeReview, REVIEW_STATUS, reviewHref } from '../../state/season/selectors'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { HelpRequestCard } from '../help/HelpBits'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { ConversationList } from '../messages/ConversationList'
 import { locationLabel } from '../teams/TeamBits'
 import { EventRow } from '../events/EventBits'
@@ -13,7 +12,7 @@ import { Button, ButtonLink } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { EmptyState } from '../ui/Layout'
 import { isUpcomingEvent } from '../../lib/events'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { connectionsFor, findTeam, listFor, savedEventIds } from '../../state/selectors'
 import type { Connection } from '../../types'
 
@@ -32,12 +31,12 @@ function Block({ title, count, children, action }: { readonly title: string; rea
 }
 
 export function RequestsTab({ onAction }: { readonly onAction: OnAction }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const conns = connectionsFor(state, me.id)
   return (
     <>
       <Block title="Awaiting your response" count={conns.incoming.length}>
-        {conns.incoming.length === 0 ? <EmptyState icon="message" title="No requests waiting" body={me.kind === 'founding' ? 'When teams ask you for help, their requests appear here.' : copy('Switch to the UFORCE demo account to see incoming requests and accept one.', 'When teams ask you for help, their requests appear here.')} /> : <div className="grid gap-4 xl:grid-cols-2">{conns.incoming.map((c) => <IncomingCard key={c.id} c={c} onAction={onAction} />)}</div>}
+        {conns.incoming.length === 0 ? <EmptyState icon="message" title="No requests waiting" body={me.kind === 'founding' ? 'When teams ask you for help, their requests appear here.' : 'When teams ask you for help, their requests appear here.'} /> : <div className="grid gap-4 xl:grid-cols-2">{conns.incoming.map((c) => <IncomingCard key={c.id} c={c} onAction={onAction} />)}</div>}
       </Block>
       <Block title="Waiting for others" count={conns.outgoing.length}>
         {conns.outgoing.length === 0 ? <EmptyState icon="arrowRight" title="No outgoing requests" body="Request a connection from any team profile, or offer help on the Help Board." action={<ButtonLink to="/teams" size="sm">Find teams</ButtonLink>} /> : <div className="grid gap-4 xl:grid-cols-2">{conns.outgoing.map((c) => <OutgoingCard key={c.id} c={c} />)}</div>}
@@ -47,7 +46,7 @@ export function RequestsTab({ onAction }: { readonly onAction: OnAction }) {
 }
 
 export function ConnectionsTab({ onAction }: { readonly onAction: OnAction }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const conns = connectionsFor(state, me.id)
   return (
     <Block title="Active connections" count={conns.active.length}>
@@ -65,7 +64,7 @@ export function MessagesTab() {
 }
 
 export function WorkshopsTab({ onPropose }: { readonly onPropose: () => void }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const now = new Date()
   const involved = state.events
     .filter((e) => e.hostTeamId === me.id || state.registrations.some((r) => r.eventId === e.id && r.teamId === me.id && r.status !== 'cancelled'))
@@ -83,7 +82,7 @@ export function WorkshopsTab({ onPropose }: { readonly onPropose: () => void }) 
 }
 
 export function SavedTab() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const teams = listFor(state.savedTeams, me.id).map((id) => findTeam(state, id)).filter((t) => t !== undefined)
   const requests = state.helpRequests.filter((r) => listFor(state.savedRequests, me.id).includes(r.id))
   const events = state.events.filter((e) => savedEventIds(state, me.id).includes(e.id))
@@ -110,7 +109,7 @@ export function SavedTab() {
 }
 
 export function HistoryTab() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const conns = connectionsFor(state, me.id)
   const blocked = listFor(state.blocked, me.id).map((id) => findTeam(state, id)).filter((t) => t !== undefined)
   return (

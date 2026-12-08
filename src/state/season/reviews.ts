@@ -1,11 +1,11 @@
-import type { DemoState } from '../../types'
+import type { AppState } from '../../types'
 import type { Action } from '../actions'
 import { teamName, withNotification } from '../helpers'
 import { isBlockedBetween } from '../selectors'
 import { canSeeReview, isReviewableHelp, publicSource, reviewAcceptsFeedback, reviewHref, REVIEW_TRANSITIONS, canSeeSource } from './selectors'
 import type { DesignReview } from './types'
 
-function updateReview(state: DemoState, review: DesignReview): DemoState {
+function updateReview(state: AppState, review: DesignReview): AppState {
   return { ...state, season: { ...state.season, reviews: state.season.reviews.map((r) => r.id === review.id ? review : r) } }
 }
 
@@ -13,14 +13,14 @@ function reviewAudience(review: DesignReview): string[] {
   return [...review.followers, ...review.invited.map((i) => i.teamId), ...review.feedback.filter((p) => p.kind === 'feedback').map((p) => p.teamId)]
 }
 
-function notifyReview(state: DemoState, review: DesignReview, recipients: readonly string[], title: string, body: string, at: string) {
+function notifyReview(state: AppState, review: DesignReview, recipients: readonly string[], title: string, body: string, at: string) {
   return [...new Set(recipients)].reduce((next, teamId) => {
     if (teamId === state.activeTeamId || !canSeeReview(review, teamId) || isBlockedBetween(state, state.activeTeamId, teamId)) return next
     return withNotification(next, { teamId, kind: 'review', title, body, href: reviewHref(review.id), at })
   }, state)
 }
 
-export function reviewReducer(state: DemoState, action: Action): DemoState | undefined {
+export function reviewReducer(state: AppState, action: Action): AppState | undefined {
   if (!action.type.startsWith('review') && action.type !== 'followupSave') return undefined
   if (action.type === 'reviewEvent') return undefined
   if (state.organizerActive) return state

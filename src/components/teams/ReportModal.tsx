@@ -1,9 +1,8 @@
-import { copy } from '../../live/mode'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FIRST_YPP } from '../../config/site'
 import { newId } from '../../lib/id'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { ReportTargetKind } from '../../types'
 import { Button } from '../ui/Button'
 import { ChipGroup } from '../ui/Chips'
@@ -30,7 +29,7 @@ export interface ReportTarget {
 }
 
 export function ReportModal({ target, open, onClose }: { readonly target: ReportTarget; readonly open: boolean; readonly onClose: () => void }) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const [reason, setReason] = useState<string>('')
   const [details, setDetails] = useState('')
@@ -42,7 +41,7 @@ export function ReportModal({ target, open, onClose }: { readonly target: Report
       type: 'report',
       report: { id: newId('rep'), reporterTeamId: me.id, targetKind: target.kind, targetId: target.id, targetTeamId: target.teamId, reason, details: details.trim(), createdAt: new Date().toISOString(), status: 'open' },
     })
-    notify(copy('Report recorded (demo)', 'Report sent'), copy('It now appears in the organizer moderation queue. Nothing was sent to anyone.', 'TeamBridge moderators will review it. The reported team is not told who reported them.'))
+    notify('Report sent', 'TeamBridge moderators will review it. The reported team is not told who reported them.')
     setReason('')
     setDetails('')
     setError(undefined)
@@ -54,11 +53,11 @@ export function ReportModal({ target, open, onClose }: { readonly target: Report
       open={open}
       onClose={onClose}
       title={`Report ${target.label}`}
-      description={copy('Reports go to the organizer moderation queue (simulated), not to the reported team.', 'Reports go to TeamBridge moderators, never to the reported team.')}
+      description={'Reports go to TeamBridge moderators, never to the reported team.'}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button variant="danger" onClick={submit}>{copy('Submit demo report', 'Send report')}</Button>
+          <Button variant="danger" onClick={submit}>{'Send report'}</Button>
         </>
       }
     >
@@ -66,7 +65,7 @@ export function ReportModal({ target, open, onClose }: { readonly target: Report
         <ChipGroup label="Reason" options={REASONS} value={reason ? [reason] : []} single size="sm" onChange={([v]) => { setReason(v); setError(undefined) }} error={error} />
         <TextArea label="Details" optional rows={3} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="What should a moderator know?" />
         <Notice>
-          If anyone is in immediate danger, contact local emergency services first, then a parent, guardian or coach.{copy(' This prototype has no live moderation.', ' Moderators are volunteers and may not respond immediately.')}{' '}
+          If anyone is in immediate danger, contact local emergency services first, then a parent, guardian or coach.{' Moderators are volunteers and may not respond immediately.'}{' '}
           {reason === 'youth-protection' && <>Concerns about FIRST program activities can also go to FIRST Youth Protection ({FIRST_YPP.email}). </>}
           <Link to="/safety" className="font-medium underline" onClick={onClose}>Safety &amp; reporting</Link>
         </Notice>

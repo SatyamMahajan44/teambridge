@@ -1,4 +1,4 @@
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 import {
   CONNECTION_MUTABLE,
   connectionToRow,
@@ -13,6 +13,7 @@ import {
   teamToRow,
 } from './rows'
 import type { Row } from './rows'
+import { planSeasonSync } from './seasonDiff'
 
 /** One database write. The server's row-level security has the final say on each. */
 export type SyncOp =
@@ -32,7 +33,7 @@ const pick = (row: Row, keys: readonly string[]): Row => Object.fromEntries(keys
  * Writes are ordered so parents exist before children: teams, blocks, connections, conversations,
  * meetings, messages, Help Board, reports.
  */
-export function planSync(prev: DemoState, next: DemoState): SyncOp[] {
+export function planSync(prev: AppState, next: AppState): SyncOp[] {
   const ops: SyncOp[] = []
   const mine = new Set(next.accountIds)
   const actor = next.activeTeamId
@@ -102,10 +103,10 @@ export function planSync(prev: DemoState, next: DemoState): SyncOp[] {
   }
 
   // New messages written by our teams. System lines ("X accepted the connection") are written by the
-  // database itself, and simulated replies exist only in the demo, so neither is ever sent.
+  // database itself, so they are never sent.
   const prevMessageIds = new Set(prev.messages.map((m) => m.id))
   for (const m of next.messages) {
-    if (prevMessageIds.has(m.id) || m.simulated || m.kind === 'system') continue
+    if (prevMessageIds.has(m.id) || m.kind === 'system') continue
     if (mine.has(m.senderTeamId)) ops.push({ table: 'messages', kind: 'insert', row: messageToRow(m) })
   }
 
@@ -138,5 +139,5 @@ export function planSync(prev: DemoState, next: DemoState): SyncOp[] {
     else if (before && before.status !== r.status && next.viewer?.isModerator) ops.push({ table: 'reports', kind: 'update', match: { id: r.id }, row: { status: r.status, review_note: r.reviewNote ?? null } })
   }
 
-  return ops
+  return [...ops, ...planSeasonSync(prev, next)]
 }

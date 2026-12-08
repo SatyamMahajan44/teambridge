@@ -2,8 +2,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { createSeedState } from '../data/seed'
-import type { DemoState } from '../types'
+import { createSeedState } from './fixtures/seed'
+import type { AppState } from '../types'
 import { memoryRepository, renderRoute } from './render'
 
 async function settled(): Promise<HTMLElement> {
@@ -12,7 +12,7 @@ async function settled(): Promise<HTMLElement> {
   return main
 }
 
-const asTeam = (id: string) => memoryRepository({ ...createSeedState(), activeTeamId: id } satisfies DemoState)
+const asTeam = (id: string) => memoryRepository({ ...createSeedState(), activeTeamId: id } satisfies AppState)
 
 describe('design reviews', () => {
   it('validates and publishes a new review request', async () => {

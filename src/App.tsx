@@ -1,32 +1,19 @@
 import { Suspense, lazy } from 'react'
-import { BrowserRouter } from 'react-router-dom'
-import { DemoRoutes } from './DemoRoutes'
-import { GuideProvider } from './components/layout/DemoGuide'
-import { ToastProvider } from './components/ui/Toast'
-import { IS_LIVE } from './live/mode'
-import { DemoProvider } from './state/DemoProvider'
-import { SearchProvider } from './state/SearchProvider'
-
+import { LIVE_CONFIG } from './live/mode'
 
 const LiveApp = lazy(() => import('./live/LiveApp'))
 
-export default function App() {
-  if (IS_LIVE) return <Suspense fallback={null}><LiveApp /></Suspense>
-  return <DemoApp />
+/** Shown only when the site was built without its Supabase settings (a deployment mistake). */
+function NotConfigured() {
+  return (
+    <main className="mx-auto max-w-xl px-4 py-24 text-center sm:px-6">
+      <h1 className="text-3xl font-medium">TeamBridge is temporarily unavailable</h1>
+      <p className="mt-4 leading-relaxed text-ink-soft">The site could not connect to its database. Please try again later.</p>
+    </main>
+  )
 }
 
-function DemoApp() {
-  return (
-    <DemoProvider>
-      <SearchProvider>
-        <ToastProvider>
-          <BrowserRouter>
-            <GuideProvider>
-              <DemoRoutes />
-            </GuideProvider>
-          </BrowserRouter>
-        </ToastProvider>
-      </SearchProvider>
-    </DemoProvider>
-  )
+export default function App() {
+  if (!LIVE_CONFIG) return <NotConfigured />
+  return <Suspense fallback={null}><LiveApp /></Suspense>
 }

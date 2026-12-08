@@ -12,10 +12,18 @@ export interface Backend {
   apply(op: SyncOp): Promise<void>
 }
 
+const TABLES = [
+  'profiles', 'moderators', 'team_members', 'teams', 'team_private', 'connections', 'private_tasks', 'meetings', 'conversations', 'conversation_reads', 'messages',
+  'help_requests', 'help_responses', 'reports', 'blocks',
+  'workshop_topics', 'topic_interest', 'events', 'event_join_info', 'event_registrations', 'event_attendance',
+  'design_reviews', 'review_posts', 'review_offers', 'review_marks', 'review_meetings',
+  'circles', 'circle_members', 'circle_requests', 'circle_posts', 'circle_slots', 'circle_slot_responses', 'journeys', 'followups',
+] as const
+export type SnapshotTable = (typeof TABLES)[number]
+
 export async function loadSnapshot(backend: Backend, userId: string): Promise<Snapshot> {
-  const tables = ['profiles', 'moderators', 'team_members', 'teams', 'team_private', 'connections', 'private_tasks', 'meetings', 'conversations', 'conversation_reads', 'messages', 'help_requests', 'help_responses', 'reports', 'blocks'] as const
-  const results = await Promise.all(tables.map((t) => backend.select(t)))
-  const get = (t: (typeof tables)[number]): Row[] => results[tables.indexOf(t)]
+  const results = await Promise.all(TABLES.map((t) => backend.select(t)))
+  const get = (t: SnapshotTable): Row[] => results[TABLES.indexOf(t)]
   const members = get('team_members')
   return {
     userId,
@@ -36,6 +44,13 @@ export async function loadSnapshot(backend: Backend, userId: string): Promise<Sn
     helpResponses: get('help_responses'),
     reports: get('reports'),
     blocks: get('blocks'),
+    season: {
+      topics: get('workshop_topics'), interest: get('topic_interest'),
+      events: get('events'), joinInfo: get('event_join_info'), registrations: get('event_registrations'), attendance: get('event_attendance'),
+      reviews: get('design_reviews'), reviewPosts: get('review_posts'), reviewOffers: get('review_offers'), reviewMarks: get('review_marks'), reviewMeetings: get('review_meetings'),
+      circles: get('circles'), circleMembers: get('circle_members'), circleRequests: get('circle_requests'), circlePosts: get('circle_posts'),
+      circleSlots: get('circle_slots'), circleResponses: get('circle_slot_responses'), journeys: get('journeys'), followups: get('followups'),
+    },
   }
 }
 

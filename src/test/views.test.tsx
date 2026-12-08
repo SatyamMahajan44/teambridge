@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { createSeedState } from '../data/seed'
-import type { DemoState } from '../types'
+import { createSeedState } from './fixtures/seed'
+import type { AppState } from '../types'
 import { memoryRepository, renderRoute } from './render'
 
 /** Seed data seen as another demo team, or as the organizer. */
-const as = (patch: Partial<DemoState>): DemoState => ({ ...createSeedState(), ...patch })
+const as = (patch: Partial<AppState>): AppState => ({ ...createSeedState(), ...patch })
 
 async function settled(): Promise<HTMLElement> {
   const main = await screen.findByRole('main')
@@ -28,8 +28,8 @@ describe('dashboard tabs', () => {
   })
 })
 
-describe('views of other demo teams', () => {
-  const teams = createSeedState().teams.filter((t) => t.kind === 'demo').map((t) => t.id)
+describe('views of other teams', () => {
+  const teams = createSeedState().teams.filter((t) => t.kind === 'user').map((t) => t.id)
 
   it.each(teams)('renders the dashboard and messages as %s', async (id) => {
     const repository = memoryRepository(as({ activeTeamId: id }))

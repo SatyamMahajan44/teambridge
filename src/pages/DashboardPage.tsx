@@ -1,4 +1,3 @@
-import { copy } from '../live/mode'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ConnectionModals } from '../components/connections/ConnectionModalHost'
@@ -6,14 +5,14 @@ import type { ConnectionAction } from '../components/connections/ConnectionCards
 import { ConnectionsTab, HistoryTab, MessagesTab, RequestsTab, SavedTab, WorkshopsTab } from '../components/dashboard/DashboardTabs'
 import { Overview } from '../components/dashboard/Overview'
 import { NewEventModal } from '../components/events/EventForms'
-import { TeamMonogram } from '../components/layout/AccountSwitcher'
+import { TeamMonogram } from '../components/ui/TeamMonogram'
 import { locationLabel } from '../components/teams/TeamBits'
 import { ButtonLink } from '../components/ui/Button'
 import { Icon } from '../components/ui/Icon'
 import { Panel, Tabs } from '../components/ui/Tabs'
 import { isUpcomingEvent } from '../lib/events'
 import { attentionFor } from '../state/attention'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { connectionsFor, listFor, savedEventIds, totalUnread } from '../state/selectors'
 import type { Connection } from '../types'
 
@@ -22,7 +21,7 @@ const TAB_IDS: readonly Tab[] = ['overview', 'requests', 'connections', 'message
 const LEGACY_HASH: Readonly<Record<string, Tab>> = { incoming: 'requests', outgoing: 'requests', active: 'connections', past: 'history', workshops: 'workshops', saved: 'saved', help: 'saved', profile: 'overview' }
 
 export function DashboardPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [params, setParams] = useSearchParams()
   const { hash } = useLocation()
   const [modal, setModal] = useState<{ readonly action: ConnectionAction; readonly c: Connection } | null>(null)
@@ -61,9 +60,9 @@ export function DashboardPage() {
       <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center">
         <TeamMonogram name={me.name} className="size-14 rounded-2xl text-lg" />
         <div className="flex-1">
-          <p className="text-sm text-muted">{copy('My dashboard · demo account', 'My dashboard')}</p>
+          <p className="text-sm text-muted">{'My dashboard'}</p>
           <h1 className="text-3xl font-medium">{me.name}</h1>
-          <p className="text-sm text-muted">{locationLabel(me)}{copy(' · Switch demo accounts from the menu at the top right.', '')}</p>
+          <p className="text-sm text-muted">{locationLabel(me)}</p>
         </div>
         <div className="flex flex-wrap gap-2"><ButtonLink to="/preferences" variant="secondary"><Icon name="settings" /> Preferences</ButtonLink><ButtonLink to="/teams" variant="secondary"><Icon name="search" /> Find teams</ButtonLink></div>
       </div>

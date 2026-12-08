@@ -1,4 +1,3 @@
-import { copy } from '../../live/mode'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -7,7 +6,7 @@ import type { HelpField } from '../../data/options'
 import { newId } from '../../lib/id'
 import type { FieldErrors } from '../../lib/validation'
 import { helpRequestSchema, validate } from '../../lib/validation'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { HelpCategory, SupportType, Team } from '../../types'
 import { programmingLabel } from '../teams/TeamBits'
 import { Button } from '../ui/Button'
@@ -18,7 +17,7 @@ import { Modal } from '../ui/Modal'
 import { useToast } from '../ui/Toast'
 
 export function NewHelpRequestModal({ open, onClose, defaultCategory = 'programming', defaultDescription = '' }: { readonly defaultDescription?: string; readonly open: boolean; readonly onClose: () => void; readonly defaultCategory?: HelpCategory }) {
-  const { me } = useDemo()
+  const { me } = useAppState()
   return (
     <Modal open={open} onClose={onClose} title="Post a help request" description={`Posting as ${me.name}. Specific requests get faster, better answers.`} size="lg">
       {open && <RequestForm key={me.id} me={me} defaultCategory={defaultCategory} defaultDescription={defaultDescription} onClose={onClose} />}
@@ -50,7 +49,7 @@ const initial = (me: Team, category: HelpCategory) => ({
 })
 
 function RequestForm({ me, defaultCategory, defaultDescription, onClose }: { readonly defaultDescription: string; readonly me: Team; readonly defaultCategory: HelpCategory; readonly onClose: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const [form, setForm] = useState(() => ({ ...initial(me, defaultCategory), description: defaultDescription }))
@@ -98,7 +97,7 @@ function RequestForm({ me, defaultCategory, defaultDescription, onClose }: { rea
         status: 'open',
       },
     })
-    notify(copy('Help request posted (demo)', 'Help request posted'), copy('It is public on the Help Board and in your dashboard. No one was notified.', 'Verified teams can see it on the Help Board.'))
+    notify('Help request posted', 'Verified teams can see it on the Help Board.')
     onClose()
     navigate(`/help/${id}`)
   }

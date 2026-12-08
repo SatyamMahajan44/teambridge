@@ -84,6 +84,8 @@ export interface CircleEntry extends TeamPost {
 export interface BuildCircle extends CircleForm {
   id: string
   facilitator: string
+  /** Number of member teams, from the server; `members` lists only the teams this viewer may see. */
+  memberCount?: number
   members: string[]
   publicMembers: string[]
   requests: { teamId: string; kind: 'application' | 'invitation'; status: 'pending' | 'declined' | 'accepted' | 'withdrawn'; at: string }[]

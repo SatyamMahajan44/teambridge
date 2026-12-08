@@ -1,4 +1,4 @@
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { findTeam, partnerId } from '../../state/selectors'
 import type { Connection } from '../../types'
 import type { ConnectionAction } from './ConnectionCards'
@@ -6,7 +6,7 @@ import { AcceptModal, CheckInModal, CloseModal } from './ConnectionModals'
 
 /** Renders whichever connection modal is requested, so pages only track one piece of state. */
 export function ConnectionModals({ modal, onClose }: { readonly modal: { readonly action: ConnectionAction; readonly c: Connection } | null; readonly onClose: () => void }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const partnerOf = (c: Connection | null) => (c ? findTeam(state, partnerId(c, me.id)) : undefined)
   const pick = (a: ConnectionAction) => (modal?.action === a ? modal.c : null)
   return (

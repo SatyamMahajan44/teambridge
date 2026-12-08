@@ -5,7 +5,7 @@ import { TextField } from '../components/ui/Field'
 import { Icon } from '../components/ui/Icon'
 import type { IconName } from '../components/ui/Icon'
 import { EmptyState, PageHeader } from '../components/ui/Layout'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { canSeeReview, circleHref, journeyProgress, matchesWords, publicReview, REVIEW_CATEGORIES, reviewHref, topicHref } from '../state/season/selectors'
 
 interface HubItem {
@@ -32,7 +32,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function CollaboratePage() {
   const [params, setParams] = useSearchParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const query = params.get('q') ?? ''
   const search = query.trim()
   const reviews = state.season.reviews.filter((r) => canSeeReview(r, state.organizerActive ? '' : me.id) && (publicReview(r) || r.visibility === 'private' || r.teamId === me.id)
@@ -65,7 +65,7 @@ export function CollaboratePage() {
 }
 
 export function LearnPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const journey = state.season.journeys.find((j) => j.teamId === me.id)
   const progress = journey ? journeyProgress(journey) : undefined
   const now = Date.now()

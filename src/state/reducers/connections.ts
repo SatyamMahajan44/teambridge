@@ -1,24 +1,24 @@
 import { reviewMeetingContext } from '../season/selectors'
-import type { Connection, DemoState, Meeting } from '../../types'
+import type { Connection, AppState, Meeting } from '../../types'
 import type { Action } from '../actions'
 import { DAY_MS, REMINDER_COOLDOWN_DAYS, REQUEST_LIFETIME_DAYS, closeRequestConversation, ensureConversation, setStatus, systemMessage, teamName, updateConnection, updateConversation, withNotification } from '../helpers'
 import { canRequest, conversationId } from '../selectors'
 
 const connectionHref = (id: string) => `/dashboard?tab=requests#${id}`
 
-function markHelpInProgress(state: DemoState, requestId: string | undefined): DemoState {
+function markHelpInProgress(state: AppState, requestId: string | undefined): AppState {
   if (!requestId) return state
   return { ...state, helpRequests: state.helpRequests.map((r) => (r.id === requestId && r.status === 'open' ? { ...r, status: 'in-progress' } : r)) }
 }
 
 const isParticipant = (c: Pick<Connection, 'fromTeamId' | 'toTeamId'>, teamId: string) => c.fromTeamId === teamId || c.toTeamId === teamId
 
-function meetingContext(state: DemoState, id: string) {
+function meetingContext(state: AppState, id: string) {
   const c = state.connections.find((c) => c.id === id)
   return c ? { ...c, href: `/dashboard?tab=connections#${c.id}` } : reviewMeetingContext(state, id)
 }
 
-function addMeeting(state: DemoState, meeting: Meeting): DemoState {
+function addMeeting(state: AppState, meeting: Meeting): AppState {
   const connection = meetingContext(state, meeting.connectionId)
   if (!connection || !['active', 'paused'].includes(connection.status) || !isParticipant(connection, meeting.proposedByTeamId)) return state
   if (connection.id.startsWith('review-session:') && (state.organizerActive || meeting.proposedByTeamId !== state.activeTeamId)) return state
@@ -37,7 +37,7 @@ function addMeeting(state: DemoState, meeting: Meeting): DemoState {
 }
 
 /** Expires pending requests nobody answered within their lifetime. */
-function expirePending(state: DemoState, now: string): DemoState {
+function expirePending(state: AppState, now: string): AppState {
   let next = state
   for (const c of state.connections) {
     if (c.status !== 'pending' || !c.expiresAt || c.expiresAt > now) continue
@@ -55,7 +55,7 @@ function expirePending(state: DemoState, now: string): DemoState {
   return next
 }
 
-export function connectionReducer(state: DemoState, action: Action): DemoState | undefined {
+export function connectionReducer(state: AppState, action: Action): AppState | undefined {
   switch (action.type) {
     case 'tick':
       return expirePending(state, action.now)
@@ -69,7 +69,7 @@ export function connectionReducer(state: DemoState, action: Action): DemoState |
         expiresAt: c.expiresAt ?? new Date(new Date(c.createdAt).getTime() + REQUEST_LIFETIME_DAYS * DAY_MS).toISOString(),
         history: c.history.length ? c.history : [{ id: 'h-1', at: c.createdAt, status: 'pending', byTeamId: c.fromTeamId }],
       }
-      let next: DemoState = { ...state, connections: [created, ...state.connections] }
+      let next: AppState = { ...state, connections: [created, ...state.connections] }
       next = ensureConversation(next, c.fromTeamId, c.toTeamId, 'request', c.fromTeamId, c.createdAt, c.id)
       const convoId = conversationId(c.fromTeamId, c.toTeamId)
       next = {

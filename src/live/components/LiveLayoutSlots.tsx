@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { LayoutSlotsContext } from '../../components/layout/LayoutSlots'
 import type { LayoutSlots } from '../../components/layout/LayoutSlots'
 import { SITE } from '../../config/site'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { findTeam } from '../../state/selectors'
 import { useLiveSession } from '../LiveProvider'
 import { LiveAccountMenu } from './LiveAccountMenu'
@@ -13,7 +13,7 @@ function SafetyBar() {
   return (
     <div className="bg-chrome text-[13px] text-white/85">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 sm:px-6">
-        <p>Community-built beta · not affiliated with FIRST®</p>
+        <p>Community-built for FTC teams · not affiliated with FIRST®</p>
         <Link to="/safety" className="rounded px-2 py-0.5 font-medium text-white hover:bg-white/10">Report a concern</Link>
       </div>
     </div>
@@ -38,6 +38,17 @@ function SuspendedBanner({ name }: { readonly name: string }) {
   )
 }
 
+/** Navigation for a signed-in team. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const READY_NAV: LayoutSlots['nav'] = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/teams', label: 'Discover' },
+  { to: '/collaborate', label: 'Collaborate' },
+  { to: '/learn', label: 'Learn' },
+  { to: '/help', label: 'Help Board' },
+  { to: '/messages', label: 'Messages' },
+]
+
 const FOOTER_NOTE = (
   <div className="space-y-2">
     <p className="font-medium text-ink">How TeamBridge works</p>
@@ -47,10 +58,10 @@ const FOOTER_NOTE = (
   </div>
 )
 
-/** Supplies the live navigation, account menu and banners to the shared layout. */
+/** Supplies the navigation, account menu and banners to the shared layout. */
 export function LiveLayoutSlots({ children }: { readonly children: ReactNode }) {
   const live = useLiveSession()
-  const { state } = useDemo()
+  const { state } = useAppState()
   const phase = live?.phase ?? 'loading'
   const team = findTeam(state, state.activeTeamId)
 
@@ -61,7 +72,7 @@ export function LiveLayoutSlots({ children }: { readonly children: ReactNode }) 
       : undefined
     return {
       nav: ready
-        ? [{ to: '/dashboard', label: 'Dashboard' }, { to: '/teams', label: 'Discover' }, { to: '/help', label: 'Help Board' }, { to: '/messages', label: 'Messages' }]
+        ? READY_NAV
         : [{ to: '/', label: 'Home', end: true }, { to: '/safety', label: 'Safety' }],
       account: <LiveAccountMenu />,
       topBar: <SafetyBar />,

@@ -8,7 +8,7 @@ import type { TeamFilters, WhenWindow } from './filters'
  * A transparent, local, rule-based search helper.
  *
  * It does not call any AI service and does not answer questions about FTC. It only turns a
- * sentence into visible filters over the demonstration records, and says what it understood.
+ * sentence into visible filters over the team directory, and says what it understood.
  * Anything it cannot recognise is reported back instead of guessed.
  */
 

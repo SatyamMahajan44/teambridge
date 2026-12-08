@@ -1,16 +1,16 @@
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 import type { Action } from './actions'
 
 /**
  * Who may perform an action. The reducer consults this before any domain reducer runs, so an action
- * that names another team as its author, or a moderation action outside the organizer role, changes
+ * that names another team as its author, or a moderation action outside the moderation view, changes
  * nothing.
  *
- * The acting account is `state.activeTeamId`. In this prototype anyone can switch demo accounts, so
- * this is NOT production security: it is the rule set a real backend must enforce server-side
- * against the signed-in user (and per-member roles), in addition to database row-level rules.
+ * The acting account is `state.activeTeamId`. This keeps the app honest; the security boundary is the
+ * database's row-level security (supabase/migrations), which checks every write against the signed-in
+ * person again.
  */
-export function isAuthorized(state: DemoState, action: Action): boolean {
+export function isAuthorized(state: AppState, action: Action): boolean {
   const actor = state.activeTeamId
   const is = (teamId: string | undefined): boolean => teamId === actor
   const memberOfActor = (memberId: string): boolean => state.members.some((m) => m.id === memberId && m.teamId === actor)
@@ -24,11 +24,11 @@ export function isAuthorized(state: DemoState, action: Action): boolean {
   const event = (id: string) => state.events.find((e) => e.id === id)
 
   switch (action.type) {
-    // In live mode only real moderators may open the organizer view; the demo keeps its role switch.
+    // Only moderators may open the moderation view; people switch only between their own teams.
     case 'setOrganizer':
-      return !state.viewer || !action.active || state.viewer.isModerator
+      return !action.active || Boolean(state.viewer?.isModerator)
     case 'switchAccount':
-      return !state.viewer || state.accountIds.includes(action.teamId)
+      return state.accountIds.includes(action.teamId)
 
     // Moderation and organizer review.
     case 'reviewReport':
@@ -67,10 +67,6 @@ export function isAuthorized(state: DemoState, action: Action): boolean {
     case 'markRead':
     case 'toggleMute':
       return is(action.teamId)
-    case 'simulateReply':
-      // The clearly labelled demo tool writes as the partner of the acting team, never into other teams' threads.
-      return Boolean(conversation(action.message.conversationId)?.teamIds.includes(actor))
-
     // Connections and meetings.
     case 'requestConnection':
       return is(action.connection.fromTeamId)

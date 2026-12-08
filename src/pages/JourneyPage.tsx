@@ -11,10 +11,10 @@ import { SelectField, TextArea } from '../components/ui/Field'
 import { EmptyState, Notice, PageHeader } from '../components/ui/Layout'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/Toast'
-import { emptyJourney } from '../data/season'
+import { emptyJourney } from '../state/season/defaults'
 import { CATEGORY_SKILLS } from '../data/options'
 import { formatInZone } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { journeyHref, journeyProgress, relevantTeams, REVIEW_SKILLS } from '../state/season/selectors'
 import { canRequest, membersOf, openConnectionBetween } from '../state/selectors'
 import type { Journey, Milestone, MilestoneStatus, ReviewCategory } from '../state/season/types'
@@ -23,12 +23,12 @@ import type { HelpCategory, SkillId } from '../types'
 const STATUS: Record<MilestoneStatus, string> = { 'not-started': 'Not started', 'in-progress': 'In progress', blocked: 'Blocked', completed: 'Completed', skipped: 'Skipped · not relevant' }
 
 export function JourneyPage() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const [mode, setMode] = useState<'starter' | 'custom'>(me.experience === 'rookie' ? 'starter' : 'custom')
   const journey = state.season.journeys.find((j) => j.teamId === me.id)
   const save = (j: Journey) => dispatch({ type: 'journeySave', journey: j })
-  if (state.organizerActive) return <EmptyState title="Switch to a demo team to open its journey" action={<ButtonLink to="/learn">Back to Learn</ButtonLink>} />
+  if (state.organizerActive) return <EmptyState title="Go back to your team to open its journey" action={<ButtonLink to="/learn">Back to Learn</ButtonLink>} />
   if (!journey) return <div className="mx-auto max-w-4xl space-y-5">
     <BackLink to="/learn">Learn</BackLink>
     <PageHeader eyebrow="Learn" title={me.experience === 'rookie' ? 'Rookie Journey Companion' : 'Team Journey'} description="Choose the milestones and dates that suit your team’s season." />
@@ -45,7 +45,7 @@ export function JourneyPage() {
 }
 
 function JourneyWorkspace({ journey, save }: { journey: Journey; save: (j: Journey) => void }) {
-  const { me, state } = useDemo()
+  const { me, state } = useAppState()
   const notify = useToast()
   const location = useLocation()
   const navigate = useNavigate()
@@ -134,11 +134,11 @@ function JourneyWorkspace({ journey, save }: { journey: Journey; save: (j: Journ
 
 function EventLinks({ events, zone }: { events: readonly { id: string; topic: string; startsAt: string; difficulty: string }[]; zone: string }) {
   return events.length ? <ul className="space-y-2">{events.map((e) => <li key={e.id} className="text-sm"><Link className="font-medium link" to={`/events/${e.id}`}>{e.topic}</Link><p className="text-muted">{formatInZone(e.startsAt, zone)} · {e.difficulty}</p></li>)}</ul>
-    : <p className="text-sm text-muted">No upcoming workshops in the demo match these milestone skills.</p>
+    : <p className="text-sm text-muted">No upcoming workshops match these milestone skills yet.</p>
 }
 
 function MilestonePanel({ milestone: m, current, focus, update, onEdit }: { milestone: Milestone; current: boolean; focus: () => void; update: (m: Milestone) => void; onEdit: () => void }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const notify = useToast()
   const [pending, setPending] = useState<{ id: string; topic?: SkillId } | null>(null)
   const [asking, setAsking] = useState(false)
@@ -189,7 +189,7 @@ function MilestonePanel({ milestone: m, current, focus, update, onEdit }: { mile
           {connection ? <ButtonLink size="sm" variant="secondary" to={`/dashboard?tab=${connection.status === 'pending' ? 'requests' : 'connections'}#${connection.id}`}>Open existing help</ButtonLink> :
             <Button size="sm" variant="secondary" disabled={!canRequest(state, me.id, match.team.id, 'one-time').ok} onClick={() => setPending({ id: match.team.id, topic: match.team.offers.find((s) => m.skills.includes(s)) })}>Request help</Button>}
         </li>
-      })}</ul> : <p className="text-sm text-muted">No teams in the demo offer one-time help for these skills.</p>}
+      })}</ul> : <p className="text-sm text-muted">No teams offer one-time help for these skills yet.</p>}
     </div>
     <div className="border-t border-line pt-3"><h3 className="mb-2 font-medium">Relevant workshops</h3><EventLinks events={workshops} zone={me.timeZone} /></div>
     <div className="flex flex-wrap gap-2">

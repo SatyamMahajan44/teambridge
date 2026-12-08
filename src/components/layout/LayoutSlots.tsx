@@ -8,8 +8,8 @@ export interface NavItem {
 }
 
 /**
- * Lets live mode replace parts of the shared layout (navigation, account menu, top bar, banner and
- * footer note) without the layout importing live-only code. The demo provides nothing.
+ * The parts of the shared layout that depend on who is signed in (navigation, account menu, top bar,
+ * banner and footer note), supplied by the app so the layout does not import sign-in code.
  */
 export interface LayoutSlots {
   readonly nav: readonly NavItem[]

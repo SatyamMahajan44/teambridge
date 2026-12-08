@@ -1,9 +1,8 @@
-import { copy } from '../live/mode'
 import { circleHref, followupHref, publicReview, publicSource, reviewAcceptsFeedback, reviewHref } from '../state/season/selectors'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { TeamMonogram } from '../components/layout/AccountSwitcher'
+import { TeamMonogram } from '../components/ui/TeamMonogram'
 import { ConnectionRequestModal } from '../components/teams/ConnectionRequestModal'
 import { OverlapPanel } from '../components/schedule/OverlapPanel'
 import { ReportModal } from '../components/teams/ReportModal'
@@ -12,13 +11,13 @@ import { CapacityPill, MatchReasons, SkillTags, availabilityLabel, experienceLab
 import { Button, ButtonLink } from '../components/ui/Button'
 import { Tag } from '../components/ui/Chips'
 import { Icon } from '../components/ui/Icon'
-import { Card, DemoLabel, EmptyState, Notice } from '../components/ui/Layout'
+import { Card, TeamBadge, EmptyState, Notice } from '../components/ui/Layout'
 import { useToast } from '../components/ui/Toast'
 import { SUPPORT_TYPES, labelOf } from '../data/options'
 import { timeZoneLabel } from '../data/places'
 import { matchTeam } from '../lib/matching'
 import { formatHours, formatTimeInZone, hoursApart, relativeTime, zoneOffsetLabel } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { blockedIds, findTeam } from '../state/selectors'
 import type { Team } from '../types'
 
@@ -43,7 +42,7 @@ function TimeFacts({ team, me }: { readonly team: Team; readonly me: Team }) {
 }
 
 function Sidebar({ team, me, onRequest, onReport }: { readonly team: Team; readonly me: Team; readonly onRequest: () => void; readonly onReport: () => void }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const blocked = blockedIds(state).includes(team.id)
   const match = matchTeam(me, team)
@@ -51,7 +50,7 @@ function Sidebar({ team, me, onRequest, onReport }: { readonly team: Team; reado
 
   const toggleBlock = () => {
     dispatch({ type: 'toggleBlock', teamId: team.id, at: new Date().toISOString() })
-    notify(blocked ? `${team.name} unblocked` : `${team.name} blocked${copy(' (demo)', '')}`, blocked ? undefined : copy('They are hidden from your searches and cannot be requested. Nothing was sent to them.', 'They are hidden from your searches and cannot contact your team. They are not told.'))
+    notify(blocked ? `${team.name} unblocked` : `${team.name} blocked`, blocked ? undefined : 'They are hidden from your searches and cannot contact your team. They are not told.')
   }
 
   return (
@@ -91,13 +90,13 @@ function Sidebar({ team, me, onRequest, onReport }: { readonly team: Team; reado
 
 export function TeamProfilePage() {
   const { id = '' } = useParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const team = findTeam(state, id)
   const [requesting, setRequesting] = useState(false)
   const [reporting, setReporting] = useState(false)
 
   if (!team) {
-    return <EmptyState icon="search" title="Team not found" body={copy('This demo team may have been removed when the demo was reset.', 'This team is not in the directory. It may be waiting for verification or no longer on TeamBridge.')} action={<ButtonLink to="/teams">Back to Find teams</ButtonLink>} />
+    return <EmptyState icon="search" title="Team not found" body={'This team is not in the directory. It may be waiting for verification or no longer on TeamBridge.'} action={<ButtonLink to="/teams">Back to Find teams</ButtonLink>} />
   }
 
   const isMe = team.id === me.id
@@ -114,11 +113,11 @@ export function TeamProfilePage() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-3xl font-medium sm:text-4xl">{team.name}</h1>
-            <DemoLabel kind={team.kind} />
+            <TeamBadge kind={team.kind} verification={team.verification} />
             {team.acceptingRequests && <Tag tone="ok">Accepting requests</Tag>}
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted">
-            <span>{team.number ? `${team.kind === 'demo' ? 'Demo ' : ''}#${team.number}` : 'Team number not listed'}</span>
+            <span>{team.number ? `#${team.number}` : 'Team number not listed'}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1"><Icon name="pin" className="size-4" />{locationLabel(team)} (approximate)</span>
             <span aria-hidden="true">·</span>
@@ -128,11 +127,6 @@ export function TeamProfilePage() {
         {isMe && <ButtonLink to="/preferences?tab=team" variant="secondary">Edit profile</ButtonLink>}
       </header>
 
-      {team.placeholderProfile && (
-        <div className="mt-5">
-          <Notice tone="accent">This founding-team profile uses placeholder skills and availability for the demo. Edit it from the dashboard before presenting.</Notice>
-        </div>
-      )}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_21rem]">
         <div>
@@ -171,7 +165,7 @@ export function TeamProfilePage() {
                   <li key={r.title} id={`resource-${encodeURIComponent(r.title)}`} className="flex scroll-mt-24 flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm">
                     <Icon name="book" className="text-muted" />
                     <span className="flex-1 font-medium">{r.title}</span>
-                    <span className="text-[13px] text-muted">{r.kind}{copy(' · demo listing', '')}</span>
+                    <span className="text-[13px] text-muted">{r.kind}</span>
                     {!state.organizerActive && <ButtonLink size="sm" variant="ghost" to={`/collaborate/follow-ups/new?team=${team.id}&resource=${encodeURIComponent(r.title)}`}>Share a follow-up</ButtonLink>}
                     {state.season.followups.filter((f) => f.published && f.source.kind === 'resource' && f.source.teamId === team.id && f.source.title === r.title).map((f) => <Link key={f.id} to={followupHref(f.id)} className="w-full text-sm font-medium link">{f.adapted}</Link>)}
                   </li>

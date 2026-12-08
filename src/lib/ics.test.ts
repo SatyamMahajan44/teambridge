@@ -10,7 +10,7 @@ describe('ics export', () => {
     expect(calendar.endsWith('END:VCALENDAR\r\n')).toBe(true)
     expect(calendar).toContain('DTSTART:20261114T130000Z')
     expect(calendar).toContain('DTEND:20261114T140000Z')
-    expect(calendar).toContain('UID:mtg-1@teambridge.prototype')
+    expect(calendar).toContain('UID:mtg-1@teambridge.app')
     expect(calendar).toContain('STATUS:CONFIRMED')
   })
 

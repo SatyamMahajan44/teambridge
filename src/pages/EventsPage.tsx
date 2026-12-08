@@ -13,7 +13,7 @@ import type { EventFilters } from '../lib/eventFilters'
 import { isUpcomingEvent } from '../lib/events'
 import type { SearchIntent } from '../lib/nlSearch'
 import { addDaysToDate, dateInputValue } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { visibleEvents } from '../state/selectors'
 
 const FORMATS = [{ id: 'online', label: 'Online' }, { id: 'in-person', label: 'In person' }] as const
@@ -32,7 +32,7 @@ function fromIntent(intent: SearchIntent | undefined, tz: string): EventFilters 
 }
 
 export function EventsPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const location = useLocation()
   const intent = (location.state as { intent?: SearchIntent } | null)?.intent
   const [filters, setFilters] = useState<EventFilters>(() => fromIntent(intent, me.timeZone))
@@ -103,10 +103,10 @@ export function EventsPage() {
       <p className="mt-6 mb-3 text-sm text-muted" aria-live="polite">{results.length} {results.length === 1 ? 'event' : 'events'}</p>
       <div className="space-y-4">
         {results.length === 0 ? (
-          <EmptyState icon="calendar" title="No events match" body="Nothing in the demonstration records fits all of these filters. Clear a filter, or host a workshop yourself." action={<div className="flex flex-wrap justify-center gap-2"><Button variant="secondary" onClick={() => setFilters(EMPTY_EVENT_FILTERS)}>Clear filters</Button><Button onClick={() => setCreating('hosted')}>Host a workshop</Button></div>} />
+          <EmptyState icon="calendar" title="No events match" body="No event fits all of these filters. Clear a filter, or host a workshop yourself." action={<div className="flex flex-wrap justify-center gap-2"><Button variant="secondary" onClick={() => setFilters(EMPTY_EVENT_FILTERS)}>Clear filters</Button><Button onClick={() => setCreating('hosted')}>Host a workshop</Button></div>} />
         ) : results.map((e) => <EventCard key={e.id} event={e} />)}
       </div>
-      <p className="mt-6 text-[13px] text-muted">All events, hosts and attendance numbers are fictional. RSVPs are stored in this browser only. External listings are attributed to their original organizers and do not imply a partnership.</p>
+      <p className="mt-6 text-[13px] text-muted">Workshops are run by teams and reviewed by TeamBridge moderators. External listings are attributed to their original organizers and do not imply a partnership.</p>
       <NewEventModal open={creating !== null} initialKind={creating ?? 'hosted'} onClose={() => setCreating(null)} />
     </div>
   )

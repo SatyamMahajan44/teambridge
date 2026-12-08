@@ -4,14 +4,15 @@ import { Tag } from '../../components/ui/Chips'
 import { Card, EmptyState, Notice } from '../../components/ui/Layout'
 import { Modal } from '../../components/ui/Modal'
 import { useToast } from '../../components/ui/Toast'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { membersOf } from '../../state/selectors'
 import { useLiveSession } from '../LiveProvider'
 import { supabase } from '../supabase'
+import { downloadDataExport } from '../dataExport'
 
 /** Live team members: invite codes, removal and ownership transfer. Every call is checked by the database. */
 export function LiveMembers() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const live = useLiveSession()
   const notify = useToast()
   const [invite, setInvite] = useState<{ code: string; role: string } | null>(null)
@@ -65,7 +66,7 @@ export function LiveMembers() {
 
 /** Sign out and delete your account. */
 export function AccountPanel() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const live = useLiveSession()
   const notify = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -87,6 +88,11 @@ export function AccountPanel() {
         <Button variant="secondary" className="mt-3" onClick={() => void live?.signOut()}>Sign out</Button>
       </Card>
       <Card className="p-5">
+        <h2 className="text-lg font-medium">Download your data</h2>
+        <p className="mt-1 text-sm text-ink-soft">A copy of your account details and your teams’ records (profile, members, connections, messages, posts, reviews, circles, workshops and preferences) as a JSON file.</p>
+        <Button variant="secondary" className="mt-3" onClick={() => { downloadDataExport(state, live?.email); notify('Download started', 'Your data is saved as a JSON file.') }}>Download my data</Button>
+      </Card>
+      <Card className="p-5">
         <h2 className="text-lg font-medium">Delete your account</h2>
         <p className="mt-1 text-sm text-ink-soft">Removes your account and profile. A team where you are the only member is closed and hidden. Messages you sent stay in their conversations without your name, and any safety reports are kept for moderators, so the record stays accurate.</p>
         <Button variant="danger" className="mt-3" onClick={() => setConfirming(true)}>Delete my account</Button>
@@ -100,7 +106,7 @@ export function AccountPanel() {
 
 /** Moderators: new teams waiting for verification, and suspended teams. */
 export function VerificationQueue() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const live = useLiveSession()
   const notify = useToast()
   const waiting = state.teams.filter((t) => t.verification !== 'verified')

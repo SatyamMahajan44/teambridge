@@ -1,8 +1,7 @@
-import { copy } from '../../live/mode'
 import { useState } from 'react'
 import { buildIcs, downloadIcs } from '../../lib/ics'
 import { isHttpUrl } from '../../lib/links'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { meetingsOf } from '../../state/selectors'
 import type { Connection, Meeting, Team } from '../../types'
 import { Button } from '../ui/Button'
@@ -19,7 +18,7 @@ function exportMeeting(m: Meeting, me: Team, partner: Team, c: Pick<Connection, 
 }
 
 function MeetingRow({ m, connection, partner, onModal }: { readonly m: Meeting; readonly connection: Pick<Connection, 'id' | 'status' | 'sharedGoal' | 'goal'>; readonly partner: Team; readonly onModal: (mode: MeetingMode, base: Meeting) => void }) {
-  const { me, state, dispatch } = useDemo()
+  const { me, state, dispatch } = useAppState()
   const notify = useToast()
   const at = () => new Date().toISOString()
   const mineProposal = m.proposedByTeamId === me.id
@@ -27,7 +26,7 @@ function MeetingRow({ m, connection, partner, onModal }: { readonly m: Meeting; 
   const past = new Date(m.startsAt).getTime() + m.durationMinutes * 60_000 < Date.now()
   const respond = (response: 'accept' | 'decline') => {
     dispatch({ type: 'respondMeeting', id: m.id, response, byTeamId: me.id, at: at() })
-    notify(response === 'accept' ? 'Meeting confirmed' : 'Meeting declined', response === 'accept' ? `Confirmed by both teams.${copy(` ${partner.name} was notified (demo).`, '')}` : 'You can suggest another time.')
+    notify(response === 'accept' ? 'Meeting confirmed' : 'Meeting declined', response === 'accept' ? `Confirmed by both teams.` : 'You can suggest another time.')
   }
   return (
     <li className={`rounded-xl border p-3.5 ${m.status === 'confirmed' ? 'border-ok/30 bg-ok-soft/40' : m.status === 'proposed' ? 'border-warn/30 bg-warn-soft/40' : 'border-line bg-paper'}`}>
@@ -58,7 +57,7 @@ function MeetingRow({ m, connection, partner, onModal }: { readonly m: Meeting; 
           <>
             <Button size="sm" variant="secondary" onClick={() => { exportMeeting(m, me, partner, connection); notify('Calendar file downloaded', 'An .ics file was created on your device. No calendar account was accessed.') }}><Icon name="download" /> Add to calendar (.ics)</Button>
             <Button size="sm" variant="ghost" onClick={() => onModal('reschedule', m)}>Reschedule</Button>
-            <Button size="sm" variant="ghost" onClick={() => { dispatch({ type: 'cancelMeeting', id: m.id, byTeamId: me.id, at: at() }); notify('Meeting cancelled', copy(`${partner.name} was notified (demo).`, `${partner.name} will see it on their dashboard.`)) }}>Cancel</Button>
+            <Button size="sm" variant="ghost" onClick={() => { dispatch({ type: 'cancelMeeting', id: m.id, byTeamId: me.id, at: at() }); notify('Meeting cancelled', `${partner.name} will see it on their dashboard.`) }}>Cancel</Button>
           </>
         )}
       </div>
@@ -68,7 +67,7 @@ function MeetingRow({ m, connection, partner, onModal }: { readonly m: Meeting; 
 
 /** Proposed versus confirmed meetings for one connection, with both teams' local times. */
 export function MeetingPanel({ connection, partner }: { readonly connection: Pick<Connection, 'id' | 'status' | 'sharedGoal' | 'goal'>; readonly partner: Team }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const [modal, setModal] = useState<{ readonly mode: MeetingMode; readonly base?: Meeting } | null>(null)
   const all = meetingsOf(state, connection.id)
   const live = all.filter((m) => m.status === 'proposed' || (m.status === 'confirmed' && new Date(m.startsAt).getTime() + m.durationMinutes * 60_000 >= Date.now()))

@@ -18,13 +18,64 @@ const profileSchema = z.object({
   roleKind: z.enum(['coach', 'mentor']),
   adult: z.literal(true, { error: 'TeamBridge accounts are for adults (18 or older).' }),
   ypp: z.literal(true, { error: 'Confirm that you are screened and follow youth protection rules.' }),
-  policies: z.literal(true, { error: 'Accept the Code of Conduct and Privacy Policy to continue.' }),
+  policies: z.literal(true, { error: 'Accept the Terms of Use, Code of Conduct and Privacy Policy to continue.' }),
 })
 
 const ROLES = [
   { id: 'coach', label: 'Coach or adult team lead', hint: 'You lead or co-lead an FTC team.' },
   { id: 'mentor', label: 'Adult mentor', hint: 'You support a team with technical or outreach skills.' },
 ] as const
+
+function PolicyLinks() {
+  return <>I accept the <Link to="/terms" target="_blank" className="font-medium link">Terms of Use</Link>, <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link>.</>
+}
+
+/** Shown once after the policies change, before the person continues. */
+export function PolicyUpdatePage() {
+  const live = useLiveSession()
+  const notify = useToast()
+  const [accepted, setAccepted] = useState(false)
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  const accept = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!accepted) return setError('Accept the updated policies to continue.')
+    setBusy(true)
+    const { data } = await supabase().auth.getUser()
+    const { error: failed } = await supabase().from('profiles').update({ policies_version: SITE.policyVersion, policies_accepted_at: new Date().toISOString() }).eq('id', data.user?.id)
+    setBusy(false)
+    if (failed) return notify('Not saved', 'Please try again.')
+    await live?.reload()
+  }
+
+  const deleteAccount = async () => {
+    if (!window.confirm('Delete your TeamBridge account? This cannot be undone.')) return
+    const { error: failed } = await supabase().rpc('delete_my_account')
+    if (failed) return notify('Account not deleted', /Transfer ownership/i.test(failed.message) ? 'Make another member the owner of your team first.' : 'Please try again.')
+    await live?.signOut()
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader eyebrow="Policy update" title="We have updated our policies" description={`The Terms of Use, Code of Conduct and Privacy Policy changed on ${SITE.policyEffectiveDate}. Please read them and accept to keep using TeamBridge.`} />
+      <Card className="mt-6 p-6">
+        <form onSubmit={accept} className="space-y-5" noValidate>
+          <Checkbox checked={accepted} onChange={(v) => { setAccepted(v); setError(undefined) }} error={error} label={<PolicyLinks />} />
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Accept and continue'}</Button>
+            <Button type="button" variant="ghost" onClick={() => void live?.signOut()}>Sign out</Button>
+          </div>
+        </form>
+      </Card>
+      <p className="mt-4 text-sm text-muted">
+        Do not want to accept? You can{' '}
+        <button type="button" className="font-medium link" onClick={() => void deleteAccount()}>delete your account</button>
+        {' '}instead. A team owner with other members must hand over ownership first.
+      </p>
+    </div>
+  )
+}
 
 export function ProfileSetupPage() {
   const live = useLiveSession()
@@ -66,7 +117,7 @@ export function ProfileSetupPage() {
             checked={form.policies}
             onChange={(v) => setForm({ ...form, policies: v })}
             error={errors.policies}
-            label={<>I accept the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link>.</>}
+            label={<PolicyLinks />}
           />
           <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Continue'}</Button>
         </form>

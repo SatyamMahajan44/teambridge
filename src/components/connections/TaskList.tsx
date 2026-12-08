@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { newId } from '../../lib/id'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { Connection, ConnectionTask, Team } from '../../types'
 import { Button } from '../ui/Button'
 import { Tag } from '../ui/Chips'
@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon'
 
 /** Agreed actions and suggestions stay visibly distinct. Private actions are visible only to the team that wrote them. */
 export function TaskList({ connection, partner }: { readonly connection: Connection; readonly partner: Team }) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const [text, setText] = useState('')
   const [owner, setOwner] = useState<'me' | 'them' | 'none'>('none')
   const [due, setDue] = useState('')

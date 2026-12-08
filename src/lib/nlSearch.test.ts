@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { UFORCE } from '../data/teams'
+import { UFORCE } from '../test/fixtures/teams'
 import { EMPTY_FILTERS, defaultFiltersFor } from './filters'
 import { applyIntentToFilters, parseSearch } from './nlSearch'
 

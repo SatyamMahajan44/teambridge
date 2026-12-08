@@ -2,8 +2,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { createSeedState } from '../data/seed'
-import type { DemoState } from '../types'
+import { createSeedState } from './fixtures/seed'
+import type { AppState } from '../types'
 import { memoryRepository, renderRoute } from './render'
 
 async function settled(): Promise<HTMLElement> {
@@ -12,7 +12,7 @@ async function settled(): Promise<HTMLElement> {
   return main
 }
 
-const asTeam = (id: string) => memoryRepository({ ...createSeedState(), activeTeamId: id } satisfies DemoState)
+const asTeam = (id: string) => memoryRepository({ ...createSeedState(), activeTeamId: id } satisfies AppState)
 const button = (name: RegExp | string) => screen.getByRole('button', { name })
 
 describe('team journey', () => {
@@ -194,22 +194,5 @@ describe('settings', () => {
     await settled()
     for (const tab of screen.queryAllByRole('tab')) await user.click(tab)
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy()
-  })
-})
-
-describe('account switching', () => {
-  it('switches to another demo team and to the organizer role', async () => {
-    const user = userEvent.setup()
-    const repository = memoryRepository()
-    renderRoute('/dashboard', { repository })
-    await settled()
-    await user.click(screen.getByRole('button', { name: /demo account|account/i }))
-    const other = screen.getAllByRole('menuitemradio').find((m) => m.getAttribute('aria-checked') === 'false')
-    await user.click(other!)
-    await waitFor(() => expect(repository.saved().activeTeamId).not.toBe('uforce'))
-    await user.click(screen.getByRole('button', { name: /demo account|account/i }))
-    const organizer = screen.getAllByRole('menuitemradio').find((m) => /organizer/i.test(m.textContent ?? ''))
-    await user.click(organizer!)
-    await waitFor(() => expect(repository.saved().organizerActive).toBe(true))
   })
 })

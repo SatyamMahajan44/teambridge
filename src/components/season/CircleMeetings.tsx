@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { buildIcs, downloadIcs } from '../../lib/ics'
 import { newId } from '../../lib/id'
 import { addDaysToDate, dateInputValue, formatInZone, timeInputValue, zonedToUtc } from '../../lib/time'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { attendanceFor, suggestedCircleSlots } from '../../state/season/selectors'
 import { findTeam } from '../../state/selectors'
 import type { BuildCircle, CircleSlot } from '../../state/season/types'
@@ -15,7 +15,7 @@ import { Panel } from './Shared'
 import { timestamp } from './formValues'
 
 export function CircleMeetings({ circle }: { circle: BuildCircle }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const facilitator = circle.facilitator === me.id
   const [propose, setPropose] = useState<CircleSlot | 'new' | null>(null)
@@ -69,7 +69,7 @@ export function CircleMeetings({ circle }: { circle: BuildCircle }) {
       <Button onClick={() => {
         if (!decision) return
         dispatch({ type: 'circleMeeting', id: circle.id, slot: decision.slot.id, status: decision.status, facilitatorId: meetingFacilitator, at: timestamp() })
-        notify(decision.status === 'confirmed' ? 'Circle meeting confirmed' : 'Circle time cancelled', 'Members receive the update in the demo according to their preferences.')
+        notify(decision.status === 'confirmed' ? 'Circle meeting confirmed' : 'Circle time cancelled', 'Member teams see the update on their dashboards.')
         setDecision(null)
       }}>{decision?.status === 'confirmed' ? 'Confirm meeting' : 'Cancel this time'}</Button>
     </>}>
@@ -82,7 +82,7 @@ export function CircleMeetings({ circle }: { circle: BuildCircle }) {
 }
 
 function SlotForm({ circle, replaces, onClose }: { circle: BuildCircle; replaces?: CircleSlot; onClose: () => void }) {
-  const { me, state, dispatch } = useDemo()
+  const { me, state, dispatch } = useAppState()
   const notify = useToast()
   const [date, setDate] = useState(addDaysToDate(dateInputValue(new Date(), me.timeZone), 1))
   const [time, setTime] = useState('16:00')

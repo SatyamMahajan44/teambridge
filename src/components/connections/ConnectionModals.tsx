@@ -1,4 +1,3 @@
-import { copy } from '../../live/mode'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { skillLabel } from '../../data/options'
@@ -6,7 +5,7 @@ import { newId } from '../../lib/id'
 import { addDaysToDate, dateInputValue, zonedToUtc } from '../../lib/time'
 import type { FieldErrors } from '../../lib/validation'
 import { acceptSchema, checkInSchema, meetingSchema, validate } from '../../lib/validation'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import type { Connection, Meeting, Team } from '../../types'
 import { fitsAvailability } from '../../lib/availability'
 import { OverlapPanel } from '../schedule/OverlapPanel'
@@ -47,7 +46,7 @@ function buildProposal(connection: Connection, me: Team, form: { date: string; t
 const isMeeting = (v: Meeting | FieldErrors): v is Meeting => 'connectionId' in v
 
 export function AcceptModal({ connection, partner, onClose }: ModalProps) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const blank = { sharedGoal: '', nextStep: '', propose: false, timeChoice: 'yes' as 'yes' | 'other' | 'later', date: inDays(3, me.timeZone), time: '16:00', durationMinutes: 60 }
   const [form, setForm] = useState(blank)
@@ -74,7 +73,7 @@ export function AcceptModal({ connection, partner, onClose }: ModalProps) {
     }
     const confirm = Boolean(asked && form.timeChoice === 'yes' && new Date(asked.startsAt).getTime() > Date.now())
     dispatch({ type: 'acceptConnection', id: connection.id, sharedGoal: result.data.sharedGoal, nextStep: result.data.nextStep, at: new Date().toISOString(), meeting, confirmRequestedTime: confirm })
-    notify(`Connected with ${partner?.name ?? 'team'}${copy(' (demo)', '')}`, confirm ? 'The time they asked for is confirmed on both dashboards.' : meeting ? 'Messages are open. The first meeting is only a proposal until they accept.' : 'It is now an active connection and messages are open. Propose a meeting when you are ready.')
+    notify(`Connected with ${partner?.name ?? 'team'}`, confirm ? 'The time they asked for is confirmed on both dashboards.' : meeting ? 'Messages are open. The first meeting is only a proposal until they accept.' : 'It is now an active connection and messages are open. Propose a meeting when you are ready.')
     onClose()
   }
 
@@ -105,14 +104,14 @@ export function AcceptModal({ connection, partner, onClose }: ModalProps) {
             {form.propose && <MeetingFields form={form} set={(k, v) => set(k, v as never)} errors={errors} tz={me.timeZone} />}
           </>
         )}
-        <Notice icon="users">{copy('Scheduling stays inside this prototype: no calendar or video service is used.', 'TeamBridge does not host calls: add your own video link.')} Coaches from both teams should be included, with at least two adults on any call with students.</Notice>
+        <Notice icon="users">{'TeamBridge does not host calls: add your own video link.'} Coaches from both teams should be included, with at least two adults on any call with students.</Notice>
       </div>
     </Modal>
   )
 }
 
 export function CheckInModal({ connection, partner, onClose }: ModalProps) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const blank = { happened: 'yes' as 'yes' | 'no' | 'rescheduled', workedOn: '', nextStep: '', decision: 'continue' as 'continue' | 'close', propose: false, date: inDays(7, me.timeZone), time: '16:00', durationMinutes: 60 }
   const [form, setForm] = useState(blank)
@@ -159,7 +158,7 @@ export function CheckInModal({ connection, partner, onClose }: ModalProps) {
 }
 
 export function CloseModal({ connection, partner, mode, onClose }: ModalProps & { readonly mode: 'complete' | 'rematch' }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const [note, setNote] = useState('')
@@ -171,7 +170,7 @@ export function CloseModal({ connection, partner, mode, onClose }: ModalProps & 
     const at = new Date().toISOString()
     if (rematch) {
       dispatch({ type: 'requestRematch', id: connection.id, note: text, at })
-      notify(copy('Rematch requested (demo)', 'Rematch requested'), `Showing other teams that offer ${skillLabel(connection.topic)}.`)
+      notify('Rematch requested', `Showing other teams that offer ${skillLabel(connection.topic)}.`)
       onClose()
       navigate(`/teams?need=${connection.topic}`)
     } else {
@@ -184,7 +183,7 @@ export function CloseModal({ connection, partner, mode, onClose }: ModalProps & 
 
   return (
     <Modal open={Boolean(connection)} onClose={onClose} title={rematch ? 'Request a rematch' : `Complete connection with ${partner?.name ?? 'team'}`} description={rematch ? 'Not the right fit? That is normal. This closes the connection politely and helps you find another team.' : 'Mark the shared goal as reached and close this connection.'} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit}>{rematch ? 'Close and find other teams' : 'Mark complete'}</Button></>}>
-      <TextArea label={rematch ? 'What would make a better match?' : 'Closing note'} optional rows={3} value={note} onChange={(e) => setNote(e.target.value)} hint={copy('Private to your team in this demo.', 'Visible to both teams in the connection history.')} />
+      <TextArea label={rematch ? 'What would make a better match?' : 'Closing note'} optional rows={3} value={note} onChange={(e) => setNote(e.target.value)} hint={'Visible to both teams in the connection history.'} />
     </Modal>
   )
 }

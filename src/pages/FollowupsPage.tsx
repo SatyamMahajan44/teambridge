@@ -10,7 +10,7 @@ import { EmptyState, Notice, PageHeader } from '../components/ui/Layout'
 import { useToast } from '../components/ui/Toast'
 import { newId } from '../lib/id'
 import { isHttpUrl } from '../lib/links'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { canSeeReview, canSeeSource, followupHref, publicSource, reviewHref, sourceReview } from '../state/season/selectors'
 import type { Followup, FollowupSource } from '../state/season/types'
 import { findTeam } from '../state/selectors'
@@ -18,7 +18,7 @@ import { findTeam } from '../state/selectors'
 const ROOT = '/collaborate/follow-ups'
 
 export function FollowupsPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const records = state.season.followups.filter((f) => (f.published && publicSource(state, f.source)) || (!state.organizerActive && f.teamId === me.id && canSeeSource(state, f.source, me.id)))
   return <div className="space-y-5">
     <BackLink to="/collaborate">Collaborate</BackLink>
@@ -31,7 +31,7 @@ export function FollowupsPage() {
 }
 
 function SourceLink({ source }: { source: FollowupSource }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const review = sourceReview(state, source)
   const title = source.kind === 'resource' ? source.title : source.kind === 'feedback' ? `Feedback on ${review?.title}` : review?.title
   const href = source.kind === 'resource' ? `/teams/${source.teamId}#resource-${encodeURIComponent(source.title)}` : `${reviewHref(review?.id ?? source.id)}${source.kind === 'feedback' ? `#${source.id}` : ''}`
@@ -40,7 +40,7 @@ function SourceLink({ source }: { source: FollowupSource }) {
 
 export function FollowupDetailPage() {
   const { id } = useParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const f = state.season.followups.find((x) => x.id === id)
   const own = Boolean(f && f.teamId === me.id && !state.organizerActive)
   if (!f || !(f.published && publicSource(state, f.source)) && !(own && canSeeSource(state, f.source, me.id))) return <MissingFollowup />
@@ -64,7 +64,7 @@ function MissingFollowup() {
 export function EditFollowupPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const previous = state.season.followups.find((f) => f.id === id && f.teamId === me.id && canSeeSource(state, f.source, me.id))
   const reviews: FollowupSource[] = state.season.reviews.filter((r) => r.status !== 'draft' && canSeeReview(r, me.id)).flatMap((r) => [
     { kind: 'review', id: r.id, teamId: r.teamId },
@@ -88,7 +88,7 @@ export function EditFollowupPage() {
 const keyFor = (s: FollowupSource) => JSON.stringify([s.kind, s.teamId, s.id])
 
 function FollowupEditor({ sources, initial, previous }: { sources: FollowupSource[]; initial?: FollowupSource; previous?: Followup }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const navigate = useNavigate()
   const notify = useToast()
   const [selected, setSelected] = useState(initial ? keyFor(initial) : '')

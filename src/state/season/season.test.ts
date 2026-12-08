@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSeedState } from '../../data/seed'
-import { loadState, saveState, clearState, STORAGE_KEY } from '../../data/storage'
+import { createSeedState } from '../../test/fixtures/seed'
 import { attentionFor } from '../attention'
 import { buildDigest } from '../digest'
 import { reducer } from '../reducer'
@@ -137,16 +136,4 @@ describe('season collaboration', () => {
     expect(withdrawn.season.topics[0].interest.some((i) => i.teamId === teamId)).toBe(false)
   })
 
-  it('migrates v2 without dropping existing data, persists new records and resets', () => {
-    const { season, ...previous } = seed()
-    const data = new Map([[STORAGE_KEY, JSON.stringify({ ...previous, version: 2, savedEvents: { uforce: ['existing'] } })]])
-    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v) }, removeItem: (k: string) => { data.delete(k) } }
-    const migrated = loadState(storage, now)
-    expect(migrated.savedEvents.uforce).toEqual(['existing'])
-    expect(migrated.season.reviews).toHaveLength(season.reviews.length)
-    expect(saveState({ ...migrated, season: { ...migrated.season, reviews: [] } }, storage)).toBe(true)
-    expect(loadState(storage, now).season.reviews).toEqual([])
-    clearState(storage)
-    expect(loadState(storage, now).season.reviews).toEqual(season.reviews)
-  })
 })

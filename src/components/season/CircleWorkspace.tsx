@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { newId } from '../../lib/id'
 import { isHttpUrl } from '../../lib/links'
 import { formatInZone } from '../../lib/time'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { canSeeReview, reviewHref } from '../../state/season/selectors'
 import { findTeam } from '../../state/selectors'
 import type { BuildCircle, CircleEntryKind } from '../../state/season/types'
@@ -24,12 +24,12 @@ const ENTRIES: Record<CircleEntryKind, string> = {
 }
 
 export function CircleWorkspace({ circle }: { circle: BuildCircle }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const facilitator = me.id === circle.facilitator
   const notify = useToast()
   const [agenda, setAgenda] = useState<string>()
   return <div className="space-y-5">
-    <Notice icon="lock">Group discussion, agenda, and working notes are visible to current member teams in this browser demo.</Notice>
+    <Notice icon="lock">Group discussion, agenda and working notes are visible only to the circle’s member teams.</Notice>
     <div className="grid gap-5 lg:grid-cols-2">
       <Panel title="Team roster">
         <ul className="space-y-2">{circle.members.map((id) => <li key={id}><Link className="font-medium link" to={`/teams/${id}`}>{findTeam(state, id)?.name}</Link>{circle.facilitator === id && <span className="text-sm text-muted"> · facilitator</span>}</li>)}</ul>
@@ -87,7 +87,7 @@ export function CircleWorkspace({ circle }: { circle: BuildCircle }) {
 }
 
 function EntryForm({ circle }: { circle: BuildCircle }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const [kind, setKind] = useState<CircleEntryKind>('action')
   const [body, setBody] = useState('')

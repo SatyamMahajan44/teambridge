@@ -1,10 +1,9 @@
 import { createSeasonSeed, seasonEvents } from './season'
 import { seedConnections, seedConversations, seedHelpRequests, seedHelpResponses, seedMeetings, seedMembers, seedNotifications, seedRegistrations, seedReports } from './activity'
 import { CONFIRMED_DAYS_AGO, LAST_ACTIVE_DAYS_AGO, SEED_TEAMS, UFORCE_ID } from './teams'
-import type { DemoState, Team } from '../types'
+import { STATE_VERSION } from '../../data/defaults'
+import type { AppState, Team } from '../../types'
 
-/** Bump when the persisted shape changes and add its migration in storage.ts. */
-export const STATE_VERSION = 3
 
 const DAY = 86_400_000
 
@@ -16,14 +15,16 @@ function withActivity(team: Team, now: Date): Team {
   return { ...team, lastActiveAt: stamp(active), availabilityConfirmedAt: stamp(confirmed), capacityUpdatedAt: stamp(confirmed) }
 }
 
-export function createSeedState(now: Date = new Date()): DemoState {
+export function createSeedState(now: Date = new Date()): AppState {
   const { conversations, messages } = seedConversations(now)
   return {
     version: STATE_VERSION,
     season: createSeasonSeed(now),
     seededAt: now.toISOString(),
+    // A test operator who belongs to every fixture team and moderates, so tests can act as any team.
+    viewer: { userId: 'test-user', displayName: 'Test Coach', roleKind: 'coach', isModerator: true, roles: Object.fromEntries(SEED_TEAMS.map((t) => [t.id, 'owner'])) },
     activeTeamId: UFORCE_ID,
-    accountIds: [UFORCE_ID],
+    accountIds: SEED_TEAMS.map((t) => t.id),
     organizerActive: false,
     teams: SEED_TEAMS.map((t) => withActivity(t, now)),
     members: seedMembers(now),
@@ -42,6 +43,5 @@ export function createSeedState(now: Date = new Date()): DemoState {
     reports: seedReports(now),
     notifications: seedNotifications(now),
     prefs: {},
-    digestLog: [],
   }
 }

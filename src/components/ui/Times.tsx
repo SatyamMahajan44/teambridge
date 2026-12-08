@@ -4,7 +4,7 @@ import { formatRangeWithZone, zoneOffsetLabel } from '../../lib/time'
 const cityOf = (tz: string): string => timeZoneLabel(tz).split(' / ')[0]
 
 /**
- * Shows a time the way this prototype always does: the viewer's own time first, then the other party's
+ * Shows a time the way TeamBridge always does: the viewer's own time first, then the other party's
  * local time, each with an explicit zone. Nothing here is a hard-coded UTC offset: both come from Intl.
  */
 export function ZonedTimes({ startsAt, minutes, viewerZone, otherZone, otherLabel, viewerLabel = 'Your time', size = 'sm' }: { readonly startsAt: string; readonly minutes: number; readonly viewerZone: string; readonly otherZone?: string; readonly otherLabel?: string; readonly viewerLabel?: string; readonly size?: 'sm' | 'lg' }) {

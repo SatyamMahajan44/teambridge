@@ -1,4 +1,3 @@
-import { copy } from '../../live/mode'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,10 +7,10 @@ import { fitsAvailability } from '../../lib/availability'
 import { rankTeams } from '../../lib/matching'
 import { relativeTime } from '../../lib/time'
 import { REMINDER_COOLDOWN_DAYS } from '../../state/helpers'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { canRequest, conversationBetween, discoverableTeams, findTeam, partnerId } from '../../state/selectors'
 import type { Connection, Team } from '../../types'
-import { TeamMonogram } from '../layout/AccountSwitcher'
+import { TeamMonogram } from '../ui/TeamMonogram'
 import { OverlapPanel } from '../schedule/OverlapPanel'
 import { locationLabel } from '../teams/TeamBits'
 import { Button } from '../ui/Button'
@@ -34,7 +33,6 @@ function PartnerHeader({ team, meta }: { readonly team?: Team; readonly meta: st
       <div className="min-w-0">
         <p className="font-medium">
           {team ? <Link to={`/teams/${team.id}`} className="hover:text-accent">{team.name}</Link> : 'Unknown team'}
-          {team?.kind === 'demo' && <span className="ml-1.5 text-xs font-normal text-muted">demo team</span>}
         </p>
         <p className="text-[13px] text-muted">{team ? locationLabel(team) : ''} · {meta}</p>
       </div>
@@ -59,7 +57,7 @@ function RequestBody({ c }: { readonly c: Connection }) {
 
 /** The specific time a request asked for, shown in both teams' local times, with whether it fits the receiver's listed availability. */
 export function RequestedTime({ c, receiver }: { readonly c: Connection; readonly receiver: boolean }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   if (!c.requestedTime) return null
   const partner = findTeam(state, partnerId(c, me.id))
   const fits = fitsAvailability(receiver ? me : (partner ?? me), c.requestedTime.startsAt, c.requestedTime.durationMinutes)
@@ -76,7 +74,7 @@ export function RequestedTime({ c, receiver }: { readonly c: Connection; readonl
 const daysLeft = (iso: string | undefined): number | undefined => (iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / DAY)) : undefined)
 
 export function IncomingCard({ c, onAction }: { readonly c: Connection; readonly onAction: (a: ConnectionAction, c: Connection) => void }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const from = findTeam(state, c.fromTeamId)
   const left = daysLeft(c.expiresAt)
@@ -89,7 +87,7 @@ export function IncomingCard({ c, onAction }: { readonly c: Connection; readonly
       {left !== undefined && <p className="mt-2 text-[13px] text-muted">Expires in {left} {left === 1 ? 'day' : 'days'} if unanswered.</p>}
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
         <Button onClick={() => onAction('accept', c)}><Icon name="check" /> Accept</Button>
-        <Button variant="secondary" onClick={() => { dispatch({ type: 'declineConnection', id: c.id, at: new Date().toISOString() }); notify('Request declined', copy(`${from?.name ?? 'The team'} would see a polite “not available right now” in a real pilot. Nothing was sent.`, `${from?.name ?? 'The team'} will see that you are not available right now.`)) }}>Decline</Button>
+        <Button variant="secondary" onClick={() => { dispatch({ type: 'declineConnection', id: c.id, at: new Date().toISOString() }); notify('Request declined', `${from?.name ?? 'The team'} will see that you are not available right now.`) }}>Decline</Button>
         {from && <Link to={`/messages/${conversationBetween(state, me.id, from.id)?.id ?? `new/${from.id}`}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-ink-soft hover:bg-sand hover:text-ink"><Icon name="message" /> Read intro in Messages</Link>}
       </div>
     </article>
@@ -97,7 +95,7 @@ export function IncomingCard({ c, onAction }: { readonly c: Connection; readonly
 }
 
 function RematchSuggestions({ c }: { readonly c: Connection }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const options = useMemo(
     () => rankTeams(me, discoverableTeams(state).filter((t) => t.id !== c.toTeamId)).filter((r) => r.team.offers.includes(c.topic) && canRequest(state, me.id, r.team.id, c.supportType).ok).slice(0, 3),
     [me, state, c],
@@ -105,7 +103,7 @@ function RematchSuggestions({ c }: { readonly c: Connection }) {
   return (
     <div className="mt-3 rounded-xl border border-line bg-paper p-3.5">
       <p className="mb-2 text-[13px] font-medium text-ink">Other teams that offer {skillLabel(c.topic)}</p>
-      {options.length === 0 ? <p className="text-sm text-muted">{copy('No other demo team currently fits.', 'No other team currently fits.')} Try the Help Board for asynchronous help.</p> : (
+      {options.length === 0 ? <p className="text-sm text-muted">{'No other team currently fits.'} Try the Help Board for asynchronous help.</p> : (
         <ul className="space-y-2">
           {options.map((r) => (
             <li key={r.team.id} className="flex flex-wrap items-center gap-2 text-sm">
@@ -122,7 +120,7 @@ function RematchSuggestions({ c }: { readonly c: Connection }) {
 }
 
 export function OutgoingCard({ c }: { readonly c: Connection }) {
-  const { state, dispatch, me } = useDemo()
+  const { state, dispatch, me } = useAppState()
   const notify = useToast()
   const to = findTeam(state, c.toTeamId)
   const age = Math.floor((Date.now() - new Date(c.createdAt).getTime()) / DAY)
@@ -141,10 +139,10 @@ export function OutgoingCard({ c }: { readonly c: Connection }) {
       <RequestedTime c={c} receiver={false} />
       {to && !c.requestedTime && <div className="mt-3"><OverlapPanel me={me} them={to} compact /></div>}
       <p className={`mt-3 text-[13px] ${stale ? 'font-medium text-warn' : 'text-muted'}`}>
-        {stale ? `No response in ${age} days.` : 'Waiting for a response.'}{left !== undefined && ` It expires in ${left} ${left === 1 ? 'day' : 'days'}.`}{copy(' Demo teams never reply on their own: switch accounts to answer as them.', '')}
+        {stale ? `No response in ${age} days.` : 'Waiting for a response.'}{left !== undefined && ` It expires in ${left} ${left === 1 ? 'day' : 'days'}.`}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <Button variant="secondary" size="sm" disabled={cooling} title={cooling ? `A reminder was sent ${relativeTime(last.at)}. You can send another after ${REMINDER_COOLDOWN_DAYS} days.` : undefined} onClick={() => { dispatch({ type: 'sendReminder', id: c.id, byTeamId: me.id, at: new Date().toISOString() }); notify(copy('Reminder sent (demo)', 'Reminder sent'), copy('Added to the conversation. No email or message left your browser.', 'A reminder was added to your conversation with them.')) }}>
+        <Button variant="secondary" size="sm" disabled={cooling} title={cooling ? `A reminder was sent ${relativeTime(last.at)}. You can send another after ${REMINDER_COOLDOWN_DAYS} days.` : undefined} onClick={() => { dispatch({ type: 'sendReminder', id: c.id, byTeamId: me.id, at: new Date().toISOString() }); notify('Reminder sent', 'A reminder was added to your conversation with them.') }}>
           <Icon name="bell" /> {cooling ? 'Reminder sent' : 'Send a reminder'}
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setShowAlt((v) => !v)} aria-expanded={showAlt}><Icon name="swap" /> {stale ? 'Find another team' : 'See alternatives'}</Button>
@@ -156,7 +154,7 @@ export function OutgoingCard({ c }: { readonly c: Connection }) {
 }
 
 function NotesThread({ c, me, partner }: { readonly c: Connection; readonly me: Team; readonly partner?: Team }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const [text, setText] = useState('')
   const add = (e: FormEvent) => {
     e.preventDefault()
@@ -188,7 +186,7 @@ function NotesThread({ c, me, partner }: { readonly c: Connection; readonly me: 
 }
 
 export function ActiveConnectionCard({ c, onAction }: { readonly c: Connection; readonly onAction: (a: ConnectionAction, c: Connection) => void }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const partner = findTeam(state, partnerId(c, me.id))
   const lastCheckIn = c.checkIns[c.checkIns.length - 1]
@@ -226,7 +224,7 @@ export function ActiveConnectionCard({ c, onAction }: { readonly c: Connection; 
 }
 
 export function PastRow({ c }: { readonly c: Connection }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const partner = findTeam(state, partnerId(c, me.id))
   return (
     <li className="rounded-xl border border-line bg-card px-4 py-3 text-sm">

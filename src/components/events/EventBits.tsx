@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { CAPACITY_UNITS, LEVELS, labelOf } from '../../data/options'
 import { formatDateParts } from '../../lib/time'
 import { isUpcomingEvent } from '../../lib/events'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { eventPlacesLeft, findTeam, registrationFor, savedEventIds } from '../../state/selectors'
 import type { CommunityEvent } from '../../types'
 import { Tag } from '../ui/Chips'
@@ -20,7 +20,7 @@ export function ExternalBadge() {
 
 /** `bar` adds a fill meter; the text stays the accessible source of truth. */
 export function CapacityText({ event, bar = false }: { readonly event: CommunityEvent; readonly bar?: boolean }) {
-  const { state } = useDemo()
+  const { state } = useAppState()
   if (event.kind === 'external') return <span className="text-sm text-muted">Places are managed by the organizer.</span>
   if (event.capacity <= 0) return <span className="text-sm text-muted">Capacity not set yet.</span>
   const left = eventPlacesLeft(state, event)
@@ -42,7 +42,7 @@ export function CapacityText({ event, bar = false }: { readonly event: Community
 }
 
 export function SaveEventButton({ eventId, size = 'sm' }: { readonly eventId: string; readonly size?: 'sm' | 'md' }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const saved = savedEventIds(state).includes(eventId)
   return (
@@ -53,7 +53,7 @@ export function SaveEventButton({ eventId, size = 'sm' }: { readonly eventId: st
 }
 
 export function EventCard({ event }: { readonly event: CommunityEvent }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const host = event.hostTeamId ? findTeam(state, event.hostTeamId) : undefined
   const reg = registrationFor(state, event.id)
   const date = formatDateParts(event.startsAt, me.timeZone)
@@ -84,7 +84,7 @@ export function EventCard({ event }: { readonly event: CommunityEvent }) {
         <div className="mt-3 space-y-1.5">
           <ZonedTimes startsAt={event.startsAt} minutes={event.durationMinutes} viewerZone={me.timeZone} otherZone={event.timeZone} otherLabel="Host time" />
           <p className="text-sm text-muted">
-            {event.kind === 'external' ? <>Organized by {event.external?.organizer}</> : <>Hosted by {host ? host.name : 'a team'}{host?.kind === 'demo' && ' (demo team)'}</>}
+            {event.kind === 'external' ? <>Organized by {event.external?.organizer}</> : <>Hosted by {host ? host.name : 'a team'}</>}
             {event.locationNote && <> · <Icon name="pin" className="inline size-3.5 align-[-2px]" /> {event.locationNote}</>}
           </p>
         </div>
@@ -99,7 +99,7 @@ export function EventCard({ event }: { readonly event: CommunityEvent }) {
 
 /** Compact row for dashboards. */
 export function EventRow({ event }: { readonly event: CommunityEvent }) {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const reg = registrationFor(state, event.id)
   const hosting = event.hostTeamId === me.id
   return (

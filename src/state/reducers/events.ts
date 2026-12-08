@@ -1,23 +1,23 @@
 import { hasRoomFor, placesNeeded, promoteWaitlist } from '../../lib/events'
-import type { CommunityEvent, DemoState, Registration } from '../../types'
+import type { CommunityEvent, AppState, Registration } from '../../types'
 import type { Action } from '../actions'
 import { listFor } from '../selectors'
 import { teamName, withNotification } from '../helpers'
 
-const update = (state: DemoState, id: string, fn: (e: CommunityEvent) => CommunityEvent): DemoState => ({ ...state, events: state.events.map((e) => (e.id === id ? fn(e) : e)) })
+const update = (state: AppState, id: string, fn: (e: CommunityEvent) => CommunityEvent): AppState => ({ ...state, events: state.events.map((e) => (e.id === id ? fn(e) : e)) })
 
 /** Teams with a registration (going or waitlisted) or a saved bookmark: everyone whose plans an event change affects. */
-function affectedTeams(state: DemoState, e: CommunityEvent): string[] {
+function affectedTeams(state: AppState, e: CommunityEvent): string[] {
   const registered = state.registrations.filter((r) => r.eventId === e.id && r.status !== 'cancelled').map((r) => r.teamId)
   const saved = Object.entries(state.savedEvents).filter(([, ids]) => ids.includes(e.id)).map(([team]) => team)
   return [...new Set([...registered, ...saved, ...(e.hostTeamId ? [e.hostTeamId] : [])])]
 }
 
-function notifyAll(state: DemoState, teams: readonly string[], build: (team: string) => Parameters<typeof withNotification>[1]): DemoState {
+function notifyAll(state: AppState, teams: readonly string[], build: (team: string) => Parameters<typeof withNotification>[1]): AppState {
   return teams.reduce((acc, team) => withNotification(acc, build(team)), state)
 }
 
-export function eventReducer(state: DemoState, action: Action): DemoState | undefined {
+export function eventReducer(state: AppState, action: Action): AppState | undefined {
   switch (action.type) {
     case 'submitEvent':
       if (state.events.some((e) => e.id === action.event.id)) return state
@@ -33,7 +33,7 @@ export function eventReducer(state: DemoState, action: Action): DemoState | unde
       const owner = e.hostTeamId ?? e.external?.submittedByTeamId
       if (!owner || action.action === 'edit') return next
       const verb = action.action === 'approve' ? 'approved' : action.action === 'decline' ? 'declined' : 'needs changes'
-      const notified = withNotification(next, { teamId: owner, kind: 'event-review', title: `Organizer review: “${e.topic}” ${verb}`, body: action.note || 'Simulated organizer review.', href: `/events/${e.id}`, at: action.at })
+      const notified = withNotification(next, { teamId: owner, kind: 'event-review', title: `Moderator review: “${e.topic}” ${verb}`, body: action.note || 'Reviewed by a TeamBridge moderator.', href: `/events/${e.id}`, at: action.at })
       const topic = state.season.topics.find((t) => t.id === e.topicRequestId)
       if (!topic || action.action !== 'approve') return notified
       return notifyAll(notified, [...new Set([topic.teamId, ...topic.interest.map((i) => i.teamId)])].filter((id) => id !== owner), (teamId) => ({
@@ -90,7 +90,7 @@ export function eventReducer(state: DemoState, action: Action): DemoState | unde
       const probe: Registration = { id: action.id, eventId: e.id, teamId: action.teamId, status: 'going', participants, createdAt: action.at }
       const fits = hasRoomFor(e, state.registrations, placesNeeded(e, probe))
       const registration: Registration = { ...probe, status: fits ? 'going' : 'waitlist' }
-      const next: DemoState = { ...state, registrations: [...state.registrations, registration] }
+      const next: AppState = { ...state, registrations: [...state.registrations, registration] }
       return e.hostTeamId
         ? withNotification(next, { teamId: e.hostTeamId, kind: 'event-change', title: `${teamName(state, action.teamId)} ${fits ? 'registered for' : 'joined the waitlist for'} ${e.topic}`, body: participants ? `${participants} expected participants` : 'Registration received.', href: `/events/${e.id}`, at: action.at })
         : next
@@ -102,7 +102,7 @@ export function eventReducer(state: DemoState, action: Action): DemoState | unde
       if (!e || !reg) return state
       const cancelled = state.registrations.map((r) => (r.id === reg.id ? { ...r, status: 'cancelled' as const } : r))
       const { registrations, promoted } = promoteWaitlist(e, cancelled)
-      let next: DemoState = { ...state, registrations }
+      let next: AppState = { ...state, registrations }
       for (const p of promoted) next = withNotification(next, { teamId: p.teamId, kind: 'event-change', title: `You are in: ${e.topic}`, body: 'A place opened up and you moved off the waitlist.', href: `/events/${e.id}`, at: action.at })
       return next
     }
@@ -112,4 +112,4 @@ export function eventReducer(state: DemoState, action: Action): DemoState | unde
   }
 }
 
-export const isSavedEvent = (state: DemoState, eventId: string, team: string): boolean => listFor(state.savedEvents, team).includes(eventId)
+export const isSavedEvent = (state: AppState, eventId: string, team: string): boolean => listFor(state.savedEvents, team).includes(eventId)

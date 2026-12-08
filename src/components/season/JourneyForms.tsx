@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SKILLS } from '../../data/options'
-import { newMilestone } from '../../data/season'
+import { newMilestone } from '../../state/season/defaults'
 import { newId } from '../../lib/id'
 import { isHttpUrl } from '../../lib/links'
 import type { Journey, Milestone } from '../../state/season/types'

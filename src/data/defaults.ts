@@ -15,3 +15,6 @@ export function defaultPrefs(team: Pick<Team, 'timeZone' | 'contactEmail'>): Ind
     display: { timeFormat: '24h', compactLists: false },
   }
 }
+
+/** Shape version of AppState. */
+export const STATE_VERSION = 3

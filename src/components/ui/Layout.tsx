@@ -46,8 +46,9 @@ export function Notice({ children, icon = 'info', tone = 'neutral' }: { readonly
   )
 }
 
-export function DemoLabel({ kind }: { readonly kind: 'demo' | 'founding' | 'user' }) {
+/** Marks the founding team, and a team still waiting for verification (seen only by that team). */
+export function TeamBadge({ kind, verification }: { readonly kind: 'founding' | 'user'; readonly verification?: 'pending' | 'verified' | 'suspended' }) {
   if (kind === 'founding') return <span className="rounded-md border border-ink/15 px-1.5 py-0.5 text-xs font-medium text-ink-soft">Founding team</span>
-  if (kind === 'user') return <span className="rounded-md border border-line-strong bg-sand px-1.5 py-0.5 text-xs font-medium text-ink-soft">Created in this demo</span>
-  return <span className="rounded-md border border-dashed border-line-strong px-1.5 py-0.5 text-xs font-medium text-muted">Demo team</span>
+  if (verification === 'pending') return <span className="rounded-md border border-dashed border-line-strong px-1.5 py-0.5 text-xs font-medium text-muted">Awaiting verification</span>
+  return null
 }

@@ -3,4 +3,5 @@ Allow: /$
 Allow: /safety
 Allow: /privacy
 Allow: /code-of-conduct
+Allow: /terms
 Disallow: /

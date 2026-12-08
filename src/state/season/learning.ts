@@ -1,8 +1,8 @@
 import { isValidTimeZone } from '../../lib/time'
-import type { DemoState } from '../../types'
+import type { AppState } from '../../types'
 import type { Action } from '../actions'
 
-export function learningReducer(state: DemoState, action: Action): DemoState | undefined {
+export function learningReducer(state: AppState, action: Action): AppState | undefined {
   const teamId = state.activeTeamId
   switch (action.type) {
     case 'journeySave': {

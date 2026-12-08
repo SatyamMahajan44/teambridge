@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { emptyReview } from '../../data/season'
+import { emptyReview } from '../../state/season/defaults'
 import { newId } from '../../lib/id'
 import { isHttpUrl } from '../../lib/links'
-import { useDemo } from '../../state/DemoProvider'
+import { useAppState } from '../../state/AppState'
 import { isReviewableHelp, REVIEW_CATEGORIES, reviewHref } from '../../state/season/selectors'
 import type { DesignReview, FeedbackField, ReviewCategory, ReviewForm, ReviewPost, ReviewStatus } from '../../state/season/types'
 import type { HelpRequest } from '../../types'
@@ -25,7 +25,7 @@ const fromHelp = (help: HelpRequest): Partial<ReviewForm> => ({
 })
 
 export function ReviewEditor({ review, help, defaultGoal = '', defaultCategory }: { review?: DesignReview; help?: HelpRequest; defaultGoal?: string; defaultCategory?: ReviewCategory }) {
-  const { me, state, dispatch } = useDemo()
+  const { me, state, dispatch } = useAppState()
   const navigate = useNavigate()
   const notify = useToast()
   const [form, setForm] = useState<ReviewForm>(() => review ?? {
@@ -115,7 +115,7 @@ export function ReviewEditor({ review, help, defaultGoal = '', defaultCategory }
 
 
 export function ReviewPostForm({ review, replyTo, onDone }: { review: DesignReview; replyTo?: ReviewPost; onDone: () => void }) {
-  const { me, dispatch } = useDemo()
+  const { me, dispatch } = useAppState()
   const notify = useToast()
   const [kind, setKind] = useState<ReviewPost['kind']>(replyTo ? 'reply' : review.teamId === me.id ? 'question' : 'feedback')
   const [body, setBody] = useState('')
@@ -141,7 +141,7 @@ export function ReviewPostForm({ review, replyTo, onDone }: { review: DesignRevi
 }
 
 export function ReviewResultForm({ review, onDone }: { review: DesignReview; onDone: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const [change, setChange] = useState('')
   const [suggestions, setSuggestions] = useState('')

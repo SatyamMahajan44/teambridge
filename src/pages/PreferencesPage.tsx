@@ -7,7 +7,7 @@ import { Notice, PageHeader } from '../components/ui/Layout'
 import { Panel, Tabs } from '../components/ui/Tabs'
 import { Tag } from '../components/ui/Chips'
 import { activeFilterCount, filterChips, filtersEqual } from '../lib/filters'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { useTemporarySearch } from '../state/SearchProvider'
 
 type Tab = 'team' | 'mine' | 'today'
@@ -18,7 +18,7 @@ const TABS = [
 ] as const
 
 function Today() {
-  const { me } = useDemo()
+  const { me } = useAppState()
   const { state, defaults, reset } = useTemporarySearch(me)
   const chips = filterChips(state.filters, defaults)
   const unchanged = filtersEqual(state.filters, defaults) && !state.beyond

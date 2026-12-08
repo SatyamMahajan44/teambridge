@@ -10,12 +10,12 @@ import { EmptyState, Notice, PageHeader } from '../components/ui/Layout'
 import { Modal } from '../components/ui/Modal'
 import { SearchSelect } from '../components/ui/SearchSelect'
 import { useToast } from '../components/ui/Toast'
-import { DEFAULT_AGENDA, emptyCircle } from '../data/season'
+import { DEFAULT_AGENDA, emptyCircle } from '../state/season/defaults'
 import { allTimeZones } from '../data/places'
 import { newId } from '../lib/id'
 import { relativeTime } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
-import { canSeeCircleWorkspace, circleHref, matchesWords, typicalCircleTime } from '../state/season/selectors'
+import { useAppState } from '../state/AppState'
+import { canSeeCircleWorkspace, circleHref, circleSize, matchesWords, typicalCircleTime } from '../state/season/selectors'
 import type { BuildCircle, CircleForm, CircleType } from '../state/season/types'
 import { findTeam, isBlockedBetween } from '../state/selectors'
 import type { Day, Experience } from '../types'
@@ -27,7 +27,7 @@ const ZONES = allTimeZones()
 const EXPERIENCE: Record<Experience, string> = { rookie: 'Rookie', developing: 'Developing', veteran: 'Veteran' }
 
 export function CircleListPage() {
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const circles = state.season.circles.filter((c) => (!c.archived || c.members.includes(me.id) || state.organizerActive) && (!type || c.type === type) && matchesWords(query, [c.name, c.purpose, c.topics, c.region, ...c.languages]))
@@ -39,7 +39,7 @@ export function CircleListPage() {
       <SelectField label="Circle type" value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{Object.entries(TYPES).map(([id, value]) => <option key={id} value={id}>{value}</option>)}</SelectField>
     </div>
     {circles.length ? <div className="grid gap-3 md:grid-cols-2">{circles.map((c) => <SummaryCard key={c.id} href={circleHref(c.id)} title={c.name} action="See circle">
-      <div className="flex flex-wrap gap-2"><Tag>{TYPES[c.type]}</Tag><Tag>{c.archived ? 'Archived' : `${c.capacity - c.members.length} spaces`}</Tag><Tag>{membershipLabel(c, me.id)}</Tag></div>
+      <div className="flex flex-wrap gap-2"><Tag>{TYPES[c.type]}</Tag><Tag>{c.archived ? 'Archived' : `${c.capacity - circleSize(c)} spaces`}</Tag><Tag>{membershipLabel(c, me.id)}</Tag></div>
       <p>{c.purpose}</p><p>{c.languages.join(', ')} · {c.experience.map((e) => EXPERIENCE[e]).join(', ')}</p>
       <p>{typicalCircleTime(c, me.timeZone, new Date())} your time · Active {relativeTime(c.at)}</p>
       {c.publicMembers.length > 0 && <p>Public participants · {c.publicMembers.map((id) => findTeam(state, id)?.name).join(', ')}</p>}
@@ -56,7 +56,7 @@ function membershipLabel(c: BuildCircle, teamId: string) {
 }
 
 export function CreateCirclePage() {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const navigate = useNavigate()
   const [form, set] = useState<CircleForm>(() => emptyCircle(me.timeZone, me.languages))
@@ -109,18 +109,18 @@ export function CreateCirclePage() {
 
 export function CircleDetailPage() {
   const { id } = useParams()
-  const { state, me } = useDemo()
+  const { state, me } = useAppState()
   const circle = state.season.circles.find((c) => c.id === id)
   if (!circle || (circle.archived && !canSeeCircleWorkspace(circle, me.id) && !state.organizerActive)) return <EmptyState title="Circle unavailable" action={<ButtonLink to={ROOT}>All Build Circles</ButtonLink>} />
   return <CircleDetail key={circle.id} circle={circle} />
 }
 
 function CircleDetail({ circle }: { circle: BuildCircle }) {
-  const { state, me, dispatch } = useDemo()
+  const { state, me, dispatch } = useAppState()
   const notify = useToast()
   const member = canSeeCircleWorkspace(circle, me.id) && !state.organizerActive
   const facilitator = circle.facilitator === me.id && !state.organizerActive
-  const capacity = circle.capacity - circle.members.length
+  const capacity = circle.capacity - circleSize(circle)
   const pending = circle.requests.find((r) => r.teamId === me.id && r.status === 'pending')
   const facilitatorBlocked = isBlockedBetween(state, me.id, circle.facilitator)
   const eligible = !circle.archived && !state.organizerActive
@@ -145,7 +145,7 @@ function CircleDetail({ circle }: { circle: BuildCircle }) {
       {eligible && !member && <div className="flex flex-wrap items-center gap-2">
         {pending?.kind === 'invitation' ? <><Button disabled={!capacity || facilitatorBlocked} onClick={() => decide(me.id, true)}>Accept invitation</Button><Button variant="secondary" onClick={() => decide(me.id, false)}>Decline invitation</Button></>
           : pending?.kind === 'application' ? <Button variant="secondary" onClick={() => decide(me.id, false)}>Withdraw application</Button>
-            : circle.joining === 'open' && <Button disabled={!capacity || facilitatorBlocked} onClick={() => { dispatch({ type: 'circleApply', id: circle.id, at: timestamp() }); notify('Application sent in the demo') }}>Request to join</Button>}
+            : circle.joining === 'open' && <Button disabled={!capacity || facilitatorBlocked} onClick={() => { dispatch({ type: 'circleApply', id: circle.id, at: timestamp() }); notify('Application sent', 'The facilitator team will accept or decline it.') }}>Request to join</Button>}
         {!capacity && <p className="text-sm text-muted">This circle is full.</p>}
       </div>}
     </Panel>
@@ -157,7 +157,7 @@ function CircleDetail({ circle }: { circle: BuildCircle }) {
           {r.kind === 'application' && <div className="flex gap-2"><Button size="sm" disabled={!capacity || isBlockedBetween(state, me.id, r.teamId)} onClick={() => decide(r.teamId, true)}>Accept application</Button><Button size="sm" variant="secondary" onClick={() => decide(r.teamId, false)}>Decline</Button></div>}
         </li>)}</ul> : <p className="text-sm text-muted">No pending applications or invitations.</p>}
       <div className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
-        <SelectField label="Team to invite" value={invite} onChange={(e) => setInvite(e.target.value)}><option value="">Choose a demo team</option>{state.teams.filter((t) => !circle.members.includes(t.id) && !circle.requests.some((r) => r.teamId === t.id && r.status === 'pending') && !isBlockedBetween(state, me.id, t.id)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SelectField>
+        <SelectField label="Team to invite" value={invite} onChange={(e) => setInvite(e.target.value)}><option value="">Choose a team</option>{state.teams.filter((t) => !circle.members.includes(t.id) && !circle.requests.some((r) => r.teamId === t.id && r.status === 'pending') && !isBlockedBetween(state, me.id, t.id)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SelectField>
         <Button variant="secondary" disabled={!invite || !capacity} onClick={() => { dispatch({ type: 'circleInvite', id: circle.id, teamId: invite, at: timestamp() }); setInvite(''); notify('Circle invitation created') }}>Invite team</Button>
         <SelectField label="Next facilitator" value={transfer} onChange={(e) => setTransfer(e.target.value)}><option value="">Choose a member team</option>{circle.members.filter((id) => id !== me.id).map((id) => <option key={id} value={id}>{findTeam(state, id)?.name}</option>)}</SelectField>
         <Button variant="secondary" disabled={!transfer} onClick={() => setConfirm('transfer')}>Transfer facilitation</Button>
@@ -185,7 +185,7 @@ function CircleDetail({ circle }: { circle: BuildCircle }) {
 }
 
 function CircleSettingsForm({ circle, onDone }: { circle: BuildCircle; onDone: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const [settings, set] = useState({ purpose: circle.purpose, topics: circle.topics, commitment: circle.commitment, capacity: circle.capacity, joining: circle.joining, rhythm: circle.rhythm })
   const update = <K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) => set((current) => ({ ...current, [key]: value }))
@@ -201,7 +201,7 @@ function CircleSettingsForm({ circle, onDone }: { circle: BuildCircle; onDone: (
     <TextField required label="Topics" value={settings.topics} maxLength={250} onChange={(e) => update('topics', e.target.value)} />
     <TextField required label="Expected commitment" value={settings.commitment} maxLength={300} onChange={(e) => update('commitment', e.target.value)} />
     <div className="grid gap-3 sm:grid-cols-2">
-      <TextField required label="Team capacity" type="number" min={Math.max(2, circle.members.length)} max={12} value={settings.capacity || ''} onChange={(e) => update('capacity', Number(e.target.value))} />
+      <TextField required label="Team capacity" type="number" min={Math.max(2, circleSize(circle))} max={12} value={settings.capacity || ''} onChange={(e) => update('capacity', Number(e.target.value))} />
       <SelectField label="Joining process" value={settings.joining} onChange={(e) => update('joining', e.target.value as CircleForm['joining'])}><option value="open">Open applications</option><option value="invite">Invitation only</option></SelectField>
       <SelectField label="Preferred recurring day" value={settings.rhythm.day} onChange={(e) => update('rhythm', { ...settings.rhythm, day: e.target.value as Day })}>{Object.entries(DAYS).map(([id, value]) => <option key={id} value={id}>{value}</option>)}</SelectField>
       <TextField required label="Typical start time" type="time" value={settings.rhythm.time} onChange={(e) => update('rhythm', { ...settings.rhythm, time: e.target.value })} />

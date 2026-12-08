@@ -2,16 +2,14 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { FIRST_YPP, POLICY_LINKS, SITE, hasOperatorContact } from '../../config/site'
 import { Icon } from '../../components/ui/Icon'
-import { Notice, PageHeader } from '../../components/ui/Layout'
+import { PageHeader } from '../../components/ui/Layout'
 
 export function PolicyShell({ eyebrow, title, intro, children }: { readonly eyebrow: string; readonly title: string; readonly intro: ReactNode; readonly children: ReactNode }) {
   return (
     <article className="max-w-3xl">
       <PageHeader eyebrow={eyebrow} title={title} description={intro} />
       <div className="mt-6 space-y-3">
-        <Notice icon="info" tone="accent">
-          <strong>Draft for review ({SITE.policyVersion}).</strong> This text has not been reviewed by a lawyer and has not been reviewed or approved by FIRST. It must be finalised before TeamBridge is opened to real teams.
-        </Notice>
+        <p className="text-[13px] text-muted">Effective {SITE.policyEffectiveDate} · Version {SITE.policyVersion}</p>
         <p className="text-[13px] text-muted">{SITE.disclaimer}</p>
       </div>
       <div className="policy mt-8 space-y-8 text-[15px] leading-relaxed text-ink-soft [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-medium [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">{children}</div>

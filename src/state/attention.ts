@@ -1,7 +1,7 @@
 import { seasonAttention } from './season/activity'
 import { skillLabel } from '../data/options'
 import { formatInZone } from '../lib/time'
-import type { DemoState } from '../types'
+import type { AppState } from '../types'
 import { connectionsFor, conversationsFor, findTeam, otherTeam, partnerId, proposalsAwaiting, unreadCount, upcomingConfirmedMeetings } from './selectors'
 import { DAY_MS } from './helpers'
 
@@ -22,7 +22,7 @@ const NO_REPLY_DAYS = 7
 const UPCOMING_DAYS = 7
 
 /** What needs this team's attention right now. Built only from existing records; nothing is invented. */
-export function attentionFor(state: DemoState, account: string, now: Date): AttentionItem[] {
+export function attentionFor(state: AppState, account: string, now: Date): AttentionItem[] {
   const items: AttentionItem[] = []
   const name = (id: string) => findTeam(state, id)?.name ?? 'A team'
   const me = findTeam(state, account)

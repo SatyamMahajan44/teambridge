@@ -12,10 +12,9 @@ import { Panel, Tabs } from '../components/ui/Tabs'
 import { useToast } from '../components/ui/Toast'
 import { findDuplicateEvents } from '../lib/events'
 import { relativeTime } from '../lib/time'
-import { useDemo } from '../state/DemoProvider'
+import { useAppState } from '../state/AppState'
 import { findTeam, moderationQueue, reportedMessageFor } from '../state/selectors'
 import { named } from '../components/layout/RouteBits'
-import { IS_LIVE, copy } from '../live/mode'
 import type { CommunityEvent, Report } from '../types'
 
 type Tab = 'events' | 'moderation' | 'verification'
@@ -24,7 +23,7 @@ type Review = { readonly event: CommunityEvent; readonly action: 'approve' | 'de
 const TITLES: Readonly<Record<Review['action'], string>> = { approve: 'Approve this event', decline: 'Decline this event', 'request-changes': 'Request changes', edit: 'Edit before approving' }
 
 function ReviewModal({ review, onClose }: { readonly review: Review | null; readonly onClose: () => void }) {
-  const { dispatch } = useDemo()
+  const { dispatch } = useAppState()
   const notify = useToast()
   const [note, setNote] = useState('')
   const [topic, setTopic] = useState('')
@@ -41,7 +40,7 @@ function ReviewModal({ review, onClose }: { readonly review: Review | null; read
   const submit = () => {
     if (needsNote && note.trim().length < 5) return notify('Add a short note', 'The host will see it.')
     dispatch({ type: 'reviewEvent', id: review.event.id, action: review.action, note: note.trim(), at: new Date().toISOString(), edits: review.action === 'edit' ? { topic: topic.trim() || review.event.topic, description: description.trim() || review.event.description } : undefined })
-    notify(`${TITLES[review.action]} (simulated)`, 'The host team was notified in their dashboard.')
+    notify(TITLES[review.action], 'The host team sees the outcome on its dashboard.')
     onClose()
   }
   return (
@@ -49,14 +48,13 @@ function ReviewModal({ review, onClose }: { readonly review: Review | null; read
       <div className="space-y-4">
         {review.action === 'edit' && (<><TextField label="Title" value={topic} onChange={(e) => setTopic(e.target.value)} /><TextArea label="Description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} /></>)}
         <TextArea label={needsNote ? 'Note to the host (required)' : 'Note to the host'} optional={!needsNote} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-        <Notice icon="info">This is a simulated review. The host is notified inside this prototype only.</Notice>
       </div>
     </Modal>
   )
 }
 
 function EventsReview() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const [review, setReview] = useState<Review | null>(null)
   const queue = useMemo(() => state.events.filter((e) => e.status === 'pending-review' || e.status === 'changes-requested').sort((a, b) => a.createdAt.localeCompare(b.createdAt)), [state.events])
   const recent = state.events.filter((e) => e.reviewNotes.length > 0 && e.status !== 'pending-review' && e.status !== 'changes-requested')
@@ -95,7 +93,7 @@ function EventsReview() {
 }
 
 function ReportCard({ r }: { readonly r: Report }) {
-  const { state, dispatch } = useDemo()
+  const { state, dispatch } = useAppState()
   const notify = useToast()
   const [note, setNote] = useState('')
   const reporter = findTeam(state, r.reporterTeamId)?.name ?? 'A team'
@@ -107,8 +105,8 @@ function ReportCard({ r }: { readonly r: Report }) {
   if (r.targetKind === 'event') where = { label: `Event: ${state.events.find((e) => e.id === r.targetId)?.topic ?? r.targetId}`, to: `/events/${r.targetId}` }
   if (r.targetKind === 'message') where = { label: `A private message sent by ${target ?? 'a team'}` }
   const resolve = (status: 'dismissed' | 'actioned') => {
-    dispatch({ type: 'reviewReport', id: r.id, status, note: note.trim() || (status === 'dismissed' ? 'No action needed.' : copy('Action taken (simulated).', 'Action taken.')) })
-    notify(status === 'dismissed' ? copy('Report dismissed (simulated)', 'Report dismissed') : copy('Action recorded (simulated)', 'Action recorded'), copy('Nothing is removed or sent in this prototype.', 'Suspend the team under Team verification if needed, and contact its coach.'))
+    dispatch({ type: 'reviewReport', id: r.id, status, note: note.trim() || (status === 'dismissed' ? 'No action needed.' : 'Action taken.') })
+    notify(status === 'dismissed' ? 'Report dismissed' : 'Action recorded', 'Suspend the team under Team verification if needed, and contact its coach.')
   }
   return (
     <li><Card className="p-5">
@@ -134,7 +132,7 @@ function ReportCard({ r }: { readonly r: Report }) {
 }
 
 function Moderation() {
-  const { state } = useDemo()
+  const { state } = useAppState()
   const open = moderationQueue(state)
   const closed = state.reports.filter((r) => r.status !== 'open')
   return (
@@ -151,40 +149,23 @@ function Moderation() {
 const VerificationQueue = named(() => import('../live/components/LiveTeamAdmin'), 'VerificationQueue')
 
 export function OrganizerPage() {
-  const { state, dispatch } = useDemo()
-  const [tab, setTab] = useState<Tab>(IS_LIVE ? 'verification' : 'events')
-  if (IS_LIVE && !state.viewer?.isModerator) {
+  const { state, dispatch } = useAppState()
+  const [tab, setTab] = useState<Tab>('verification')
+  if (!state.viewer?.isModerator) {
     return <EmptyState icon="shield" title="Moderators only" body="This area is for TeamBridge moderators. To raise a concern, use Report on any team, message or post, or see the Safety page." action={<ButtonLink to="/safety">Safety &amp; reporting</ButtonLink>} />
   }
-  if (IS_LIVE && !state.organizerActive) {
-    return <EmptyState icon="shield" title="Moderation" body="Review new teams and reports." action={<Button onClick={() => dispatch({ type: 'setOrganizer', active: true })}>Open moderation</Button>} />
-  }
-  if (IS_LIVE) {
-    const waiting = state.teams.filter((t) => t.verification !== 'verified').length
-    const reports = moderationQueue(state).length
-    return (
-      <div>
-        <PageHeader eyebrow="Moderators" title="Review and moderation" description="Verify new teams and review reports. Every action is recorded with your account." actions={<Button variant="secondary" onClick={() => dispatch({ type: 'setOrganizer', active: false })}>Back to my team</Button>} />
-        <div className="mt-6">
-          <Tabs label="Moderation sections" tabs={[{ id: 'verification', label: 'Team verification', count: waiting, attention: true }, { id: 'moderation', label: 'Reports', count: reports, attention: true }]} value={tab} onChange={setTab} idPrefix="org" />
-          <Panel idPrefix="org" id={tab}>{tab === 'verification' ? <VerificationQueue /> : <Moderation />}</Panel>
-        </div>
-      </div>
-    )
-  }
   if (!state.organizerActive) {
-    return (
-      <EmptyState icon="shield" title="Organizer view is a demo role" body="Organizers approve workshops and review reports. Switch to the organizer demo role to try it. There is no sign-in." action={<Button onClick={() => dispatch({ type: 'setOrganizer', active: true })}>Switch to organizer demo role</Button>} />
-    )
+    return <EmptyState icon="shield" title="Moderation" body="Verify new teams, review workshops and event listings, and handle reports." action={<Button onClick={() => dispatch({ type: 'setOrganizer', active: true })}>Open moderation</Button>} />
   }
-  const queue = state.events.filter((e) => e.status === 'pending-review' || e.status === 'changes-requested').length
-  const reports = state.reports.filter((r) => r.status === 'open').length
+  const waiting = state.teams.filter((t) => t.verification !== 'verified').length
+  const events = state.events.filter((e) => e.status === 'pending-review' || e.status === 'changes-requested').length
+  const reports = moderationQueue(state).length
   return (
     <div>
-      <PageHeader eyebrow="Organizer demo role" title="Review and moderation" description="Approve, edit, decline or send back workshop proposals and external listings, and review reports. All actions are simulated and local to this browser." actions={<><ButtonLink to="/collaborate/circles" variant="secondary">Manage Build Circles</ButtonLink><Button variant="secondary" onClick={() => dispatch({ type: 'setOrganizer', active: false })}>Leave organizer role</Button></>} />
+      <PageHeader eyebrow="Moderators" title="Review and moderation" description="Verify new teams, review workshop proposals and event listings, and handle reports. Every action is recorded with your account." actions={<Button variant="secondary" onClick={() => dispatch({ type: 'setOrganizer', active: false })}>Back to my team</Button>} />
       <div className="mt-6">
-        <Tabs label="Organizer sections" tabs={[{ id: 'events', label: 'Event review', count: queue, attention: true }, { id: 'moderation', label: 'Moderation queue', count: reports, attention: true }]} value={tab} onChange={setTab} idPrefix="org" />
-        <Panel idPrefix="org" id={tab}>{tab === 'events' ? <EventsReview /> : <Moderation />}</Panel>
+        <Tabs label="Moderation sections" tabs={[{ id: 'verification', label: 'Team verification', count: waiting, attention: true }, { id: 'events', label: 'Event review', count: events, attention: true }, { id: 'moderation', label: 'Reports', count: reports, attention: true }]} value={tab} onChange={setTab} idPrefix="org" />
+        <Panel idPrefix="org" id={tab}>{tab === 'verification' ? <VerificationQueue /> : tab === 'events' ? <EventsReview /> : <Moderation />}</Panel>
       </div>
     </div>
   )

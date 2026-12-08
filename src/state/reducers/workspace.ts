@@ -1,4 +1,4 @@
-import type { DemoState, PerAccount, TeamMember } from '../../types'
+import type { AppState, PerAccount, TeamMember } from '../../types'
 import type { Action } from '../actions'
 import { closeRequestConversation, updateConversation } from '../helpers'
 import { conversationId } from '../selectors'
@@ -8,10 +8,10 @@ const toggleIn = (map: PerAccount, account: string, value: string): PerAccount =
   return { ...map, [account]: current.includes(value) ? current.filter((v) => v !== value) : [...current, value] }
 }
 
-const setMember = (state: DemoState, id: string, fn: (m: TeamMember) => TeamMember): DemoState => ({ ...state, members: state.members.map((m) => (m.id === id ? fn(m) : m)) })
+const setMember = (state: AppState, id: string, fn: (m: TeamMember) => TeamMember): AppState => ({ ...state, members: state.members.map((m) => (m.id === id ? fn(m) : m)) })
 
 /** Block: withdraw pending requests between the teams and freeze their conversation. Unblock restores it. */
-function applyBlock(state: DemoState, me: string, other: string, at: string): DemoState {
+function applyBlock(state: AppState, me: string, other: string, at: string): AppState {
   const nowBlocked = (state.blocked[me] ?? []).includes(other)
   const convoId = conversationId(me, other)
   let next = state
@@ -33,12 +33,12 @@ function applyBlock(state: DemoState, me: string, other: string, at: string): De
   return next
 }
 
-export function workspaceReducer(state: DemoState, action: Action): DemoState | undefined {
+export function workspaceReducer(state: AppState, action: Action): AppState | undefined {
   switch (action.type) {
     case 'reset':
       return action.state
     case 'switchAccount':
-      return (state.accountIds.includes(action.teamId) || state.teams.some((team) => team.id === action.teamId && team.kind === 'demo')) ? { ...state, activeTeamId: action.teamId, organizerActive: false } : state
+      return state.accountIds.includes(action.teamId) ? { ...state, activeTeamId: action.teamId, organizerActive: false } : state
     case 'setOrganizer':
       return { ...state, organizerActive: action.active }
     case 'registerTeam':
@@ -93,8 +93,6 @@ export function workspaceReducer(state: DemoState, action: Action): DemoState | 
       return { ...state, notifications: state.notifications.map((n) => (n.id === action.id && !n.readAt ? { ...n, readAt: action.at } : n)) }
     case 'markAllNotificationsRead':
       return { ...state, notifications: state.notifications.map((n) => (n.teamId === action.teamId && !n.readAt ? { ...n, readAt: action.at } : n)) }
-    case 'recordDigestDelivery':
-      return { ...state, digestLog: [action.delivery, ...state.digestLog].slice(0, 20) }
     default:
       return undefined
   }
