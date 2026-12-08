@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../teams/VerifiedOnly'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -20,7 +21,7 @@ export function NewHelpRequestModal({ open, onClose, defaultCategory = 'programm
   const { me } = useAppState()
   return (
     <Modal open={open} onClose={onClose} title="Post a help request" description={`Posting as ${me.name}. Specific requests get faster, better answers.`} size="lg">
-      {open && <RequestForm key={me.id} me={me} defaultCategory={defaultCategory} defaultDescription={defaultDescription} onClose={onClose} />}
+      {open && <VerifiedOnly><RequestForm key={me.id} me={me} defaultCategory={defaultCategory} defaultDescription={defaultDescription} onClose={onClose} /></VerifiedOnly>}
     </Modal>
   )
 }

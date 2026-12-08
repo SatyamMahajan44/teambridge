@@ -1,6 +1,7 @@
 import { ButtonLink } from '../../components/ui/Button'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
+import { STUDENT_MODE } from '../../config/studentMode'
 
 const POINTS: readonly { readonly icon: IconName; readonly title: string; readonly body: string }[] = [
   { icon: 'search', title: 'Find the right team', body: 'Match on skills such as Java, Blocks, CAD, engineering portfolio and outreach, shared languages and real overlapping availability across time zones.' },
@@ -20,10 +21,10 @@ export function LandingPage() {
           <h1 className="text-[40px] leading-[1.06] font-medium sm:text-5xl lg:text-[60px] lg:tracking-[-0.03em]">Connect your FTC team with teams that can help</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">TeamBridge lets FIRST Tech Challenge coaches find other teams for mentoring and technical help. A moderator checks every team before it is listed.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/signin" size="lg">Sign in as a coach</ButtonLink>
+            <ButtonLink to="/signin" size="lg">{STUDENT_MODE ? 'Sign in' : 'Sign in as a coach'}</ButtonLink>
             <ButtonLink to="/safety" variant="secondary" size="lg">How we keep students safe</ButtonLink>
           </div>
-          <p className="mt-6 max-w-md text-sm text-muted">Students: ask your coach. Accounts are for adults (18+), and you take part through your team.</p>
+          <p className="mt-6 max-w-md text-sm text-muted">{STUDENT_MODE ? 'Staging test site: students, coaches and mentors can all sign in here.' : 'Students: ask your coach. Accounts are for adults (18+), and you take part through your team.'}</p>
         </div>
         <img
           src="/photos/partner-teams.jpg"

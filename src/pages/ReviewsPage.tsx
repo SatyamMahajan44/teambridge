@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../components/teams/VerifiedOnly'
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AttachmentList } from '../components/messages/AttachmentList'
@@ -16,7 +17,7 @@ import { useToast } from '../components/ui/Toast'
 import { formatInZone } from '../lib/time'
 import { useAppState } from '../state/AppState'
 import { canSeeReview, isReviewableHelp, matchesWords, publicReview, relevantTeams, REVIEW_CATEGORIES, REVIEW_SKILLS, REVIEW_STATUS, REVIEW_TRANSITIONS, reviewAcceptsFeedback, reviewHref, reviewMeetingContexts, followupHref } from '../state/season/selectors'
-import { findTeam, isBlockedBetween } from '../state/selectors'
+import { findTeam, isBlockedBetween, postingHold } from '../state/selectors'
 import type { DesignReview, FeedbackField, ReviewCategory, ReviewPost } from '../state/season/types'
 
 const ROOT = '/collaborate/reviews'
@@ -161,7 +162,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
       })}
     </Panel>}
     <Panel title="Feedback and questions" actions={mayPost && <div className="flex flex-wrap gap-2">
-      {!owner && <Button size="sm" variant="secondary" disabled={review.offers.includes(me.id)} onClick={() => { dispatch({ type: 'reviewOffer', id: review.id, at: timestamp() }); notify('Offered to review') }}>{review.offers.includes(me.id) ? 'Review offered' : 'Offer a review'}</Button>}
+      {!owner && <Button size="sm" variant="secondary" disabled={review.offers.includes(me.id) || Boolean(postingHold(state))} onClick={() => { dispatch({ type: 'reviewOffer', id: review.id, at: timestamp() }); notify('Offered to review') }}>{review.offers.includes(me.id) ? 'Review offered' : 'Offer a review'}</Button>}
       <Button size="sm" onClick={() => setPost('new')}>{owner ? 'Ask a follow-up' : 'Give feedback or ask a question'}</Button>
     </div>}>
       {!review.feedback.length && <p className="text-sm text-muted">No responses yet.</p>}
@@ -191,7 +192,7 @@ function ReviewWorkspace({ review }: { review: DesignReview }) {
       {followups.length ? <ul className="space-y-2">{followups.map((f) => <li key={f.id}><Link to={followupHref(f.id)} className="font-medium link">{f.adapted} · {findTeam(state, f.teamId)?.name}</Link></li>)}</ul> : <p className="text-sm text-muted">No published adaptations yet.</p>}
     </Panel>}
     <Modal open={Boolean(post)} onClose={() => setPost(null)} title={post && post !== 'new' ? 'Reply to this response' : owner ? 'Ask a follow-up' : 'Respond to the design review'} size="lg">
-      {post && <ReviewPostForm review={review} replyTo={post === 'new' ? undefined : post} onDone={() => setPost(null)} />}
+      {post && <VerifiedOnly><ReviewPostForm review={review} replyTo={post === 'new' ? undefined : post} onDone={() => setPost(null)} /></VerifiedOnly>}
     </Modal>
     <Modal open={result} onClose={() => setResult(false)} title="Record a design change and test result">
       {result && <ReviewResultForm review={review} onDone={() => setResult(false)} />}

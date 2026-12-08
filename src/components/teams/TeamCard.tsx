@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { MatchResult } from '../../lib/matching'
 import { topReasons } from '../../lib/matching'
 import { useAppState } from '../../state/AppState'
-import { canRequest, conversationBetween, listFor, openConnectionWith } from '../../state/selectors'
+import { canRequest, conversationBetween, listFor, openConnectionWith, findTeam } from '../../state/selectors'
 import { TeamMonogram } from '../ui/TeamMonogram'
 import { Button } from '../ui/Button'
 import { Tag } from '../ui/Chips'
@@ -52,7 +52,10 @@ export function RequestButton({ teamId, onRequest, size = 'sm', variant = 'prima
   const check = canRequest(state, state.activeTeamId, teamId, 'one-time')
   const recurring = canRequest(state, state.activeTeamId, teamId, 'recurring')
   if (!check.ok && !recurring.ok) {
-    return <Button size={size} variant="secondary" disabled title={check.reason}>Not available</Button>
+    // The label itself carries the reason when it is about our own team: phones have no hover.
+    const verification = findTeam(state, state.activeTeamId)?.verification
+    const label = verification === 'pending' ? 'Awaiting verification' : verification === 'suspended' ? 'Team suspended' : 'Not available'
+    return <Button size={size} variant="secondary" disabled title={check.reason}>{label}</Button>
   }
   return (
     <Button size={size} variant={variant} onClick={() => onRequest(teamId)}>

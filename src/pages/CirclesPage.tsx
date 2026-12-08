@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../components/teams/VerifiedOnly'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CircleWorkspace } from '../components/season/CircleWorkspace'
@@ -69,7 +70,7 @@ export function CreateCirclePage() {
   return <div className="mx-auto max-w-4xl space-y-5">
     <BackLink to={ROOT}>All Build Circles</BackLink>
     <PageHeader eyebrow="Build Circles" title="Create a Build Circle" description="Set an easy-to-understand purpose and tell teams what taking part looks like." />
-    <Panel title="Circle details"><form className="space-y-4" onSubmit={(e) => {
+    <Panel title="Circle details"><VerifiedOnly><form className="space-y-4" onSubmit={(e) => {
       e.preventDefault()
       const values = commaList(languages)
       const range = Object.keys(EXPERIENCE) as Experience[]
@@ -103,7 +104,7 @@ export function CreateCirclePage() {
       <SelectField label="Joining process" value={form.joining} onChange={(e) => update('joining', e.target.value as CircleForm['joining'])}><option value="open">Open applications</option><option value="invite">Invitation only</option></SelectField>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2"><Button type="submit">Create circle</Button><ButtonLink to={ROOT} variant="ghost">Cancel</ButtonLink></div>
-    </form></Panel>
+    </form></VerifiedOnly></Panel>
   </div>
 }
 
@@ -142,12 +143,12 @@ function CircleDetail({ circle }: { circle: BuildCircle }) {
         <Fact label="Typical meeting in your time zone">{typicalCircleTime(circle, me.timeZone, new Date())}</Fact><Fact label="Format">{circle.format === 'remote' ? 'Remote' : 'In person'}</Fact><Fact label="Commitment">{circle.commitment}</Fact>
         <Fact label="Last activity">{relativeTime(circle.at)}</Fact><Fact label="Public participants">{circle.publicMembers.map((id) => findTeam(state, id)?.name).join(', ') || 'No teams have opted to list participation.'}</Fact>
       </dl>
-      {eligible && !member && <div className="flex flex-wrap items-center gap-2">
+      {eligible && !member && <VerifiedOnly><div className="flex flex-wrap items-center gap-2">
         {pending?.kind === 'invitation' ? <><Button disabled={!capacity || facilitatorBlocked} onClick={() => decide(me.id, true)}>Accept invitation</Button><Button variant="secondary" onClick={() => decide(me.id, false)}>Decline invitation</Button></>
           : pending?.kind === 'application' ? <Button variant="secondary" onClick={() => decide(me.id, false)}>Withdraw application</Button>
             : circle.joining === 'open' && <Button disabled={!capacity || facilitatorBlocked} onClick={() => { dispatch({ type: 'circleApply', id: circle.id, at: timestamp() }); notify('Application sent', 'The facilitator team will accept or decline it.') }}>Request to join</Button>}
         {!capacity && <p className="text-sm text-muted">This circle is full.</p>}
-      </div>}
+      </div></VerifiedOnly>}
     </Panel>
     {circle.archived && <Notice>This circle is archived. Members can read its activity history.</Notice>}
     {eligible && facilitator && <Panel title="Membership and facilitation">

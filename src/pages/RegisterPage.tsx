@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ZodType } from 'zod'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { draftToTeam, emptyDraft, schemaInput } from '../components/register/draft'
@@ -11,6 +11,7 @@ import { Icon } from '../components/ui/Icon'
 import { Notice, PageHeader } from '../components/ui/Layout'
 import { useToast } from '../components/ui/Toast'
 import type { FieldErrors } from '../lib/validation'
+import { clearDraft, hasContent, loadDraft, saveDraft } from '../components/register/savedDraft'
 import { basicsSchema, contactSchema, helpSchema, lookingSchema, setupSchema, validate } from '../lib/validation'
 import { useAppState } from '../state/AppState'
 import type { Team } from '../types'
@@ -71,8 +72,10 @@ export function RegisterPage() {
   const notify = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [draft, setDraft] = useState<ProfileDraft>(emptyDraft)
-  const [step, setStep] = useState(0)
+  const [restored] = useState(() => loadDraft(STEPS.length))
+  const [draft, setDraft] = useState<ProfileDraft>(() => restored?.draft ?? emptyDraft())
+  const [step, setStep] = useState(restored?.step ?? 0)
+  const [showRestored, setShowRestored] = useState(Boolean(restored))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [saved, setSaved] = useState<Team | null>(null)
   const topRef = useRef<HTMLDivElement>(null)
@@ -82,6 +85,20 @@ export function RegisterPage() {
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in patch) && !(k === 'windows' && 'schedule' in patch))))
   }
   const preview = useMemo(() => draftToTeam(draft), [draft])
+
+  // Keep work in progress on this device until the team is registered or the person starts over.
+  useEffect(() => {
+    if (saved) return
+    if (hasContent(draft) || step > 0) saveDraft({ draft, step })
+  }, [draft, step, saved])
+
+  const startOver = () => {
+    clearDraft()
+    setDraft(emptyDraft())
+    setErrors({})
+    setShowRestored(false)
+    goTo(0)
+  }
 
   if (params.get('edit') === '1') return <Navigate to="/preferences?tab=team" replace />
 
@@ -107,6 +124,7 @@ export function RegisterPage() {
     const team = draftToTeam(draft, undefined, now)
     dispatch({ type: 'registerTeam', team, owner: { id: `mem-${team.id}-owner`, teamId: team.id, displayName: 'Team owner (you)', role: 'owner', status: 'active', addedAt: now } })
     notify('Team registered', 'A moderator will verify your team before it can contact others.')
+    clearDraft()
     setSaved(team)
     window.scrollTo(0, 0)
   }
@@ -125,6 +143,14 @@ export function RegisterPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
           <Stepper current={step} />
+          {showRestored && (
+            <div className="mt-6">
+              <Notice icon="info">
+                We kept your draft from last time on this device.{' '}
+                <button type="button" className="font-medium link" onClick={startOver}>Start over</button>
+              </Notice>
+            </div>
+          )}
           <form
             className="mt-6 rounded-2xl border border-line bg-card p-5 shadow-card sm:p-7"
             noValidate

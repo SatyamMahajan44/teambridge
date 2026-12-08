@@ -4,6 +4,7 @@ import { parseBody } from '../../lib/links'
 import { relativeTime } from '../../lib/time'
 import { useAppState } from '../../state/AppState'
 import { conversationsFor, findTeam, lastMessage, otherTeam, unreadCount } from '../../state/selectors'
+import type { Message } from '../../types'
 import { TeamMonogram } from '../ui/TeamMonogram'
 import { Icon } from '../ui/Icon'
 
@@ -13,6 +14,12 @@ function preview(body: string): string {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/** "You" only for the viewer's own message; a teammate's is the team's. */
+function sentBy(m: Message, teamId: string, userId: string | undefined): string {
+  if (m.kind === 'system' || m.senderTeamId !== teamId) return ''
+  return m.senderUserId === undefined || m.senderUserId === userId ? 'You: ' : 'Your team: '
 }
 
 export function ConversationList({ activeId }: { readonly activeId?: string }) {
@@ -62,7 +69,7 @@ export function ConversationList({ activeId }: { readonly activeId?: string }) {
                       {c.status === 'blocked' && <span className="rounded bg-sand px-1.5 font-medium text-muted">Blocked</span>}
                       {c.connectionId && c.status === 'active' && <span className="rounded bg-ok-soft px-1.5 font-medium text-ok">Connected</span>}
                     </span>
-                    <span className={`mt-0.5 block truncate text-[13px] ${unread > 0 ? 'text-ink' : 'text-muted'}`}>{last ? `${last.kind === 'system' ? '' : last.senderTeamId === me.id ? 'You: ' : ''}${preview(last.body)}` : 'No messages'}</span>
+                    <span className={`mt-0.5 block truncate text-[13px] ${unread > 0 ? 'text-ink' : 'text-muted'}`}>{last ? `${sentBy(last, me.id, state.viewer?.userId)}${preview(last.body)}` : 'No messages'}</span>
                   </span>
                   {unread > 0 && <span className="shrink-0 self-center text-[13px] font-medium text-accent-strong tabular-nums" aria-label={`${unread} unread`}>{unread}</span>}
                 </Link>

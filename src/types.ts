@@ -261,6 +261,8 @@ export interface Message {
   readonly id: string
   readonly conversationId: string
   readonly senderTeamId: string
+  /** The person who sent it. Absent on a message not yet saved; empty once their account is deleted. */
+  readonly senderUserId?: string
   readonly senderRole?: MemberRole
   readonly body: string
   readonly createdAt: string
@@ -472,7 +474,8 @@ export type PerAccount = Readonly<Record<string, readonly string[]>>
 export interface LiveViewer {
   readonly userId: string
   readonly displayName: string
-  readonly roleKind: 'coach' | 'mentor'
+  /** 'student' exists only in the staging student test mode (src/config/studentMode.ts). */
+  readonly roleKind: 'coach' | 'mentor' | 'student'
   readonly isModerator: boolean
   /** Team id to role, for teams this person belongs to. */
   readonly roles: Readonly<Record<string, 'owner' | 'coach' | 'mentor'>>

@@ -26,7 +26,7 @@ export function capacityText(t: Pick<Team, 'capacity' | 'acceptingRequests' | 'm
   if (!t.acceptingRequests) return 'Not accepting requests right now'
   const once = canHelpOnce(t) ? ' · open to one-time questions' : ''
   if (t.mentoringPaused) return `Ongoing mentoring paused${once}`
-  if (t.capacity <= 0) return `Ongoing mentoring full${once || ' · not taking questions'}`
+  if (t.capacity <= 0) return `Not offering ongoing mentoring${once || ' · not taking questions'}`
   return `${t.capacity === 1 ? '1 ongoing mentoring spot' : `${t.capacity}${t.capacity >= 3 ? '+' : ''} ongoing mentoring spots`}${once}`
 }
 

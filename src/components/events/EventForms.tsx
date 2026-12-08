@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../teams/VerifiedOnly'
 import type { TopicRequest } from '../../state/season/types'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -31,7 +32,7 @@ export function NewEventModal({ open, onClose, initialKind = 'hosted', topic }: 
   const { me } = useAppState()
   return (
     <Modal open={open} onClose={onClose} title={topic ? 'Propose a workshop for this topic' : 'Add an event'} description={`Submitting as ${me.name}. A TeamBridge moderator reviews every submission before it is public.`} size="lg">
-      {open && (topic ? <HostedForm key={me.id + topic.id} me={me} onClose={onClose} topic={topic} /> : <EventFlow key={me.id + initialKind} me={me} initialKind={initialKind} onClose={onClose} />)}
+      {open && <VerifiedOnly>{topic ? <HostedForm key={me.id + topic.id} me={me} onClose={onClose} topic={topic} /> : <EventFlow key={me.id + initialKind} me={me} initialKind={initialKind} onClose={onClose} />}</VerifiedOnly>}
     </Modal>
   )
 }

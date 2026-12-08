@@ -30,8 +30,13 @@ const TITLES: readonly (readonly [RegExp, string])[] = [
   [/^\/safety/, 'Safety & reporting'],
 ]
 
+/** The page's name for a route, or null when no page lives there. */
+export function pageNameFor(pathname: string): string | null {
+  const match = TITLES.find(([pattern]) => pattern.test(pathname))
+  return match ? match[1] : null
+}
+
 /** Document title for a route. Unknown routes get the "Page not found" title used by the 404 page. */
 export function titleFor(pathname: string): string {
-  const match = TITLES.find(([pattern]) => pattern.test(pathname))
-  return `${match ? match[1] : 'Page not found'} · ${SITE_NAME}`
+  return `${pageNameFor(pathname) ?? 'Page not found'} · ${SITE_NAME}`
 }

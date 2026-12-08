@@ -69,9 +69,28 @@ export interface RequestCheck {
 }
 
 /** Single place that decides whether a connection request may be sent. Used by the UI and enforced by the reducer. */
+/** Why a team may not start contact yet. The database refuses the same teams, so the app must not claim success. */
+export function contactHold(s: AppState, teamId: string): string | undefined {
+  const verification = findTeam(s, teamId)?.verification
+  if (verification === 'pending') return 'Your team is waiting for verification. You can contact other teams once a moderator confirms it.'
+  if (verification === 'suspended') return 'Your team is suspended and cannot contact other teams.'
+  return undefined
+}
+
+/** Why the active team may not post yet. Moderators acting as organizers are not held. */
+export function postingHold(s: AppState): string | undefined {
+  if (s.organizerActive) return undefined
+  const verification = findTeam(s, s.activeTeamId)?.verification
+  if (verification === 'pending') return 'Your team is waiting for verification. You can post once a moderator confirms it.'
+  if (verification === 'suspended') return 'Your team is suspended and cannot post.'
+  return undefined
+}
+
 export function canRequest(s: AppState, fromId: string, toId: string, support: SupportType): RequestCheck {
   const to = findTeam(s, toId)
   if (!to || fromId === toId) return { ok: false, reason: 'Choose another team.' }
+  const hold = contactHold(s, fromId)
+  if (hold) return { ok: false, reason: hold }
   if (isBlockedBetween(s, fromId, toId)) return { ok: false, reason: 'Requests are not possible between these teams.' }
   if (openConnectionBetween(s, fromId, toId)) return { ok: false, reason: `You already have an open request or connection with ${to.name}.` }
   const available = supportAvailability(to, support)

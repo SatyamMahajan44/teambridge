@@ -103,9 +103,11 @@ export function draftFromTeam(t: Team): ProfileDraft {
 }
 
 function defaultAbout(d: ProfileDraft): string {
-  if (d.experience === 'rookie' && d.seasonsActive === 0) return `New FTC team in ${d.city}. We're learning fast and looking for teams to learn from.`
-  if (d.experience === 'rookie') return `FTC team in ${d.city}. The team has existed for a while, but most current members are new.`
-  return `FTC team based in ${d.city}.`
+  const city = d.city.trim()
+  const inCity = city ? ` in ${city}` : ''
+  if (d.experience === 'rookie' && d.seasonsActive === 0) return `New FTC team${inCity}. We're learning fast and looking for teams to learn from.`
+  if (d.experience === 'rookie') return `FTC team${inCity}. The team has existed for a while, but most current members are new.`
+  return city ? `FTC team based in ${city}.` : 'FTC team.'
 }
 
 export function draftToTeam(d: ProfileDraft, existing?: Team, now: string = new Date().toISOString()): Team {

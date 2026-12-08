@@ -173,14 +173,20 @@ export function StepContact({ draft, update, errors }: StepProps) {
         placeholder="team@example.org"
         hint="Use a team or coach-managed address, not a personal student email. It is never shown on your public profile."
       />
+      <Notice icon="info">
+        These two confirmations come from your coach or adult team lead. If you are a student registering for your team, ask them before you tick these boxes. Your draft stays on this device, so you can come back once they have agreed.
+      </Notice>
       <Checkbox checked={draft.coachConfirmed} onChange={(v) => update({ coachConfirmed: v })} error={errors.coachConfirmed} label="Our coach or adult team lead has approved this contact address and will be involved in arranging any mentorship." />
       <Checkbox
         checked={draft.policiesAccepted}
         onChange={(v) => update({ policiesAccepted: v })}
         error={errors.policiesAccepted}
-        label={<>Our coach or adult team lead has read and accepts the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link> for our team.</>}
+        label="Our coach or adult team lead has read and accepts the Code of Conduct and Privacy Policy for our team."
         description="This includes keeping adult–student contact in team channels with another adult able to see it."
       />
+      <p className="-mt-3 text-[13px] text-muted">
+        Read the <Link to="/code-of-conduct" target="_blank" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" target="_blank" className="font-medium link">Privacy Policy</Link> (each opens in a new tab).
+      </p>
       <Notice icon="lock">TeamBridge does not ask for home addresses, birth dates, private phone numbers, or student names.</Notice>
       <p className="text-[13px] text-muted">{SITE.disclaimer}</p>
     </div>

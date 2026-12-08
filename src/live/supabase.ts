@@ -4,6 +4,7 @@ import type { SyncOp } from './diff'
 import { LIVE_CONFIG } from './mode'
 import type { Row } from './rows'
 import type { Backend } from './sync'
+import { timedFetch } from './timedFetch'
 
 let client: SupabaseClient | null = null
 
@@ -12,6 +13,7 @@ export function supabase(): SupabaseClient {
   if (!LIVE_CONFIG) throw new Error('Live mode is not configured')
   client ??= createClient(LIVE_CONFIG.url, LIVE_CONFIG.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+    global: { fetch: timedFetch() },
   })
   return client
 }

@@ -76,6 +76,6 @@ export function friendlyError(message: string): string {
   if (/Too many messages/i.test(message)) return 'You are sending messages too quickly. Please wait a minute and try again.'
   if (/row-level security|permission denied|violates row-level/i.test(message)) return 'That change is not allowed for your team. If your team is still waiting for verification, contacting other teams opens once it is verified.'
   if (/Team limit/i.test(message)) return 'You have reached the limit of three teams per account.'
-  if (/fetch|network|Failed to fetch/i.test(message)) return 'TeamBridge could not reach the server. Check your connection; your last change may not have been saved.'
+  if (/fetch|network|timeouterror|aborterror|took too long/i.test(message)) return 'TeamBridge could not reach the server. Check your connection; your last change may not have been saved.'
   return 'Some changes could not be saved. The page has been refreshed with the latest information.'
 }

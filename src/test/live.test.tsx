@@ -95,6 +95,7 @@ describe('live onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
     await user.type(screen.getByLabelText(/^Your name/), 'Mentor Lina')
+    await user.click(screen.getByRole('radio', { name: /Adult mentor/ }))
     for (const box of screen.getAllByRole('checkbox')) await user.click(box)
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
@@ -108,6 +109,60 @@ describe('live onboarding', () => {
 
     await waitFor(async () => expect((await db.admin('select 1 from public.team_members where user_id = $1', [newcomer.id])).length).toBe(1))
   })
+
+  it('asks for a role instead of assuming the person is a coach', async () => {
+    const user = userEvent.setup()
+    const undecided = await newAuthUser('undecided')
+    await renderLive('/', undecided)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'About you' })).toBeTruthy()
+    for (const radio of screen.getAllByRole('radio')) expect(radio.getAttribute('aria-checked')).toBe('false')
+    await user.type(screen.getByLabelText(/^Your name/), 'Sam Undecided')
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box)
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Choose your role.')).toBeTruthy()
+    expect((await db.admin('select 1 from public.profiles where id = $1', [undecided.id])).length).toBe(0)
+  })
+
+  it('keeps the policy links outside the checkbox label', async () => {
+    const someone = await newAuthUser('reader')
+    await renderLive('/', someone)
+    const box = await screen.findByRole('checkbox', { name: /accept the Terms of Use, Code of Conduct and Privacy Policy/ })
+    expect(box.closest('label')!.querySelector('a')).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Terms of Use' }).length).toBeGreaterThan(0)
+  })
+
+  it('explains why a page is locked until the person is on a team', async () => {
+    const teamless = await newAuthUser('teamless')
+    await db.admin(`insert into public.profiles (id, display_name, role_kind, adult_attested, ypp_attested, policies_version) values ($1, 'Teamless', 'mentor', true, true, $2)`, [teamless.id, (await import('../config/site')).SITE.policyVersion])
+    await renderLive('/help', teamless)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your team' })).toBeTruthy()
+    expect(screen.getByText(/Help Board opens once you are on a team/)).toBeTruthy()
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
+    cleanup()
+
+    await renderLive('/directory', teamless)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your team' })).toBeTruthy()
+    expect(screen.getByText(/There is no page at \/directory/)).toBeTruthy()
+    expect(document.title).not.toMatch(/Page not found/)
+  })
+
+  it('keeps a half-filled form when the same user\'s session refreshes', async () => {
+    const user = userEvent.setup()
+    const refresher = await newAuthUser('refresher')
+    await renderLive('/', refresher)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'About you' })).toBeTruthy()
+    await user.type(screen.getByLabelText(/^Your name/), 'Student Ana')
+    act(() => {
+      hoisted.fake!.emitAuth('TOKEN_REFRESHED')
+      hoisted.fake!.emitAuth('SIGNED_IN')
+    })
+
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getByRole('heading', { level: 1, name: 'About you' })).toBeTruthy()
+    expect((screen.getByLabelText(/^Your name/) as HTMLInputElement).value).toBe('Student Ana')
+  })
 })
 
 describe('live app, signed in', () => {
@@ -120,6 +175,12 @@ describe('live app, signed in', () => {
     await user.click(within(modal).getByRole('button', { name: 'Done' }))
     const invites = await db.admin(`select 1 from public.team_invites where team_id = 'alpha'`)
     expect(invites.length).toBeGreaterThan(0)
+  })
+
+  it('points the owner from the dashboard to inviting teammates', async () => {
+    await renderLive('/dashboard', { id: owner, email: 'owner@example.org' })
+    const link = await screen.findByRole('link', { name: /Invite teammates/ })
+    expect(link.getAttribute('href')).toBe('/settings?tab=members')
   })
 
   it('shows the account panel and signs out', async () => {

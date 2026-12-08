@@ -10,7 +10,7 @@ import { EmptyState, Notice, PageHeader } from '../components/ui/Layout'
 import { useToast } from '../components/ui/Toast'
 import { newId } from '../lib/id'
 import { useAppState } from '../state/AppState'
-import { conversationBetween, conversationId, findTeam, isBlockedBetween, membersOf, totalUnread } from '../state/selectors'
+import { conversationBetween, conversationId, findTeam, isBlockedBetween, membersOf, totalUnread, contactHold } from '../state/selectors'
 
 function NewConversation({ teamId }: { readonly teamId: string }) {
   const { state, me, dispatch } = useAppState()
@@ -36,6 +36,8 @@ function NewConversation({ teamId }: { readonly teamId: string }) {
       </div>
       <div className="p-4"><Notice icon="info">{team.name} does not know you yet. This sends a <strong>conversation request</strong> with your first message. They can accept or decline, and cannot receive more from you until they accept.{' Every adult on both teams can read the conversation.'}</Notice></div>
       <Composer
+        disabled={Boolean(contactHold(state, me.id))}
+        disabledReason={contactHold(state, me.id)}
         submitLabel="Send request"
         placeholder={`Introduce your team and say what you would like to talk about.`}
         onSend={(body, attachments) => {

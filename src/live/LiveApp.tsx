@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { named } from '../components/layout/RouteBits'
 import { policyRoutes, signedInRoutes } from '../AppRoutes'
@@ -15,6 +15,12 @@ const ProfileSetupPage = named(() => import('./pages/OnboardingPages'), 'Profile
 const TeamSetupPage = named(() => import('./pages/OnboardingPages'), 'TeamSetupPage')
 const PolicyUpdatePage = named(() => import('./pages/OnboardingPages'), 'PolicyUpdatePage')
 const RegisterPage = named(() => import('../pages/RegisterPage'), 'RegisterPage')
+
+/** Pages that need a team send the person to the team step, which says which page they asked for. */
+function TeamFirst() {
+  const { pathname } = useLocation()
+  return <Navigate to="/" replace state={{ lockedFrom: pathname }} />
+}
 
 function PhaseRoutes() {
   const live = useLiveSession()
@@ -39,7 +45,7 @@ function PhaseRoutes() {
   } else if (phase === 'needs-policies') {
     routes = <>{policies}<Route path="*" element={<PolicyUpdatePage />} /></>
   } else if (phase === 'needs-team') {
-    routes = <>{policies}<Route path="register" element={<RegisterPage />} /><Route path="*" element={<TeamSetupPage />} /></>
+    routes = <>{policies}<Route index element={<TeamSetupPage />} /><Route path="register" element={<RegisterPage />} /><Route path="*" element={<TeamFirst />} /></>
   } else {
     routes = signedInRoutes()
   }

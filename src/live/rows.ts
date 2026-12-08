@@ -231,6 +231,7 @@ export function messageFromRow(r: Row): Message {
     id: str(r.id),
     conversationId: str(r.conversation_id),
     senderTeamId: r.sender_team_id === null || r.sender_team_id === undefined ? 'system' : str(r.sender_team_id),
+    senderUserId: r.sender_user_id === undefined ? undefined : str(r.sender_user_id),
     senderRole: typeof r.sender_role === 'string' ? ROLE_FROM_DB[r.sender_role] : undefined,
     body: str(r.body),
     createdAt: iso(r.created_at),

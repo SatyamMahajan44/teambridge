@@ -4,19 +4,31 @@ import { Link } from 'react-router-dom'
 import { LayoutSlotsContext } from '../../components/layout/LayoutSlots'
 import type { LayoutSlots } from '../../components/layout/LayoutSlots'
 import { SITE } from '../../config/site'
+import { STUDENT_MODE } from '../../config/studentMode'
 import { useAppState } from '../../state/AppState'
 import { findTeam } from '../../state/selectors'
 import { useLiveSession } from '../LiveProvider'
 import { LiveAccountMenu } from './LiveAccountMenu'
 
+function StagingBar() {
+  return (
+    <div role="note" className="bg-warn-soft text-[13px] text-ink">
+      <p className="mx-auto max-w-7xl px-4 py-1.5 sm:px-6"><strong>Staging test site.</strong> Student test mode is on. Everything here is test data and may be deleted.</p>
+    </div>
+  )
+}
+
 function SafetyBar() {
   return (
+    <>
+    {STUDENT_MODE && <StagingBar />}
     <div className="bg-chrome text-[13px] text-white/85">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 sm:px-6">
         <p>Community-built for FTC teams · not affiliated with FIRST®</p>
         <Link to="/safety" className="rounded px-2 py-0.5 font-medium text-white hover:bg-white/10">Report a concern</Link>
       </div>
     </div>
+    </>
   )
 }
 
@@ -52,7 +64,7 @@ export const READY_NAV: LayoutSlots['nav'] = [
 const FOOTER_NOTE = (
   <div className="space-y-2">
     <p className="font-medium text-ink">How TeamBridge works</p>
-    <p>Accounts are for coaches and adult mentors (18+). Students take part through their team, never through private messages.</p>
+    <p>{STUDENT_MODE ? 'Staging test site: student test accounts are switched on. On the real TeamBridge, accounts are for coaches and adult mentors (18+).' : 'Accounts are for coaches and adult mentors (18+). Students take part through their team, never through private messages.'}</p>
     <p>Every conversation is between two teams and readable by every adult on both teams. New teams are verified by a moderator first.</p>
     <p>{SITE.trademark}</p>
   </div>

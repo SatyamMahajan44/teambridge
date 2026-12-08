@@ -1,7 +1,7 @@
 import type { Conversation, AppState, Message } from '../../types'
 import type { Action } from '../actions'
 import { systemMessage, teamName, updateConversation, withNotification } from '../helpers'
-import { isBlockedBetween } from '../selectors'
+import { isBlockedBetween, contactHold } from '../selectors'
 
 export const MAX_MESSAGE_LENGTH = 4000
 
@@ -27,7 +27,7 @@ export function messagingReducer(state: AppState, action: Action): AppState | un
     case 'startConversation': {
       const { conversation: c, message } = action
       const [a, b] = c.teamIds
-      if (a === b || isBlockedBetween(state, a, b) || !validBody(message) || message.senderTeamId !== c.requestedBy) return state
+      if (a === b || isBlockedBetween(state, a, b) || contactHold(state, c.requestedBy) || !validBody(message) || message.senderTeamId !== c.requestedBy) return state
       const existing = state.conversations.find((x) => x.id === c.id)
       if (existing) return existing.status === 'active' ? pushMessage(state, message) : state
       const created: Conversation = { ...c, status: 'request', lastReadAt: { [c.requestedBy]: c.createdAt }, mutedBy: [] }

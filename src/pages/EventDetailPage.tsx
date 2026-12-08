@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../components/teams/VerifiedOnly'
 import { topicHref } from '../state/season/selectors'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -81,12 +82,14 @@ function Attendance({ event }: { readonly event: CommunityEvent }) {
     )
   }
   return (
+    <VerifiedOnly>
     <Card className="space-y-3 p-5">
       <p className="font-medium">{full ? 'Join the waitlist' : 'Register your team'}</p>
       <CapacityText event={event} />
       <TextField label={people ? 'People joining from your team' : 'Expected participants'} optional={!people} type="number" min={1} max={50} value={participants} onChange={(e) => { setParticipants(e.target.value); setError(undefined) }} error={error} hint={people ? 'This event counts places per person.' : 'Optional. Places are counted per team, so this is only for the host’s planning.'} />
       <Button onClick={register} className="w-full">{full ? 'Join waitlist' : 'RSVP'}</Button>
     </Card>
+    </VerifiedOnly>
   )
 }
 

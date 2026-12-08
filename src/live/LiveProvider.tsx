@@ -10,6 +10,7 @@ import { reducer } from '../state/reducer'
 import { activeTeam, prefsFor } from '../state/selectors'
 import type { AppState } from '../types'
 import { planSync } from './diff'
+import { FRESH_MS, coalesce, refreshDue } from './refresh'
 import { EMPTY_SNAPSHOT, buildLiveState } from './snapshot'
 import type { LocalSettings } from './snapshot'
 import { supabase, supabaseBackend } from './supabase'
@@ -27,7 +28,8 @@ export interface LiveSession {
 }
 
 const LiveSessionContext = createContext<LiveSession | null>(null)
-const REFRESH_MS = 20_000
+const TICK_MS = 5_000
+const ACTIVITY = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'] as const
 const localKey = (userId: string) => `teambridge-live:${userId}`
 
 function readLocal(userId: string): LocalSettings {
@@ -63,6 +65,7 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
   const synced = useRef<AppState>(state)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const pending = useRef(0)
+  const health = useRef({ lastRefreshAt: 0, failures: 0 })
   const backend = useMemo(() => supabaseBackend(), [])
   const userId = session?.user.id
 
@@ -73,10 +76,11 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  const reload = useCallback(async () => {
+  const load = useCallback(async () => {
     if (!userId) return
     try {
       const snap = await loadSnapshot(backend, userId)
+      health.current = { lastRefreshAt: Date.now(), failures: 0 }
       if (!snap.profile) return setPhase('needs-profile')
       if (snap.profile.policies_version !== SITE.policyVersion) return setPhase('needs-policies')
       const fresh = buildLiveState(snap, readLocal(userId))
@@ -85,14 +89,20 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
       setPhase(fresh.accountIds.length === 0 ? 'needs-team' : 'ready')
       setError(undefined)
     } catch (e) {
+      health.current = { lastRefreshAt: Date.now(), failures: health.current.failures + 1 }
       setError(friendlyError(e instanceof Error ? e.message : String(e)))
       setPhase((p) => (p === 'loading' ? 'error' : p))
     }
   }, [backend, userId])
+  const reload = useMemo(() => coalesce(load), [load])
+
+  // Supabase hands over a new session object on every token refresh and tab focus. Only a change of
+  // who is signed in restarts loading; otherwise half-filled forms would unmount and lose their input.
+  const signedIn = session === undefined ? undefined : session !== null
 
   useEffect(() => {
-    if (session === undefined) return
-    if (session === null) {
+    if (signedIn === undefined) return
+    if (!signedIn) {
       setPhase('signed-out')
       const empty = buildLiveState(EMPTY_SNAPSHOT(''))
       synced.current = empty
@@ -101,7 +111,7 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
     }
     setPhase('loading')
     void reload()
-  }, [session, reload])
+  }, [signedIn, reload])
 
   // Push each accepted change. The plan is taken against the last state already sent, so quick
   // successive changes never send the same write twice.
@@ -124,13 +134,27 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
     })
   }, [state, userId, backend, notify, reload])
 
-  // Keep the view current: other teams' replies arrive on refresh, on focus and every 20 seconds.
+  // Keep the view current: other teams' replies arrive on refresh while the page is in use, and
+  // when the person comes back to it. See refresh.ts for the limits that protect the server.
   useEffect(() => {
     if (!userId) return
-    const refresh = () => { if (pending.current === 0 && document.visibilityState === 'visible') void reload() }
-    const timer = window.setInterval(refresh, REFRESH_MS)
-    window.addEventListener('focus', refresh)
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh) }
+    let lastActiveAt = Date.now()
+    const ready = () => pending.current === 0 && document.visibilityState === 'visible' && !reload.busy()
+    const tick = () => { if (ready() && refreshDue({ now: Date.now(), lastActiveAt, ...health.current })) void reload() }
+    const comeBack = () => { lastActiveAt = Date.now(); if (ready() && Date.now() - health.current.lastRefreshAt >= FRESH_MS) void reload() }
+    const active = () => {
+      const wasAway = !refreshDue({ now: Date.now(), lastRefreshAt: 0, lastActiveAt, failures: 0 })
+      lastActiveAt = Date.now()
+      if (wasAway) comeBack()
+    }
+    const timer = window.setInterval(tick, TICK_MS)
+    window.addEventListener('focus', comeBack)
+    ACTIVITY.forEach((name) => window.addEventListener(name, active, { passive: true, capture: true }))
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', comeBack)
+      ACTIVITY.forEach((name) => window.removeEventListener(name, active, { capture: true }))
+    }
   }, [userId, reload])
 
   const signOut = useCallback(async () => {
@@ -142,7 +166,8 @@ export function LiveProvider({ children }: { readonly children: ReactNode }) {
   setDisplayHourCycle(prefs.display.timeFormat === '12h' ? 'h12' : 'h23')
 
   const appValue = useMemo<AppStateValue>(() => ({ state, dispatch, me, prefs }), [state, me, prefs])
-  const liveValue = useMemo<LiveSession>(() => ({ phase, email: session?.user.email, error, reload, signOut }), [phase, session, error, reload, signOut])
+  const email = session?.user.email
+  const liveValue = useMemo<LiveSession>(() => ({ phase, email, error, reload, signOut }), [phase, email, error, reload, signOut])
 
   return (
     <LiveSessionContext.Provider value={liveValue}>

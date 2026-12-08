@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../components/teams/VerifiedOnly'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { NewEventModal } from '../components/events/EventForms'
@@ -53,7 +54,7 @@ export function CreateWorkshopTopicPage() {
   return <div className="mx-auto max-w-4xl space-y-5">
     <BackLink to={ROOT}>Workshop topic requests</BackLink>
     <PageHeader eyebrow="Learn" title="Request a workshop topic" description="Describe what a workshop would help your team learn or practise." />
-    <Panel title="Topic details"><form className="space-y-4" onSubmit={(e) => {
+    <Panel title="Topic details"><VerifiedOnly><form className="space-y-4" onSubmit={(e) => {
       e.preventDefault()
       const languages = commaList(form.languages)
       if (!form.title.trim() || !form.goal.trim() || !languages.length) return setError('Enter a topic, learning goal and at least one language.')
@@ -72,7 +73,7 @@ export function CreateWorkshopTopicPage() {
       <TextArea label="Relevant technical setup" optional value={form.setup} maxLength={1200} onChange={(e) => update('setup', e.target.value)} />
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="flex flex-wrap gap-2"><Button type="submit">Post topic request</Button><ButtonLink variant="ghost" to={ROOT}>Cancel</ButtonLink></div>
-    </form></Panel>
+    </form></VerifiedOnly></Panel>
   </div>
 }
 
@@ -117,7 +118,7 @@ function TopicDetail({ topic }: { topic: TopicRequest }) {
         <Fact label="Preferred times">{counts(topic.interest.filter((i) => i.times).map((i) => `${i.times} · ${i.timeZone}`))}</Fact>
         <Fact label="Teams willing to host">{hosts.map((i) => findTeam(state, i.teamId)?.name).join(', ') || 'No teams have volunteered to host yet.'}</Fact>
       </dl>}
-      {!state.organizerActive && editing && <InterestForm topic={topic} onClose={() => setEditing(false)} />}
+      {!state.organizerActive && editing && <VerifiedOnly><InterestForm topic={topic} onClose={() => setEditing(false)} /></VerifiedOnly>}
       {mine && !editing && !state.organizerActive && <Button size="sm" variant="ghost" onClick={() => {
         dispatch({ type: 'topicInterest', id: topic.id, interest: null, at: timestamp() })
         notify('Workshop interest withdrawn')

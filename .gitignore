@@ -39,3 +39,8 @@ coverage
 
 # taste-skill photo search cache
 .taste-skill/
+
+# Supabase CLI link state
+supabase/.temp/
+.vercel
+.env*

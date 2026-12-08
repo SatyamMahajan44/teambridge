@@ -9,6 +9,9 @@ import { membersOf } from '../../state/selectors'
 import { useLiveSession } from '../LiveProvider'
 import { supabase } from '../supabase'
 import { downloadDataExport } from '../dataExport'
+import { STUDENT_MODE } from '../../config/studentMode'
+
+const ROLE_LABELS = { coach: 'Coach', mentor: 'Adult mentor', student: 'Student (staging test account)' } as const
 
 /** Live team members: invite codes, removal and ownership transfer. Every call is checked by the database. */
 export function LiveMembers() {
@@ -20,10 +23,11 @@ export function LiveMembers() {
   const isAdmin = myRole === 'owner' || myRole === 'coach'
   const members = membersOf(state, me.id)
 
-  const createInvite = async (role: 'coach' | 'mentor') => {
+  // Staging student mode: a student teammate joins with the ordinary member role (stored as 'mentor').
+  const createInvite = async (role: 'coach' | 'mentor', label: string = role) => {
     const { data, error } = await supabase().from('team_invites').insert({ team_id: me.id, role }).select('code').single()
     if (error || !data) return notify('Invite not created', 'Only the team owner or a coach can invite people.')
-    setInvite({ code: String(data.code), role })
+    setInvite({ code: String(data.code), role: label })
   }
   const remove = async (userId: string) => {
     const { error } = await supabase().from('team_members').delete().match({ team_id: me.id, user_id: userId })
@@ -38,12 +42,12 @@ export function LiveMembers() {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <Notice icon="users">Every member can read all of this team’s conversations, so adults can always see what is said. Members must be adults (18+) with their own account.</Notice>
+      <Notice icon="users">Every member can read all of this team’s conversations, so adults can always see what is said. {STUDENT_MODE ? 'On this staging test site, students can have accounts too.' : 'Members must be adults (18+) with their own account.'}</Notice>
       <Card className="divide-y divide-line">
         {members.map((m) => (
           <div key={m.id} className="flex flex-wrap items-center gap-3 p-4">
             <span className="min-w-0 flex-1 font-medium">{m.displayName}{m.id === state.viewer?.userId && <span className="text-muted"> (you)</span>}</span>
-            <Tag tone={m.role === 'owner' ? 'accent' : 'neutral'}>{m.role === 'member' ? 'mentor' : m.role}</Tag>
+            <Tag tone={m.role === 'owner' ? 'accent' : 'neutral'}>{m.role === 'member' ? (STUDENT_MODE ? 'member' : 'mentor') : m.role}</Tag>
             {isAdmin && m.role !== 'owner' && m.id !== state.viewer?.userId && <Button size="sm" variant="ghost" onClick={() => void remove(m.id)}>Remove</Button>}
             {myRole === 'owner' && m.role !== 'owner' && <Button size="sm" variant="ghost" onClick={() => void transfer(m.id)}>Make owner</Button>}
             {m.id === state.viewer?.userId && m.role !== 'owner' && <Button size="sm" variant="ghost" onClick={() => void remove(m.id)}>Leave team</Button>}
@@ -52,6 +56,7 @@ export function LiveMembers() {
       </Card>
       {isAdmin && (
         <div className="flex flex-wrap gap-2">
+          {STUDENT_MODE && <Button variant="secondary" onClick={() => void createInvite('mentor', 'student teammate')}>Invite a student teammate</Button>}
           <Button variant="secondary" onClick={() => void createInvite('mentor')}>Invite a mentor</Button>
           <Button variant="secondary" onClick={() => void createInvite('coach')}>Invite a coach</Button>
         </div>
@@ -84,7 +89,7 @@ export function AccountPanel() {
     <div className="max-w-3xl space-y-4">
       <Card className="p-5">
         <h2 className="text-lg font-medium">Your account</h2>
-        <p className="mt-1 text-sm text-ink-soft">{state.viewer?.displayName} · {live?.email} · {state.viewer?.roleKind === 'mentor' ? 'Adult mentor' : 'Coach'}</p>
+        <p className="mt-1 text-sm text-ink-soft">{state.viewer?.displayName} · {live?.email} · {ROLE_LABELS[state.viewer?.roleKind ?? 'coach']}</p>
         <Button variant="secondary" className="mt-3" onClick={() => void live?.signOut()}>Sign out</Button>
       </Card>
       <Card className="p-5">

@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 import { Card, Notice, PageHeader } from '../../components/ui/Layout'
 import { SITE } from '../../config/site'
+import { STUDENT_MODE } from '../../config/studentMode'
 import { supabase } from '../supabase'
 
 const emailSchema = z.string().trim().toLowerCase().email('Enter a valid email address.').max(254)
@@ -31,7 +32,7 @@ export function SignInPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader eyebrow="Coaches and adult mentors" title="Sign in to TeamBridge" description="We email you a one-time sign-in link. No password needed." />
+      <PageHeader eyebrow={STUDENT_MODE ? 'Students, coaches and mentors' : 'Coaches and adult mentors'} title="Sign in to TeamBridge" description="We email you a one-time sign-in link. No password needed." />
       <Card className="mt-6 p-6">
         {sent ? (
           <div role="status" className="space-y-2">
@@ -41,14 +42,16 @@ export function SignInPage() {
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
-            <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} placeholder="coach@example.org" />
+            <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} placeholder={STUDENT_MODE ? 'you@example.org' : 'coach@example.org'} />
             <Button type="submit" disabled={busy} className="w-full">{busy ? 'Sending…' : 'Email me a sign-in link'}</Button>
           </form>
         )}
       </Card>
       <div className="mt-4 space-y-3">
         <Notice icon="shield">
-          Accounts are for <strong>coaches and adult mentors (18 or older)</strong>. Students take part through their team: ask your coach to connect you with another team, and meet with adults from your team present.
+          {STUDENT_MODE
+            ? <>This is a <strong>staging test site</strong>. Students on an FTC team, coaches and mentors can all sign in here with a test account.</>
+            : <>Accounts are for <strong>coaches and adult mentors (18 or older)</strong>. Students take part through their team: ask your coach to connect you with another team, and meet with adults from your team present.</>}
         </Notice>
         <p className="text-[13px] text-muted">
           By signing in you agree to the <Link to="/terms" className="font-medium link">Terms of Use</Link>, <Link to="/code-of-conduct" className="font-medium link">Code of Conduct</Link> and <Link to="/privacy" className="font-medium link">Privacy Policy</Link>. {SITE.disclaimer}

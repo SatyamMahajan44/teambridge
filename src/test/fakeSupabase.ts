@@ -100,5 +100,9 @@ export function createFakeSupabase(db: () => TestDb) {
     signIn: (next: FakeAuthUser | null) => {
       user = next
     },
+    /** Fires an auth event with a fresh session object, as Supabase does on token refresh or tab focus. */
+    emitAuth: (event: string) => {
+      for (const l of listeners) l(event, session())
+    },
   }
 }

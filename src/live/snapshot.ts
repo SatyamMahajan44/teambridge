@@ -91,7 +91,7 @@ export function viewerFrom(snap: Snapshot): LiveViewer | undefined {
   return {
     userId: snap.userId,
     displayName: String(snap.profile.display_name ?? ''),
-    roleKind: snap.profile.role_kind === 'mentor' ? 'mentor' : 'coach',
+    roleKind: snap.profile.role_kind === 'mentor' || snap.profile.role_kind === 'student' ? snap.profile.role_kind : 'coach',
     isModerator: snap.isModerator,
     roles,
   }

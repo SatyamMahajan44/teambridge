@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../components/teams/VerifiedOnly'
 import { canSeeReview, isReviewableHelp, reviewHref } from '../state/season/selectors'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -127,6 +128,7 @@ function ReplyPanel({ request }: { readonly request: HelpRequest }) {
   }
 
   return (
+    <VerifiedOnly>
     <Card className="p-5">
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="font-medium">Reply as {me.name}</p>
@@ -141,6 +143,7 @@ function ReplyPanel({ request }: { readonly request: HelpRequest }) {
         <Button type="submit" className="w-full">{kind === 'question' ? 'Post question' : 'Post reply'}</Button>
       </form>
     </Card>
+    </VerifiedOnly>
   )
 }
 

@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../teams/VerifiedOnly'
 import { useMemo, useState } from 'react'
 import { buildIcs, downloadIcs } from '../../lib/ics'
 import { newId } from '../../lib/id'
@@ -62,7 +63,7 @@ export function CircleMeetings({ circle }: { circle: BuildCircle }) {
       </li>
     })}</ul>
     <Modal open={Boolean(propose)} onClose={() => setPropose(null)} title={propose && propose !== 'new' ? 'Propose a replacement time' : 'Propose a circle meeting time'}>
-      {propose && <SlotForm circle={circle} replaces={propose === 'new' ? undefined : propose} onClose={() => setPropose(null)} />}
+      {propose && <VerifiedOnly><SlotForm circle={circle} replaces={propose === 'new' ? undefined : propose} onClose={() => setPropose(null)} /></VerifiedOnly>}
     </Modal>
     <Modal open={Boolean(decision)} onClose={() => setDecision(null)} title={decision?.status === 'confirmed' ? 'Confirm this meeting?' : 'Cancel this time?'} footer={<>
       <Button variant="ghost" onClick={() => setDecision(null)}>Go back</Button>

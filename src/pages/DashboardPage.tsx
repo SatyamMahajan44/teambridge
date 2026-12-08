@@ -54,6 +54,9 @@ export function DashboardPage() {
   ] as const
 
   const onAction = (action: ConnectionAction, c: Connection) => setModal({ action, c })
+  // Owners and coaches add their own team; the invite lives under Team settings, which people did not find.
+  const myRole = state.viewer?.roles[me.id]
+  const canInvite = myRole === 'owner' || myRole === 'coach'
 
   return (
     <div>
@@ -64,7 +67,7 @@ export function DashboardPage() {
           <h1 className="text-3xl font-medium">{me.name}</h1>
           <p className="text-sm text-muted">{locationLabel(me)}</p>
         </div>
-        <div className="flex flex-wrap gap-2"><ButtonLink to="/preferences" variant="secondary"><Icon name="settings" /> Preferences</ButtonLink><ButtonLink to="/teams" variant="secondary"><Icon name="search" /> Find teams</ButtonLink></div>
+        <div className="flex flex-wrap gap-2">{canInvite && <ButtonLink to="/settings?tab=members"><Icon name="users" /> Invite teammates</ButtonLink>}<ButtonLink to="/preferences" variant="secondary"><Icon name="settings" /> Preferences</ButtonLink><ButtonLink to="/teams" variant="secondary"><Icon name="search" /> Find teams</ButtonLink></div>
       </div>
 
       <div className="mt-6">

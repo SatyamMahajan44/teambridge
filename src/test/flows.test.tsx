@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { createSeedState } from './fixtures/seed'
@@ -227,5 +227,29 @@ describe('registration', () => {
     await user.type(screen.getByPlaceholderText(/Abu Dhabi/), 'Al Ain')
     await user.click(next!)
     expect(screen.getByRole('main')).toBeTruthy()
+  })
+
+  it('keeps a draft when the page is closed and can start over', async () => {
+    window.localStorage.clear()
+    const user = userEvent.setup()
+    renderRoute('/register')
+    await settled()
+    expect(screen.queryByText(/We kept your draft/)).toBeNull()
+    await user.type(screen.getByLabelText(/^Team name/), 'Desert Sparks')
+    await user.type(screen.getByPlaceholderText(/Abu Dhabi/), 'Al Ain')
+    cleanup()
+
+    renderRoute('/register')
+    await settled()
+    expect(screen.getByText(/We kept your draft/)).toBeTruthy()
+    expect((screen.getByLabelText(/^Team name/) as HTMLInputElement).value).toBe('Desert Sparks')
+    expect((screen.getByPlaceholderText(/Abu Dhabi/) as HTMLInputElement).value).toBe('Al Ain')
+    await user.click(screen.getByRole('button', { name: 'Start over' }))
+    expect((screen.getByLabelText(/^Team name/) as HTMLInputElement).value).toBe('')
+    cleanup()
+
+    renderRoute('/register')
+    await settled()
+    expect(screen.queryByText(/We kept your draft/)).toBeNull()
   })
 })

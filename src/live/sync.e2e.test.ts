@@ -59,7 +59,9 @@ describe('live mode, end to end', () => {
 
   it('an unverified team cannot reach anyone', async () => {
     const r = await act(carol, 'carol-team', { type: 'requestConnection', connection: connection({ id: 'c-carol', fromTeamId: 'carol-team', toTeamId: 'alpha', createdAt: now() }) })
-    expect(r.failed.length).toBeGreaterThan(0)
+    // The app refuses first, so nothing is sent; the database refuses the same write if one gets through.
+    expect(r.ops.filter((o) => o.table === 'connections')).toEqual([])
+    await expect(db.as(carol, `insert into public.connections (id, from_team_id, to_team_id, topic, goal, support_type, intro, status) values ('c-carol-raw', 'carol-team', 'alpha', 'cad', 'g', 'one-time', 'hi', 'pending')`)).rejects.toThrow()
     expect((await view(alice, 'alpha')).connections).toEqual([])
   })
 

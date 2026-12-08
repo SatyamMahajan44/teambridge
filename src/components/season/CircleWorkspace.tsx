@@ -1,3 +1,4 @@
+import { VerifiedOnly } from '../teams/VerifiedOnly'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { newId } from '../../lib/id'
@@ -58,13 +59,13 @@ export function CircleWorkspace({ circle }: { circle: BuildCircle }) {
         <p className="mb-1 text-sm"><strong>{findTeam(state, p.teamId)?.name}</strong> · <span className="text-muted">{formatInZone(p.at, me.timeZone)}</span></p>
         <RichText body={p.body} />{Boolean(p.attachments?.length) && <AttachmentList items={p.attachments ?? []} />}
       </li>)}</ol> : <p className="text-sm text-muted">Start with a short introduction or a question for the group.</p>}
-      {!circle.archived && <Composer placeholder="Write to the circle’s member teams" submitLabel="Post to circle" onSend={(body, attachments) => {
+      {!circle.archived && <VerifiedOnly><Composer placeholder="Write to the circle’s member teams" submitLabel="Post to circle" onSend={(body, attachments) => {
         dispatch({ type: 'circlePost', id: circle.id, post: { id: newId('circle-message'), teamId: me.id, body, attachments, at: timestamp() } })
         notify('Message posted to the circle')
-      }} />}
+      }} /></VerifiedOnly>}
     </Panel></div>
     <Panel title="Resources, progress and next actions">
-      {!circle.archived && <Disclosure title="Add a workspace update"><EntryForm circle={circle} /></Disclosure>}
+      {!circle.archived && <Disclosure title="Add a workspace update"><VerifiedOnly><EntryForm circle={circle} /></VerifiedOnly></Disclosure>}
       {!circle.entries.length && <p className="text-sm text-muted">Add a resource, meeting note or the next action your team will take.</p>}
       <ol className="space-y-3">{[...circle.entries].reverse().map((entry) => {
         const review = entry.kind === 'review' && state.season.reviews.find((r) => r.id === entry.link && canSeeReview(r, me.id))
