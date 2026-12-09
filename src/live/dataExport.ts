@@ -36,6 +36,11 @@ export function buildDataExport(state: AppState, email: string | undefined, now:
     reportsFiled: state.reports.filter((r) => mine.has(r.reporterTeamId)),
     blockedTeams: Object.fromEntries(Object.entries(state.blocked).filter(([team]) => mine.has(team))),
     preferences: Object.fromEntries(Object.entries(state.prefs).filter(([team]) => mine.has(team))),
+    partsOffers: state.community.offers.filter((o) => mine.has(o.teamId)),
+    partsNeeds: state.community.needs.filter((n) => mine.has(n.teamId)),
+    partsRequests: state.community.requests.filter((r) => mine.has(r.teamId)),
+    partsSituation: state.community.statements.filter((s) => mine.has(s.teamId)),
+    acknowledgementLetters: state.community.letters.filter((l) => ours(l.requesterTeamId, l.recipientTeamId)),
   }
 }
 

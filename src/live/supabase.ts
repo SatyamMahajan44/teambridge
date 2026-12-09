@@ -24,12 +24,12 @@ const PAGE = 1000
 export function supabaseBackend(): Backend {
   const db = supabase()
   return {
-    async select(table) {
+    async select(table, columns = '*') {
       const rows: Row[] = []
       for (let from = 0; ; from += PAGE) {
-        const { data, error } = await db.from(table).select('*').range(from, from + PAGE - 1)
+        const { data, error } = await db.from(table).select(columns).range(from, from + PAGE - 1)
         if (error) throw new Error(error.message)
-        rows.push(...(data as Row[]))
+        rows.push(...(data as unknown as Row[]))
         if (!data || data.length < PAGE) return rows
       }
     },

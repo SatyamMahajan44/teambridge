@@ -43,6 +43,14 @@ The maintained application is the outer `teambridge/` directory containing this 
 - Workshop demand records one editable response per team. After moderator approval, the requester and interested teams see the workshop on their dashboards. Each team can then register on the event page.
 - Published adaptations credit their original source, including a specific review response when appropriate. The original review’s visibility governs downstream publication.
 
+## Parts Bank and acknowledgement letters
+
+- The **Parts Bank** (`/collaborate/parts`) passes spare FTC parts from teams that can share them to teams that cannot afford them. It is not a marketplace: no prices, payments or sales. It opens country by country through `parts_bank_regions`; only the United Arab Emirates is open. Teams see listed parts and open needs only in their own country.
+- A team that asks for parts first writes a short **situation statement**. Only that team and moderators (who act as Parts Bank coordinators) can read it. Contributing teams see what is needed, never why, and see who receives their parts only once a coordinator approves. Coordinators decide in the Moderation view, oldest request first, with the team's situation, parts already received and competing requests beside each request. Approval opens a conversation between the two teams for the handover; the receiving team confirms receipt.
+- **Acknowledgement letters** (`/collaborate/letters`) let a team that helped another ask for a signed letter. The request must cite a TeamBridge record that links the two teams (a connection, a Help Board reply, a workshop attended, design review feedback or a received parts donation), except an outreach activity, which the letter and verification page mark as not linked to a record. The draft is written in the helped team's voice from facts in that record; anything only they can say is a `[[placeholder]]` that must be replaced before signing. Once the helped team edits the wording it is theirs. Only an owner or coach of the helped team signs.
+- Signing freezes the names, stores a random verification code and a SHA-256 fingerprint of the signed content, and lets either team download a PDF generated in the browser (`src/lib/pdf.ts`, `src/lib/letterPdf.ts`). Anyone can check a code at `/verify` without an account. Letters say they are the team's own acknowledgement, never a certification or endorsement by FIRST or TeamBridge. The signing team can withdraw its signature; the verification page then shows the letter as no longer valid.
+- All writes go through security-definer functions in `20261210000000_community.sql`; the tables are read-only to the app.
+
 ## Honesty rules
 
 - Do not invent UFORCE awards, member names, partnerships or impact figures.
@@ -51,12 +59,12 @@ The maintained application is the outer `teambridge/` directory containing this 
 
 ## Explicitly out of scope
 
-Parts donations, starter-kit distribution, shipping and logistics (a separate UFORCE initiative); payments; a general AI chatbot; live video; official rule interpretations (the Help Board links to official sources instead); automated award or impact claims; FGC support; connecting to any calendar or video service; sending email other than sign-in links.
+Starter-kit distribution, shipping and logistics (the Parts Bank only connects teams; they arrange handover themselves); buying or selling parts; payments; a general AI chatbot; live video; official rule interpretations (the Help Board links to official sources instead); automated award or impact claims; FGC support; connecting to any calendar or video service; sending email other than sign-in links.
 
 ## Technical overview
 
 - React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, zod, Supabase (`@supabase/supabase-js`), Vitest.
-- **Server:** `supabase/migrations/` holds the whole database: tables, row-level security on every table, triggers that set timestamps, statuses, counts and waitlists, and rate limits. This is the security boundary. `20261123000000_init.sql` covers accounts, teams, connections, meetings, messages, the Help Board and moderation; `20261125000000_season.sql` covers workshops and events, design reviews, Build Circles, journeys, topic requests and follow-ups; `20261125000100_retention.sql` adds the retention clean-up.
+- **Server:** `supabase/migrations/` holds the whole database: tables, row-level security on every table, triggers that set timestamps, statuses, counts and waitlists, and rate limits. This is the security boundary. `20261123000000_init.sql` covers accounts, teams, connections, meetings, messages, the Help Board and moderation; `20261125000000_season.sql` covers workshops and events, design reviews, Build Circles, journeys, topic requests and follow-ups; `20261125000100_retention.sql` adds the retention clean-up; `20261210000000_community.sql` adds the Parts Bank and acknowledgement letters.
 - **Client state:** one data model (`src/types.ts`, `AppState`). Every change goes through pure domain reducers composed in `src/state/reducer.ts` (`reducers/` and `season/`). Actions carry their own ids and timestamps. Components read through selectors and `useAppState()` (`src/state/AppState.tsx`). `src/state/authz.ts` keeps the client honest; the database checks every write again.
 - **Sync:** `src/live/LiveProvider.tsx` loads everything the signed-in person may read (`src/live/sync.ts`, `snapshot.ts`), turns each accepted change into database writes (`diff.ts`, `seasonDiff.ts`, row mappers in `rows.ts` and `seasonRows.ts`), and refreshes every 20 seconds, on focus and after a refused write. Each team only writes its own rows; changes on other teams' behalf (a promoted waitlist place) are made by the database.
 - **Routes:** `src/live/LiveApp.tsx` picks the screens for each sign-in phase; `src/AppRoutes.tsx` lists every signed-in page and the policy pages.

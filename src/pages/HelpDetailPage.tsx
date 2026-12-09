@@ -20,6 +20,7 @@ import { newId } from '../lib/id'
 import { relativeTime } from '../lib/time'
 import { offerSchema, resolutionSchema, validate } from '../lib/validation'
 import { useAppState } from '../state/AppState'
+import { LETTERS_ROOT } from '../state/community/selectors'
 import { canRequest, discoverableTeams, findTeam } from '../state/selectors'
 import type { HelpRequest, HelpResponse, SupportType } from '../types'
 
@@ -239,6 +240,9 @@ export function HelpDetailPage() {
                           {r.helpful && !isSolution && <Tag tone="ok">Marked helpful</Tag>}
                         </p>
                         <RichText body={r.message} className="mt-1 text-ink-soft" />
+                        {!mine && !state.organizerActive && r.teamId === me.id && r.kind === 'reply' && (r.helpful || isSolution) && (
+                          <Link to={`${LETTERS_ROOT}/new?source=help:${request.id}`} className="mt-1.5 mr-3 inline-block text-[13px] font-medium link">Ask {team?.name ?? 'this team'} for an acknowledgement letter</Link>
+                        )}
                         {mine && r.kind === 'reply' && r.teamId !== me.id && request.status !== 'closed' && (
                           <button type="button" onClick={() => dispatch({ type: 'markHelpful', responseId: r.id })} className="mt-1.5 text-[13px] font-medium link">{r.helpful ? 'Remove helpful mark' : 'Mark as helpful'}</button>
                         )}

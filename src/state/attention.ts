@@ -1,11 +1,12 @@
 import { seasonAttention } from './season/activity'
+import { communityAttention } from './community/attention'
 import { skillLabel } from '../data/options'
 import { formatInZone } from '../lib/time'
 import type { AppState } from '../types'
 import { connectionsFor, conversationsFor, findTeam, otherTeam, partnerId, proposalsAwaiting, unreadCount, upcomingConfirmedMeetings } from './selectors'
 import { DAY_MS } from './helpers'
 
-export type AttentionKind = 'request' | 'meeting-proposal' | 'unread' | 'conversation-request' | 'workshop-change' | 'check-in' | 'no-reply' | 'upcoming' | 'season'
+export type AttentionKind = 'request' | 'meeting-proposal' | 'unread' | 'conversation-request' | 'workshop-change' | 'check-in' | 'no-reply' | 'upcoming' | 'season' | 'parts' | 'letter'
 
 export interface AttentionItem {
   readonly id: string
@@ -68,6 +69,7 @@ export function attentionFor(state: AppState, account: string, now: Date): Atten
     items.push({ id: `up-${m.id}`, kind: 'upcoming', title: `Confirmed session with ${partner}`, detail: `${formatInZone(m.startsAt, me?.timeZone ?? 'UTC')} your time. Confirmed by both teams.`, href: `/dashboard?tab=connections#${c?.id ?? ''}`, action: 'Open', needsAction: false })
   }
   items.push(...seasonAttention(state, account, now))
-  const order: Record<AttentionKind, number> = { request: 0, 'meeting-proposal': 1, 'conversation-request': 2, unread: 3, 'workshop-change': 4, 'check-in': 5, 'no-reply': 6, upcoming: 7, season: 4 }
+  items.push(...communityAttention(state, account, now))
+  const order: Record<AttentionKind, number> = { request: 0, 'meeting-proposal': 1, 'conversation-request': 2, unread: 3, 'workshop-change': 4, 'check-in': 5, 'no-reply': 6, upcoming: 7, season: 4, letter: 2, parts: 3 }
   return items.sort((a, b) => Number(b.needsAction) - Number(a.needsAction) || order[a.kind] - order[b.kind])
 }

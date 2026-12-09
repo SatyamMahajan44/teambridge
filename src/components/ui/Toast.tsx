@@ -13,6 +13,8 @@ type Notify = (title: string, body?: string) => void
 const ToastContext = createContext<Notify | null>(null)
 
 const TOAST_MS = 5200
+/** Titles that report a failure get a neutral icon, never the success check. */
+const FAILED = /^(not |could not|couldn’t|can’t|cannot)/i
 
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const [items, setItems] = useState<readonly ToastItem[]>([])
@@ -38,7 +40,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
         {items.map((t) => (
           <div key={t.id} className="pointer-events-auto flex w-full max-w-sm animate-fade-up items-start gap-3 rounded-xl bg-chrome px-4 py-3 text-white shadow-lift">
             <span className="mt-0.5 grid size-5 place-items-center rounded-full bg-white/15">
-              <Icon name="check" className="size-3.5" />
+              <Icon name={FAILED.test(t.title) ? 'info' : 'check'} className="size-3.5" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{t.title}</p>

@@ -1,3 +1,4 @@
+import { EMPTY_COMMUNITY } from '../../state/community/types'
 import { createSeasonSeed, seasonEvents } from './season'
 import { seedConnections, seedConversations, seedHelpRequests, seedHelpResponses, seedMeetings, seedMembers, seedNotifications, seedRegistrations, seedReports } from './activity'
 import { CONFIRMED_DAYS_AGO, LAST_ACTIVE_DAYS_AGO, SEED_TEAMS, UFORCE_ID } from './teams'
@@ -20,6 +21,7 @@ export function createSeedState(now: Date = new Date()): AppState {
   return {
     version: STATE_VERSION,
     season: createSeasonSeed(now),
+    community: EMPTY_COMMUNITY,
     seededAt: now.toISOString(),
     // A test operator who belongs to every fixture team and moderates, so tests can act as any team.
     viewer: { userId: 'test-user', displayName: 'Test Coach', roleKind: 'coach', isModerator: true, roles: Object.fromEntries(SEED_TEAMS.map((t) => [t.id, 'owner'])) },

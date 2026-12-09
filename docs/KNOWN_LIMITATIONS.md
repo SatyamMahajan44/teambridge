@@ -31,6 +31,13 @@
 - Replies and review feedback are community advice, **not official rulings**. Rules-related requests require a season and link to FIRST's public pages; their content is outside this project, and no endorsement by FIRST is implied.
 - Published follow-ups reflect what teams entered about their own tests. Publication does not verify results or grant permission to redistribute a design.
 
+## Parts Bank and letters
+- The Parts Bank is open in the United Arab Emirates only. Opening another country is one row in `parts_bank_regions`.
+- TeamBridge does not move parts. Teams arrange the handover in their conversation; coordinators rely on the receiving team to confirm receipt.
+- Situation statements are self-described and not verified.
+- Letter PDFs use the PDF standard Helvetica fonts, which cannot draw non-Latin scripts such as Arabic; such characters print as "?" while the verification page shows the exact text. Logos and signatures are stored as small images inside the letter record.
+- A verification code proves what was signed on TeamBridge and by which account's team; it does not prove the signer's identity beyond their team role.
+
 ## Workshops and events
 - External listings show a last-checked date; TeamBridge does not verify them again automatically.
 - Joining details are shown to the host, moderators and teams with a confirmed place, not to waitlisted teams.

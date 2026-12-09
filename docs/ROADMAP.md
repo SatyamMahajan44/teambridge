@@ -22,6 +22,8 @@ What TeamBridge does today, and what comes next.
 | 14 | Workshop demand and test follow-ups with attribution | `pages/WorkshopTopicsPage.tsx`, `pages/FollowupsPage.tsx` |
 | 15 | Real accounts, verified teams and row-level security on every table | `supabase/migrations/`, `live/` |
 | 16 | Privacy Policy (GDPR standard), Terms of Use, Code of Conduct, Safety; policy re-acceptance; data download; account deletion; retention clean-up | `pages/policy/`, `live/dataExport.ts`, `supabase/migrations/20261125000100_retention.sql` |
+| 17 | UAE FTC Parts Bank: contributions, needs, private situation statements, coordinator allocation and handover | `pages/Parts*.tsx`, `components/parts/`, `supabase/migrations/20261210000000_community.sql` |
+| 18 | Acknowledgement letters drafted from TeamBridge records, signed by the helped team, PDF download and public verification | `pages/Letter*.tsx`, `pages/VerifyLetterPage.tsx`, `lib/letterPdf.ts` |
 
 ## Later product ideas
 

@@ -8,6 +8,7 @@ import { rankTeams } from '../../lib/matching'
 import { relativeTime } from '../../lib/time'
 import { REMINDER_COOLDOWN_DAYS } from '../../state/helpers'
 import { useAppState } from '../../state/AppState'
+import { LETTERS_ROOT } from '../../state/community/selectors'
 import { canRequest, conversationBetween, discoverableTeams, findTeam, partnerId } from '../../state/selectors'
 import type { Connection, Team } from '../../types'
 import { TeamMonogram } from '../ui/TeamMonogram'
@@ -218,6 +219,7 @@ export function ActiveConnectionCard({ c, onAction }: { readonly c: Connection; 
         <Button variant="secondary" onClick={() => onAction('complete', c)}>Mark complete</Button>
         <Button variant="ghost" onClick={() => { dispatch({ type: paused ? 'resumeConnection' : 'pauseConnection', id: c.id, at: new Date().toISOString() }); notify(paused ? 'Connection resumed' : 'Connection paused', paused ? undefined : 'No new meetings can be proposed until you resume.') }}>{paused ? 'Resume' : 'Pause'}</Button>
         <Button variant="ghost" onClick={() => onAction('rematch', c)}><Icon name="swap" /> Request a rematch</Button>
+        {!state.organizerActive && <Link to={`${LETTERS_ROOT}/new?source=connection:${c.id}`} className="ml-auto text-sm font-medium link">Ask for a letter</Link>}
       </div>
     </article>
   )
@@ -235,6 +237,7 @@ export function PastRow({ c }: { readonly c: Connection }) {
         <span className="ml-auto"><ConnectionTag status={c.status} /></span>
       </div>
       {c.closedNote && <p className="mt-1.5 text-[13px] text-muted">{c.closedNote}</p>}
+      {c.status === 'completed' && !state.organizerActive && <Link to={`${LETTERS_ROOT}/new?source=connection:${c.id}`} className="mt-1.5 inline-block text-[13px] font-medium link">Ask {partner?.name ?? 'them'} for an acknowledgement letter</Link>}
       <details className="mt-1.5">
         <summary className="cursor-pointer text-[13px] text-muted">History ({c.history.length})</summary>
         <ol className="mt-1.5 space-y-1 border-l border-line pl-3 text-[13px] text-ink-soft">

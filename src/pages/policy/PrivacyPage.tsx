@@ -20,6 +20,7 @@ export function PrivacyPage() {
           <li><strong>Private team contact:</strong> one team or coach-managed email address, and the coach’s confirmation.</li>
           <li><strong>Team members:</strong> which accounts belong to a team and their roles.</li>
           <li><strong>What your team does on TeamBridge:</strong> connection requests, messages and attachments, meeting proposals and links, Help Board posts, design reviews and feedback, Build Circle posts and meetings, workshop proposals and registrations, topic requests, follow-ups, your team journey, reports and blocks.</li>
+          <li><strong>Parts Bank and letters:</strong> parts your team lists or needs, requests and handovers, a short description of your team’s situation if you ask for parts, and acknowledgement letters with their logos, the signer’s name, role and drawn or typed signature.</li>
           <li><strong>Technical data:</strong> our hosting and database providers keep short-lived security logs (such as IP address and time of a request) to run and protect the service.</li>
         </ul>
         <p>We do not use advertising, analytics or tracking tools, and we do not buy data about you.</p>
@@ -37,8 +38,8 @@ export function PrivacyPage() {
       <Section id="visibility" title="Who can see it">
         <ul>
           <li><strong>Signed-in teams:</strong> verified team profiles (city-level location only), Help Board posts and replies, public design reviews and their feedback, Build Circle names and purposes, workshop topic requests, approved workshops and events, and follow-ups a team chose to publish.</li>
-          <li><strong>The teams involved:</strong> messages, attachments, meeting details, shared goals and notes (the two teams in a conversation or connection); private design reviews (the team and the teams it invites); a circle’s discussion, resources and meetings (its member teams); workshop joining details (the host and teams with a confirmed place).</li>
-          <li><strong>Your team only:</strong> the private contact address, team members, private actions, your team journey, unpublished follow-ups and your preferences.</li>
+          <li><strong>The teams involved:</strong> messages, attachments, meeting details, shared goals and notes (the two teams in a conversation or connection); private design reviews (the team and the teams it invites); a circle’s discussion, resources and meetings (its member teams); workshop joining details (the host and teams with a confirmed place); acknowledgement letters (the two teams). Anyone with a signed letter’s verification code can see that letter’s text, team names and signer.</li>
+          <li><strong>Your team only:</strong> the private contact address, team members, private actions, your Parts Bank situation description (also read by moderators acting as Parts Bank coordinators), your team journey, unpublished follow-ups and your preferences.</li>
           <li><strong>Moderators:</strong> teams waiting for verification (including their contact address, to confirm them with the coach), workshop proposals, and items that someone reports. Moderators cannot read conversations unless a message in them is reported.</li>
         </ul>
         <p>Visitors who are not signed in see only the home page and these policies. We never sell personal data or share it for advertising.</p>

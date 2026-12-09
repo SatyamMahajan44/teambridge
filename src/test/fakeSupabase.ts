@@ -81,16 +81,19 @@ export function createFakeSupabase(db: () => TestDb) {
         return { error: null }
       },
     },
-    rpc: (fn: string, args: Record<string, unknown> = {}) => wrap(() => {
+    // Like PostgREST, a function's single return value comes back as `data` itself (null for void), and
+    // signed-out visitors call functions as the anon role.
+    rpc: (fn: string, args: Record<string, unknown> = {}) => wrap(async () => {
       const keys = Object.keys(args).map(ident)
-      return db().as(uid(), `select public.${ident(fn)}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`, Object.values(args))
+      const rows = await db().as(user ? user.id : null, `select public.${ident(fn)}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as result`, Object.values(args))
+      return rows[0]?.result ?? null
     }),
     from,
   }
 
   /** A backend that follows whoever is signed in, as the provider builds it once at mount. */
   const backend: Backend = {
-    select: (table) => pgBackend(db(), uid()).select(table),
+    select: (table, columns) => pgBackend(db(), uid()).select(table, columns),
     apply: (op) => pgBackend(db(), uid()).apply(op),
   }
 

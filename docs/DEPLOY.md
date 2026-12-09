@@ -18,7 +18,8 @@ Notifications are shown inside the app. The only emails TeamBridge sends are sig
 ## 1. Create the Supabase project
 
 1. Create a free account at supabase.com and a new project. Choose the region closest to most teams, and save the database password in your password manager.
-2. In **SQL Editor**, run each file in `supabase/migrations/` once, in order: `20261123000000_init.sql`, `20261125000000_season.sql`, then `20261125000100_retention.sql`. Paste the whole file into a new query each time. (With the Supabase CLI you can run `supabase db push` instead.)
+2. In **SQL Editor**, run each file in `supabase/migrations/` once, in order: `20261123000000_init.sql`, `20261125000000_season.sql`, `20261125000100_retention.sql`, then `20261210000000_community.sql`. Paste the whole file into a new query each time. (With the Supabase CLI you can run `supabase db push` instead.)
+   The Supabase linter will flag `public.parts_handovers` as a security-definer view. That is intended: the view runs as its owner so a contributing team can see who received its parts, filtered to its own listings, without being able to read the requesting team's private purpose or the coordinator's note.
 3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key. Never copy the `service_role` key into the website or Vercel.
 
 ## 2. Configure sign-in

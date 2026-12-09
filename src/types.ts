@@ -1,3 +1,4 @@
+import type { CommunityState } from './state/community/types'
 import type { SeasonState } from './state/season/types'
 
 export type SkillId =
@@ -485,6 +486,8 @@ export interface AppState {
   /** Absent only before sign-in. */
   readonly viewer?: LiveViewer
   readonly season: SeasonState
+  /** Parts Bank and acknowledgement letters (read-only; changed through database functions). */
+  readonly community: CommunityState
   readonly version: number
   readonly seededAt: string
   readonly activeTeamId: string

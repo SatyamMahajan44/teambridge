@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite'
 import initMigration from '../../supabase/migrations/20261123000000_init.sql?raw'
 import seasonMigration from '../../supabase/migrations/20261125000000_season.sql?raw'
 import retentionMigration from '../../supabase/migrations/20261125000100_retention.sql?raw'
+import communityMigration from '../../supabase/migrations/20261210000000_community.sql?raw'
 import { SITE } from '../config/site'
 import type { SyncOp } from './diff'
 import type { Backend } from './sync'
@@ -25,7 +26,7 @@ const SUPABASE_STUBS = `
 `
 
 /** Applied in order, exactly as `supabase db push` would. */
-const MIGRATIONS: readonly string[] = [initMigration, seasonMigration, retentionMigration]
+const MIGRATIONS: readonly string[] = [initMigration, seasonMigration, retentionMigration, communityMigration]
 
 export type Row = Record<string, unknown>
 
@@ -86,7 +87,10 @@ const value = (v: unknown): unknown => (v !== null && typeof v === 'object' && (
 /** The same Backend the browser uses, but talking to PGlite as one signed-in user. */
 export function pgBackend(db: TestDb, userId: string): Backend {
   return {
-    select: (table) => db.as(userId, `select * from public.${ident(table)}`),
+    select: (table, columns = '*') => {
+      if (!/^(\*|[a-z_]+(,[a-z_]+)*)$/.test(columns)) throw new Error(`Unexpected columns ${columns}`)
+      return db.as(userId, `select ${columns} from public.${ident(table)}`)
+    },
     apply: async (op: SyncOp) => {
       if (op.kind === 'delete') {
         const keys = Object.keys(op.match)

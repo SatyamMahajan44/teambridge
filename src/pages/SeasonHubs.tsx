@@ -6,6 +6,8 @@ import { Icon } from '../components/ui/Icon'
 import type { IconName } from '../components/ui/Icon'
 import { EmptyState, PageHeader } from '../components/ui/Layout'
 import { useAppState } from '../state/AppState'
+import { isAvailable, lettersFor, partsRegionFor } from '../state/community/selectors'
+import type { AppState } from '../types'
 import { canSeeReview, circleHref, journeyProgress, matchesWords, publicReview, REVIEW_CATEGORIES, reviewHref, topicHref } from '../state/season/selectors'
 
 interface HubItem {
@@ -20,6 +22,8 @@ const COLLABORATE: readonly HubItem[] = [
   { title: 'Build Circles', body: 'Work with a small group of teams across recurring meetings and shared actions.', href: '/collaborate/circles', icon: 'users' },
   { title: 'Help Board', body: 'Ask a specific question or help another team troubleshoot.', href: '/help', icon: 'message' },
   { title: 'We tried your idea', body: 'See what teams adapted, tested and learned.', href: '/collaborate/follow-ups', icon: 'refresh' },
+  { title: 'Parts Bank', body: 'Give spare FTC parts to teams that need them, or ask for parts your team needs.', href: '/collaborate/parts', icon: 'inbox' },
+  { title: 'Acknowledgement letters', body: 'Ask a team you helped for a signed letter for your portfolio and judging interviews.', href: '/collaborate/letters', icon: 'mail' },
 ]
 
 const LEARN: readonly HubItem[] = [
@@ -29,6 +33,13 @@ const LEARN: readonly HubItem[] = [
 ]
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+function lettersMeta(state: AppState, team: string): string {
+  const { asked, toSign } = lettersFor(state, team)
+  const waiting = toSign.filter((l) => l.status === 'requested').length
+  const signed = asked.filter((l) => l.status === 'signed').length + toSign.filter((l) => l.status === 'signed').length
+  return waiting > 0 ? `${waiting} to review` : `${signed} signed`
+}
 
 export function CollaboratePage() {
   const [params, setParams] = useSearchParams()
@@ -44,10 +55,12 @@ export function CollaboratePage() {
     '/collaborate/circles': plural(state.season.circles.filter((c) => !c.archived).length, 'active circle', 'active circles'),
     '/help': plural(state.helpRequests.filter((h) => h.status === 'open').length, 'open request', 'open requests'),
     '/collaborate/follow-ups': plural(state.season.followups.filter((f) => f.published).length, 'published', 'published'),
+    '/collaborate/parts': partsRegionFor(state, me) ? plural(state.community.offers.filter(isAvailable).length, 'listing', 'listings') : 'UAE teams',
+    '/collaborate/letters': lettersMeta(state, me.id),
   }
   return <div className="space-y-8">
     <PageHeader eyebrow="Season collaboration" title="Collaborate" description="Find teams working through similar design decisions and build challenges." actions={<ButtonLink to="/collaborate/reviews">Browse design reviews</ButtonLink>} />
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{COLLABORATE.map((item) => <SummaryCard key={item.href} {...item} meta={meta[item.href]} action="Browse">{item.body}</SummaryCard>)}</div>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{COLLABORATE.map((item) => <SummaryCard key={item.href} {...item} meta={meta[item.href]} action="Browse">{item.body}</SummaryCard>)}</div>
     <section id="community-search" className="scroll-mt-24 space-y-4 rounded-2xl border border-line bg-sand/50 p-5 sm:p-6" aria-label="Search community records">
       <div className="max-w-xl"><TextField label="Search collaboration and workshop topics" value={query} placeholder="Try autonomous, intake or beginner" hint="Matches words across visible local records. Your team defaults stay in Preferences."
         onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} /></div>

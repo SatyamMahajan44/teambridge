@@ -81,7 +81,14 @@ describe('security review findings', () => {
 
   it('M8: helper functions are not in the API schema, so they cannot be called over RPC', async () => {
     const exposed = await db.admin(`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and prokind = 'f' and prorettype <> 'trigger'::regtype order by proname`)
-    expect(exposed.map((r) => r.proname)).toEqual(['delete_my_account', 'join_team', 'transfer_ownership'])
+    expect(exposed.map((r) => r.proname)).toEqual([
+      'delete_my_account', 'join_team',
+      // Parts Bank and acknowledgement letters (20261210000000_community.sql): each checks the caller itself.
+      'letter_decline', 'letter_edit', 'letter_images', 'letter_request', 'letter_revoke', 'letter_sign', 'letter_withdraw',
+      'parts_close_need', 'parts_confirm_received', 'parts_decide', 'parts_request', 'parts_save_need', 'parts_save_offer',
+      'parts_save_statement', 'parts_withdraw_offer', 'parts_withdraw_request',
+      'transfer_ownership', 'verify_letter',
+    ])
     await rejects(db.as(null, `select private.is_blocked('alpha', 'bravo')`))
   })
 

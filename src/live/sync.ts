@@ -8,7 +8,7 @@ import type { Snapshot } from './snapshot'
  */
 export interface Backend {
   /** Every row of a table the signed-in user may read (row-level security filters it). */
-  select(table: string): Promise<Row[]>
+  select(table: string, columns?: string): Promise<Row[]>
   apply(op: SyncOp): Promise<void>
 }
 
@@ -18,11 +18,21 @@ const TABLES = [
   'workshop_topics', 'topic_interest', 'events', 'event_join_info', 'event_registrations', 'event_attendance',
   'design_reviews', 'review_posts', 'review_offers', 'review_marks', 'review_meetings',
   'circles', 'circle_members', 'circle_requests', 'circle_posts', 'circle_slots', 'circle_slot_responses', 'journeys', 'followups',
+  'parts_bank_regions', 'parts_offers', 'parts_needs', 'parts_requests', 'parts_handovers', 'parts_need_statements', 'ack_letters',
 ] as const
+
+/**
+ * Columns loaded on every refresh, where not all of them. Letter logos and signatures are images of up
+ * to a few hundred KB each; they are fetched only when a letter is opened (communityApi.letterImages).
+ */
+const COLUMNS: Partial<Record<(typeof TABLES)[number], string>> = {
+  ack_letters: 'id,requester_team_id,recipient_team_id,kind,source_kind,source_id,title,body,period_start,period_end,request_note,status,edited_by_recipient,decline_note,'
+    + 'requester_name,requester_number,recipient_name,recipient_number,recipient_place,signer_name,signer_role,signed_at,verify_code,content_hash,revoked_at,revoke_note,created_at,updated_at',
+}
 export type SnapshotTable = (typeof TABLES)[number]
 
 export async function loadSnapshot(backend: Backend, userId: string): Promise<Snapshot> {
-  const results = await Promise.all(TABLES.map((t) => backend.select(t)))
+  const results = await Promise.all(TABLES.map((t) => backend.select(t, COLUMNS[t])))
   const get = (t: SnapshotTable): Row[] => results[TABLES.indexOf(t)]
   const members = get('team_members')
   return {
@@ -50,6 +60,10 @@ export async function loadSnapshot(backend: Backend, userId: string): Promise<Sn
       reviews: get('design_reviews'), reviewPosts: get('review_posts'), reviewOffers: get('review_offers'), reviewMarks: get('review_marks'), reviewMeetings: get('review_meetings'),
       circles: get('circles'), circleMembers: get('circle_members'), circleRequests: get('circle_requests'), circlePosts: get('circle_posts'),
       circleSlots: get('circle_slots'), circleResponses: get('circle_slot_responses'), journeys: get('journeys'), followups: get('followups'),
+    },
+    community: {
+      regions: get('parts_bank_regions'), offers: get('parts_offers'), needs: get('parts_needs'), requests: get('parts_requests'), handovers: get('parts_handovers'),
+      statements: get('parts_need_statements'), letters: get('ack_letters'),
     },
   }
 }

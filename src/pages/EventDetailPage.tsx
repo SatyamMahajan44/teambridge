@@ -22,6 +22,7 @@ import { formatInZone, relativeTime } from '../lib/time'
 import { newId } from '../lib/id'
 import { isUpcomingEvent, waitlistOf } from '../lib/events'
 import { useAppState } from '../state/AppState'
+import { LETTERS_ROOT } from '../state/community/selectors'
 import { eventPlacesLeft, findEvent, findTeam, registrationFor } from '../state/selectors'
 import type { CommunityEvent } from '../types'
 
@@ -191,6 +192,7 @@ export function EventDetailPage() {
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           {hosting ? <HostPanel event={event} /> : event.kind === 'hosted' ? <Attendance event={event} /> : null}
+          {hosting && !upcoming && event.status === 'approved' && !state.organizerActive && <Notice icon="edit">Teams that attended can acknowledge your workshop. <Link to={`${LETTERS_ROOT}/new`} className="link font-medium">Ask for a letter</Link></Notice>}
           <div className="flex flex-wrap gap-2">
             <SaveEventButton eventId={event.id} size="md" />
             {!cancelled && upcoming && <Button variant="secondary" onClick={exportCalendar}><Icon name="download" /> Add to calendar (.ics)</Button>}

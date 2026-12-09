@@ -24,6 +24,8 @@ const KIND_ICON: Readonly<Record<AttentionItem['kind'], IconName>> = {
   'no-reply': 'clock',
   upcoming: 'calendar',
   season: 'users',
+  parts: 'inbox',
+  letter: 'mail',
 }
 
 const ATTENTION_PREVIEW = 5

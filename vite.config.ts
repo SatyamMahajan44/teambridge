@@ -18,6 +18,8 @@ export default defineConfig(({ command, mode }) => {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
     testTimeout: 30_000,
+    // A developer's .env.local may switch on staging student mode; tests always run the real, adults-only app.
+    env: { VITE_STUDENT_MODE: '' },
     coverage: {
       // V8 coverage needs Node's inspector, which Bun does not provide.
       provider: 'istanbul',

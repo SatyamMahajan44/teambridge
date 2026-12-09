@@ -17,7 +17,7 @@ import { findTeam, moderationQueue, reportedMessageFor } from '../state/selector
 import { named } from '../components/layout/RouteBits'
 import type { CommunityEvent, Report } from '../types'
 
-type Tab = 'events' | 'moderation' | 'verification'
+type Tab = 'events' | 'moderation' | 'verification' | 'parts'
 type Review = { readonly event: CommunityEvent; readonly action: 'approve' | 'decline' | 'request-changes' | 'edit' }
 
 const TITLES: Readonly<Record<Review['action'], string>> = { approve: 'Approve this event', decline: 'Decline this event', 'request-changes': 'Request changes', edit: 'Edit before approving' }
@@ -147,6 +147,7 @@ function Moderation() {
 }
 
 const VerificationQueue = named(() => import('../live/components/LiveTeamAdmin'), 'VerificationQueue')
+const PartsCoordination = named(() => import('../components/parts/PartsCoordination'), 'PartsCoordination')
 
 export function OrganizerPage() {
   const { state, dispatch } = useAppState()
@@ -155,17 +156,18 @@ export function OrganizerPage() {
     return <EmptyState icon="shield" title="Moderators only" body="This area is for TeamBridge moderators. To raise a concern, use Report on any team, message or post, or see the Safety page." action={<ButtonLink to="/safety">Safety &amp; reporting</ButtonLink>} />
   }
   if (!state.organizerActive) {
-    return <EmptyState icon="shield" title="Moderation" body="Verify new teams, review workshops and event listings, and handle reports." action={<Button onClick={() => dispatch({ type: 'setOrganizer', active: true })}>Open moderation</Button>} />
+    return <EmptyState icon="shield" title="Moderation" body="Verify new teams, review workshops and event listings, handle reports and coordinate the Parts Bank." action={<Button onClick={() => dispatch({ type: 'setOrganizer', active: true })}>Open moderation</Button>} />
   }
   const waiting = state.teams.filter((t) => t.verification !== 'verified').length
   const events = state.events.filter((e) => e.status === 'pending-review' || e.status === 'changes-requested').length
   const reports = moderationQueue(state).length
+  const parts = state.community.requests.filter((r) => r.status === 'requested').length
   return (
     <div>
-      <PageHeader eyebrow="Moderators" title="Review and moderation" description="Verify new teams, review workshop proposals and event listings, and handle reports. Every action is recorded with your account." actions={<Button variant="secondary" onClick={() => dispatch({ type: 'setOrganizer', active: false })}>Back to my team</Button>} />
+      <PageHeader eyebrow="Moderators" title="Review and moderation" description="Verify new teams, review workshop proposals and event listings, handle reports and allocate Parts Bank requests. Every action is recorded with your account." actions={<Button variant="secondary" onClick={() => dispatch({ type: 'setOrganizer', active: false })}>Back to my team</Button>} />
       <div className="mt-6">
-        <Tabs label="Moderation sections" tabs={[{ id: 'verification', label: 'Team verification', count: waiting, attention: true }, { id: 'events', label: 'Event review', count: events, attention: true }, { id: 'moderation', label: 'Reports', count: reports, attention: true }]} value={tab} onChange={setTab} idPrefix="org" />
-        <Panel idPrefix="org" id={tab}>{tab === 'verification' ? <VerificationQueue /> : tab === 'events' ? <EventsReview /> : <Moderation />}</Panel>
+        <Tabs label="Moderation sections" tabs={[{ id: 'verification', label: 'Team verification', count: waiting, attention: true }, { id: 'events', label: 'Event review', count: events, attention: true }, { id: 'moderation', label: 'Reports', count: reports, attention: true }, { id: 'parts', label: 'Parts Bank', count: parts, attention: true }]} value={tab} onChange={setTab} idPrefix="org" />
+        <Panel idPrefix="org" id={tab}>{tab === 'verification' ? <VerificationQueue /> : tab === 'events' ? <EventsReview /> : tab === 'parts' ? <PartsCoordination /> : <Moderation />}</Panel>
       </div>
     </div>
   )

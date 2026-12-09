@@ -16,6 +16,8 @@ import { circleFromRow, eventFromRow, followupFromRow, journeyFromRow, registrat
 import type { CircleRows, ReviewRows } from './seasonRows'
 import type { SeasonState } from '../state/season/types'
 import { placesNeeded } from '../lib/events'
+import { communityState, EMPTY_COMMUNITY_SNAPSHOT } from './communityRows'
+import type { CommunitySnapshot } from './communityRows'
 import { circleHref, reviewAcceptsFeedback, reviewHref } from '../state/season/selectors'
 
 /** Everything the signed-in user may read, exactly as row-level security returned it. */
@@ -39,6 +41,7 @@ export interface Snapshot {
   readonly reports: readonly Row[]
   readonly blocks: readonly Row[]
   readonly season: SeasonSnapshot
+  readonly community: CommunitySnapshot
 }
 
 /** Rows for workshops, events, design reviews, Build Circles, journeys and follow-ups. */
@@ -82,6 +85,7 @@ export interface LocalSettings {
 export const EMPTY_SNAPSHOT = (userId: string): Snapshot => ({
   userId, profile: null, isModerator: false, memberships: [], teams: [], privates: [], members: [], profiles: [], connections: [],
   privateTasks: [], meetings: [], conversations: [], reads: [], messages: [], helpRequests: [], helpResponses: [], reports: [], blocks: [], season: EMPTY_SEASON,
+  community: EMPTY_COMMUNITY_SNAPSHOT,
 })
 
 export function viewerFrom(snap: Snapshot): LiveViewer | undefined {
@@ -203,6 +207,7 @@ export function buildLiveState(snap: Snapshot, local: LocalSettings = {}, now: D
     reports: snap.reports.map(reportFromRow),
     prefs: local.prefs ?? {},
     season: seasonState(snap.season),
+    community: communityState(snap.community),
   }
   return { ...base, notifications: activeTeamId ? deriveNotifications(base, activeTeamId) : [] }
 }

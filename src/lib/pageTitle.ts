@@ -11,6 +11,8 @@ const TITLES: readonly (readonly [RegExp, string])[] = [
   [/^\/collaborate\/reviews/, 'Design reviews'],
   [/^\/collaborate\/circles/, 'Build Circles'],
   [/^\/collaborate\/follow-ups/, 'Follow-ups'],
+  [/^\/collaborate\/parts/, 'Parts Bank'],
+  [/^\/collaborate\/letters/, 'Acknowledgement letters'],
   [/^\/collaborate/, 'Collaborate'],
   [/^\/learn\/journey/, 'Team journey'],
   [/^\/learn\/topics/, 'Workshop topics'],
@@ -28,6 +30,7 @@ const TITLES: readonly (readonly [RegExp, string])[] = [
   [/^\/terms/, 'Terms of Use'],
   [/^\/code-of-conduct/, 'Code of Conduct'],
   [/^\/safety/, 'Safety & reporting'],
+  [/^\/verify/, 'Verify a letter'],
 ]
 
 /** The page's name for a route, or null when no page lives there. */
