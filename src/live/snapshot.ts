@@ -12,6 +12,7 @@ import {
   teamFromRow,
 } from './rows'
 import type { Row } from './rows'
+import { parseItems, task } from './jsonFields'
 
 /** Everything the signed-in user may read, exactly as row-level security returned it. */
 export interface Snapshot {
@@ -86,7 +87,8 @@ export function buildLiveState(snap: Snapshot, local: LocalSettings = {}, now: D
   const privById = new Map(snap.privates.map((p) => [String(p.team_id), p]))
   const nameById = new Map(snap.profiles.map((p) => [String(p.id), String(p.display_name ?? '')]))
   const privateTasksFor = (connectionId: string): ConnectionTask[] =>
-    snap.privateTasks.filter((t) => t.connection_id === connectionId && myTeams.includes(String(t.team_id))).map((t) => ({ ...(t.task as ConnectionTask), id: String(t.id), private: true }))
+    snap.privateTasks.filter((t) => t.connection_id === connectionId && myTeams.includes(String(t.team_id))).flatMap((t) =>
+      parseItems(task, [t.task]).map((value) => ({ ...value, id: String(t.id), private: true })))
 
   const blocked: Record<string, string[]> = {}
   for (const b of snap.blocks) (blocked[String(b.blocker_team_id)] ??= []).push(String(b.blocked_team_id))

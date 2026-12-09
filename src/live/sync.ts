@@ -44,9 +44,10 @@ export interface PushResult {
 }
 
 /** Applies writes in order. A failed write does not stop the rest; the caller reloads afterwards. */
-export async function pushOps(backend: Backend, ops: readonly SyncOp[]): Promise<PushResult> {
+export async function pushOps(backend: Backend, ops: readonly SyncOp[], isCurrent: () => boolean = () => true): Promise<PushResult> {
   const failed: { op: SyncOp; message: string }[] = []
   for (const op of ops) {
+    if (!isCurrent()) break
     try {
       await backend.apply(op)
     } catch (error) {

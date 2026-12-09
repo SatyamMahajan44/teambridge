@@ -1,4 +1,6 @@
 import type { Connection, ConnectionTask, Conversation, HelpRequest, HelpResponse, Meeting, MemberRole, Message, Report, Team, TeamMember } from '../types'
+import * as json from './jsonFields'
+import { isValidTimeZone } from '../lib/time'
 
 /**
  * Pure mappers between database rows (supabase/migrations) and the app's data model. Columns that
@@ -9,9 +11,14 @@ export type Row = Record<string, unknown>
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
 const optStr = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
-const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
+// PostgreSQL text[] may contain null elements; never let them reach string operations in the UI.
+const arr = <T extends string>(v: unknown): T[] => (Array.isArray(v) ? v.filter((item): item is T => typeof item === 'string') : [])
 /** Timestamps arrive as ISO strings from the Supabase API (and as Date objects from a direct Postgres driver). */
-const optIso = (v: unknown): string | undefined => (typeof v === 'string' || v instanceof Date ? new Date(v).toISOString() : undefined)
+const optIso = (v: unknown): string | undefined => {
+  if (typeof v !== 'string' && !(v instanceof Date)) return undefined
+  const date = new Date(v)
+  return Number.isFinite(date.getTime()) ? date.toISOString() : undefined
+}
 const iso = (v: unknown): string => optIso(v) ?? new Date(0).toISOString()
 const undef = <T>(v: T | undefined): T | null => (v === undefined ? null : v)
 
@@ -25,7 +32,7 @@ export function teamFromRow(r: Row, priv?: Row): Team {
     kind: 'user',
     country: str(r.country),
     city: str(r.city),
-    timeZone: str(r.time_zone),
+    timeZone: isValidTimeZone(str(r.time_zone)) ? str(r.time_zone) : 'UTC',
     languages: arr(r.languages),
     seasonsActive: Number(r.seasons_active ?? 0),
     experience: r.experience as Team['experience'],
@@ -36,16 +43,16 @@ export function teamFromRow(r: Row, priv?: Row): Team {
     programming: r.programming as Team['programming'],
     tools: arr(r.tools),
     sdkVersion: optStr(r.sdk_version),
-    libraryVersions: (r.library_versions as Team['libraryVersions']) ?? {},
+    libraryVersions: json.parseJson(json.stringMap, r.library_versions, {}),
     mode: r.mode as Team['mode'],
-    schedule: (r.schedule as Team['schedule']) ?? { windows: [], exceptions: [] },
+    schedule: json.parseJson(json.schedule, r.schedule, { windows: [], exceptions: [] }),
     capacity: Number(r.capacity ?? 0),
     oneTimeHelp: Boolean(r.one_time_help),
     mentoringPaused: Boolean(r.mentoring_paused),
     supportTypes: arr(r.support_types),
-    workshopInterests: (r.workshop_interests as Team['workshopInterests']) ?? { topics: [], levels: [] },
-    lookingFor: (r.looking_for as Team['lookingFor']) ?? undefined,
-    resources: arr(r.resources),
+    workshopInterests: json.parseJson(json.interests, r.workshop_interests, { topics: [], levels: [] }) as Team['workshopInterests'],
+    lookingFor: json.parseJson(json.lookingFor.optional(), r.looking_for, undefined),
+    resources: json.parseItems(json.resource, r.resources),
     acceptingRequests: Boolean(r.accepting_requests),
     contactEmail: priv ? str(priv.contact_email) : undefined,
     coachConfirmed: priv ? Boolean(priv.coach_confirmed) : undefined,
@@ -111,7 +118,7 @@ export function connectionFromRow(r: Row, privateTasks: readonly ConnectionTask[
     goal: str(r.goal),
     supportType: r.support_type as Connection['supportType'],
     preferredTimes: str(r.preferred_times),
-    requestedTime: (r.requested_time as Connection['requestedTime']) ?? undefined,
+    requestedTime: json.parseJson(json.requestedTime.optional(), r.requested_time, undefined),
     intro: str(r.intro),
     createdAt: iso(r.created_at),
     status: r.status as Connection['status'],
@@ -119,11 +126,11 @@ export function connectionFromRow(r: Row, privateTasks: readonly ConnectionTask[
     helpRequestId: optStr(r.help_request_id),
     sharedGoal: optStr(r.shared_goal),
     nextStep: optStr(r.next_step),
-    notes: arr(r.notes),
-    checkIns: arr(r.check_ins),
-    tasks: [...arr<ConnectionTask>(r.tasks), ...privateTasks],
-    reminders: arr(r.reminders),
-    history: arr(r.history),
+    notes: json.parseItems(json.note, r.notes),
+    checkIns: json.parseItems(json.checkIn, r.check_ins),
+    tasks: [...json.parseItems(json.task, r.tasks), ...privateTasks],
+    reminders: json.parseItems(json.reminder, r.reminders),
+    history: json.parseItems(json.history, r.history),
     closedNote: optStr(r.closed_note),
   }
 }
@@ -235,7 +242,7 @@ export function messageFromRow(r: Row): Message {
     body: str(r.body),
     createdAt: iso(r.created_at),
     kind: r.kind === 'system' ? 'system' : 'text',
-    attachments: (r.attachments as Message['attachments']) ?? undefined,
+    attachments: r.attachments == null ? undefined : json.parseItems(json.attachment, r.attachments),
   }
 }
 

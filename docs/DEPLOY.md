@@ -22,7 +22,7 @@ Not in the first live release (shown as "Not open yet"): Design Reviews, Build C
 ## 1. Create the Supabase project
 
 1. Create a free account at supabase.com and a new project. Choose the region closest to most teams, and save the database password in your password manager.
-2. In **SQL Editor**, open a new query, paste the whole of `supabase/migrations/20261123000000_init.sql`, and run it once. (With the Supabase CLI you can run `supabase db push` instead.)
+2. Apply every file in `supabase/migrations/` in filename order, once each. For a new project, start with `20261123000000_init.sql`, then apply subsequent migrations. For an existing project, apply only migrations not already recorded as applied. With the Supabase CLI, `supabase db push` tracks this for you; confirm the linked project before running it.
 3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key. Never copy the `service_role` key into the website or Vercel.
 
 ## 2. Configure sign-in

@@ -1,5 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import initMigration from '../../supabase/migrations/20261123000000_init.sql?raw'
+import securityMigration from '../../supabase/migrations/20261209000000_security_hardening.sql?raw'
 import type { SyncOp } from './diff'
 import type { Backend } from './sync'
 
@@ -22,7 +23,7 @@ const SUPABASE_STUBS = `
 `
 
 /** Applied in order, exactly as `supabase db push` would. */
-const MIGRATIONS: readonly string[] = [initMigration]
+const MIGRATIONS: readonly string[] = [initMigration, securityMigration]
 
 export type Row = Record<string, unknown>
 

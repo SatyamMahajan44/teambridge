@@ -17,6 +17,13 @@ export function supabase(): SupabaseClient {
 }
 
 const PAGE = 1000
+const COMPOSITE_KEYS: Readonly<Record<string, readonly string[]>> = {
+  moderators: ['user_id'],
+  team_members: ['team_id', 'user_id'],
+  team_private: ['team_id'],
+  conversation_reads: ['conversation_id', 'team_id'],
+  blocks: ['blocker_team_id', 'blocked_team_id'],
+}
 
 /** Supabase implementation of the sync Backend. Row-level security filters and checks every call. */
 export function supabaseBackend(): Backend {
@@ -25,7 +32,10 @@ export function supabaseBackend(): Backend {
     async select(table) {
       const rows: Row[] = []
       for (let from = 0; ; from += PAGE) {
-        const { data, error } = await db.from(table).select('*').range(from, from + PAGE - 1)
+        let query = db.from(table).select('*')
+        // Offset pages need a unique ordering; query plans need not return rows in insertion order.
+        for (const key of COMPOSITE_KEYS[table] ?? ['id']) query = query.order(key, { ascending: true })
+        const { data, error } = await query.range(from, from + PAGE - 1)
         if (error) throw new Error(error.message)
         rows.push(...(data as Row[]))
         if (!data || data.length < PAGE) return rows

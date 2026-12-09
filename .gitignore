@@ -39,3 +39,6 @@ coverage
 
 # taste-skill photo search cache
 .taste-skill/
+
+# Local Supabase CLI state
+supabase/.temp/
